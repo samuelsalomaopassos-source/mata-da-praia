@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mata da Praia | Condomínio em Guaratiba, Prado (BA)</title>
+  <meta name="description" content="Lotes de 600 m² entre 300 mil m² de mata nativa e a Praia de Guaratiba, a 800 m. Condomínio do Grupo Guaratiba em Prado, Bahia. Agende sua visita.">
+  <meta name="theme-color" content="#0f3b25">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Mata da Praia, onde a mata encontra o mar">
+  <meta property="og:description" content="Condomínio em Guaratiba, Prado (BA). Lotes de 600 m² a 800 m da praia.">
+  <!-- og:image (1200×630, o símbolo sobre mata-900 com MATA e PRAIA) e og:url entram quando o domínio for confirmado -->
+  <link rel="preload" href="/fonts/Jost-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/InstrumentSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Antes da primeira pintura: marca que há JS e decide a abertura (só na primeira visita da sessão).
+    (function (d) {
+      var h = d.documentElement;
+      h.classList.add('js');
+      try {
+        if (!sessionStorage.getItem('mp-abertura')) {
+          h.classList.add(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'com-abertura-curta' : 'com-abertura');
+          sessionStorage.setItem('mp-abertura', '1');
+        }
+      } catch (e) {}
+      d.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('.abertura-pular')) h.classList.add('com-abertura-fim');
+      });
+    })(document);
+  </script>
+  <link rel="stylesheet" href="/src/estilos/site.css">
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- Abertura: o logo se monta (fileiras, troncos, ondas) e se funde no símbolo 3D, no mesmo lugar. -->
+  <div class="abertura">
+    <div class="abertura-cena" aria-hidden="true">
+      <div class="abertura-caixa simbolo-caixa"><!-- simbolo:abertura --></div>
+    </div>
+    <button class="abertura-pular" type="button">Pular</button>
+  </div>
+
+  <header class="barra" data-barra>
+    <a class="barra-marca" href="#inicio" aria-label="Mata da Praia, voltar ao início"><span class="marca-clara" aria-hidden="true"></span></a>
+    <nav class="barra-nav" aria-label="Capítulos">
+      <ul>
+        <li><a href="#mata">A mata</a></li>
+        <li><a href="#lagos">Os lagos</a></li>
+        <li><a href="#viver">Viver aqui</a></li>
+        <li><a href="#praia">A praia</a></li>
+        <li><a href="#mapa">O mapa</a></li>
+      </ul>
+    </nav>
+    <button class="barra-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <a class="botao botao--barra" href="#visita">Agende sua visita</a>
+  </header>
+
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+    <div class="menu-topo">
+      <a class="barra-marca" href="#inicio" aria-label="Mata da Praia, voltar ao início"><span class="marca-clara" aria-hidden="true"></span></a>
+      <button class="menu-fechar" type="button">Fechar</button>
+    </div>
+    <nav aria-label="Capítulos">
+      <ul class="menu-lista">
+        <li><a href="#mata">A mata</a></li>
+        <li><a href="#lagos">Os lagos</a></li>
+        <li><a href="#viver">Viver aqui</a></li>
+        <li><a href="#praia">A praia</a></li>
+        <li><a href="#mapa">O mapa</a></li>
+      </ul>
+    </nav>
+    <a class="botao" href="#visita">Agende sua visita</a>
+  </div>
+
+  <main id="conteudo">
+    <!-- Palco dividido: no computador, a metade esquerda fica parada (símbolo, depois os renders) e a direita rola.
+         No celular, o palco é a tela inteira e as folhas de texto sobem por cima. -->
+    <div class="palco" data-palco>
+      <div class="palco-cena">
+        <div class="simbolo-caixa" data-simbolo-caixa><!-- simbolo:poster --></div>
+        <canvas class="simbolo-3d" aria-hidden="true"></canvas>
+
+        <figure class="palco-render" data-render="trilha">
+          <picture>
+            <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
+              srcset="/img/renders/trilha-4x5-800.webp 800w, /img/renders/trilha-4x5-1200.webp 1200w">
+            <img src="/img/renders/trilha-9x16-720.webp" sizes="100vw"
+              srcset="/img/renders/trilha-9x16-720.webp 720w, /img/renders/trilha-9x16-1080.webp 1080w"
+              width="1080" height="1920" decoding="async" fetchpriority="low"
+              alt="Pessoa de mochila caminhando numa trilha de terra no meio da mata fechada, com luz entrando entre as árvores">
+          </picture>
+          <figcaption class="nota palco-legenda">Trilha ecológica · Imagem ilustrativa</figcaption>
+        </figure>
+
+        <figure class="palco-render" data-render="tucano">
+          <picture>
+            <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
+              srcset="/img/renders/tucano-e-preguica-4x5-800.webp 800w, /img/renders/tucano-e-preguica-4x5-1200.webp 1200w">
+            <img src="/img/renders/tucano-e-preguica-9x16-720.webp" sizes="100vw"
+              srcset="/img/renders/tucano-e-preguica-9x16-720.webp 720w, /img/renders/tucano-e-preguica-9x16-1080.webp 1080w"
+              width="1080" height="1920" decoding="async" loading="lazy" fetchpriority="low"
+              alt="Um tucano num galho e uma preguiça agarrada ao tronco de uma árvore coberta de bromélias">
+          </picture>
+          <figcaption class="nota palco-legenda">Tucano e preguiça · Imagem ilustrativa</figcaption>
+        </figure>
+
+        <canvas class="petalas" aria-hidden="true"></canvas>
+      </div>
+
+      <section class="inicio" id="inicio" aria-labelledby="inicio-titulo">
+        <div class="inicio-fixo">
+          <h1 class="inicio-titulo" id="inicio-titulo">
+            <span class="gigante gigante--mata" data-pesa>Mata</span><span class="so-leitor"> da </span><span class="gigante gigante--praia" data-pesa>Praia</span>
+          </h1>
+          <div class="inicio-texto">
+            <p class="corpo inicio-frase" data-a-confirmar="300 mil m² (o vídeo antigo dizia 208.939 m² de área verde)">Lotes de 600&nbsp;m² em Guaratiba, no extremo sul da Bahia, entre 300&nbsp;mil&nbsp;m² de mata nativa e a praia, a 800&nbsp;m.</p>
+            <div class="inicio-acoes">
+              <a class="botao" href="#visita">Agende sua visita</a>
+              <a class="link" href="#mata">Desça até o mar</a>
+            </div>
+          </div>
+          <p class="nota inicio-assinatura">Um empreendimento Grupo Guaratiba</p>
+        </div>
+      </section>
+
+      <section class="mata" id="mata" aria-labelledby="mata-titulo">
+        <div class="mata-abre" data-palco-render="trilha" data-entrada>
+          <h2 class="capitulo mata-palavra" id="mata-titulo"><span class="mata-palavra-texto" data-entra>Mata</span></h2>
+          <div class="folha">
+            <h3 class="titulo" data-entra data-a-confirmar="300 mil m² de mata nativa">300&nbsp;mil&nbsp;m² de mata nativa.</h3>
+            <p class="corpo" data-entra>Dentro do condomínio ficam 300&nbsp;mil&nbsp;m² de mata nativa, cortados por trilhas ecológicas. Sombra de manhã, canto de pássaro o dia inteiro.</p>
+          </div>
+        </div>
+        <div class="mata-fato" data-palco-render="tucano" data-entrada>
+          <div class="folha">
+            <p class="fato" data-entra data-a-confirmar="2 km de trilhas: o número vem dos vídeos antigos">
+              <span class="fato-numero">2&nbsp;km</span>
+              <span class="fato-rotulo">de trilhas ecológicas</span>
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Divisor de pares: decorativo, os títulos dos capítulos já dizem onde a pessoa está. -->
+    <div class="divisor divisor--sombra" aria-hidden="true" data-divisor>
+      <span class="divisor-palavra divisor-a">Trilha</span>
+      <svg class="divisor-onda" viewBox="0 0 400 56" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M0 28 L400 28"/></svg>
+      <span class="divisor-palavra divisor-b">Areia</span>
+    </div>
+
+    <!-- Próximos capítulos: os lagos, viver aqui, a praia, a maquete, onde fica, quem faz e conheça de perto. -->
+  </main>
+</body>
+</html>

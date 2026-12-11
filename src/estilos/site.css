@@ -1,0 +1,9 @@
+/* Mata da Praia: folha principal. A ordem importa: tokens, base, componentes, capítulos. */
+@import 'lenis/dist/lenis.css';
+@import './tokens.css';
+@import './base.css';
+@import './barra.css';
+@import './abertura.css';
+@import './inicio.css';
+@import './mata.css';
+@import './divisor.css';

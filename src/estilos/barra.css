@@ -1,0 +1,102 @@
+/* Navegação: barra simples, sem pílula, sem vidro, sem sombra. Transparente no início, sólida depois. */
+.barra {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: var(--barra-altura);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 var(--margem);
+  padding-top: env(safe-area-inset-top);
+  color: var(--areia-100);
+  background-color: transparent;
+  transition: background-color 400ms var(--curva-saida);
+}
+.barra--solida { background-color: var(--barra-cor, var(--mata-900)); }
+@media (min-width: 1024px) { .barra { gap: 28px; } }
+
+.barra-marca { display: block; flex: none; width: 75px; height: 40px; }
+@media (min-width: 1024px) { .barra-marca { width: 91px; height: 48px; } }
+/* Logo claro provisório: o PNG vira máscara e ganha a cor areia-100, até chegar o vetor oficial. */
+.marca-clara {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--areia-100);
+  -webkit-mask: url('/img/logo-mata-da-praia.webp') center / contain no-repeat;
+  mask: url('/img/logo-mata-da-praia.webp') center / contain no-repeat;
+}
+
+.barra-nav { margin-left: auto; display: none; }
+.barra-nav ul { display: flex; gap: 26px; margin: 0; padding: 0; list-style: none; }
+.barra-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+  font: 500 17px/1.2 var(--font-text);
+}
+.barra-nav a[aria-current='true'] { font-weight: 600; }
+.barra-nav a[aria-current='true']::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 2px;
+  height: 8px;
+  background: no-repeat center / 100% 8px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 8'%3E%3Cpath d='M0 4 Q6 0 12 4 T24 4 T36 4 T48 4' fill='none' stroke='%2324909c' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+@media (hover: hover) { .barra-nav a:hover { text-decoration: underline; text-underline-offset: 6px; } }
+
+.barra-menu {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 17px/1 var(--font-text);
+  cursor: pointer;
+}
+.botao--barra { min-height: 48px; padding: 0 18px; font-size: 17px; }
+@media (min-width: 1024px) {
+  .barra-nav { display: block; }
+  .barra-menu { display: none; }
+  .botao--barra { padding: 0 24px; }
+}
+
+/* Menu do celular: tela cheia, as cinco palavras no estilo capítulo. */
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--margem) max(var(--space-5), env(safe-area-inset-bottom));
+  background: var(--mata-900);
+  color: var(--areia-100);
+  overflow-y: auto;
+}
+.menu[hidden] { display: none; }
+.menu-topo { display: flex; align-items: center; justify-content: space-between; height: var(--barra-altura); flex: none; }
+.menu-fechar {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 17px/1 var(--font-text);
+  cursor: pointer;
+}
+.menu-lista { list-style: none; margin: auto 0; padding: var(--space-5) 0; display: grid; gap: var(--space-3); }
+.menu-lista a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  font: var(--text-capitulo);
+  font-size: 15vw;
+  letter-spacing: var(--tracking-capitulo);
+  text-transform: uppercase;
+}
+.menu .botao { width: 100%; flex: none; }

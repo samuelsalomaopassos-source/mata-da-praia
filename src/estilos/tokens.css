@@ -1,0 +1,77 @@
+/* Mata da Praia: gerado por ferramentas/tokens.mjs a partir de docs/design-system/tokens.json. Não editar à mão. */
+:root {
+  --mata-900: #0f3b25; /* Fundo dos capítulos de sombra: início, a mata e o fechamento. Texto em areia-100 (10,8:1) e secundário em musgo-200 (8,7:1). */
+  --mata-700: #186c3c; /* Verde da fileira de cima do logo. Títulos grandes sobre areia-100 (5,5:1) e o símbolo 3D. Não usar em texto corrido pequeno. */
+  --mata-500: #189048; /* Verde da fileira do meio do logo. Só em formas: símbolo 3D, árvores da maquete. */
+  --mata-300: #3ca854; /* Verde da fileira de baixo do logo. Só em formas e realces, nunca em texto. */
+  --musgo-200: #c7dccb; /* Texto secundário e legendas sobre mata-900 (8,7:1). */
+  --lago-900: #0e4247; /* Fundo do capítulo dos lagos: a água dentro da mata. Texto em areia-100 (9,6:1). */
+  --mare-900: #0b2f45; /* Fundo da maquete e do mar à noite. Texto em areia-100 (12:1) e secundário em nevoa-200 (7,8:1). */
+  --mare-800: #12405c; /* Tinta do texto corrido nos capítulos de sol, sobre areia-100 (9,4:1). */
+  --mare-700: #186c90; /* Azul do nome no logo. Títulos e links sobre areia-100 (5,0:1); nada abaixo de 16px. */
+  --mare-500: #24909c; /* Onda do meio do logo. Ondas animadas, divisor de pares, água da maquete. */
+  --mare-300: #3ca8b4; /* Onda de baixo do logo. Espuma, brilho na água, realces. Nunca em texto. */
+  --nevoa-200: #a9c7d3; /* Texto secundário sobre mare-900 (7,8:1). */
+  --areia-100: #f4ede1; /* Fundo dos capítulos de sol (viver aqui, a praia, quem faz) e texto sobre os fundos escuros. */
+  --espuma-50: #fbf8f2; /* Campos do formulário e a folha de leitura mais clara. mata-900 sobre ela: 11,8:1. */
+  --tinta-suave: #3b5a4a; /* Texto secundário sobre areia-100 (6,6:1): legendas, observações. */
+  --tronco-500: #d89c30; /* Laranja do tronco no logo. Só no botão de ação. Texto do botão em mata-900 (5,2:1), nunca branco (2,4:1). */
+  --ipe-rosa: #d9899c; /* Pétalas de ipê-rosa. Nunca em texto, botão ou fundo. */
+  --ipe-claro: #f2c4d0; /* Luz nas pétalas de ipê-rosa. */
+  --ipe-branco: #f7eef0; /* Pétalas de ipê-branco. */
+  --noite-ceu: #071c2b; /* Céu da maquete no modo noite. */
+  --noite-luz: #f6c977; /* Postes da avenida e portaria acesos no modo noite da maquete. */
+  --fundo-sombra: var(--mata-900); /* Papel: fundo dos capítulos da mata. */
+  --fundo-sol: var(--areia-100); /* Papel: fundo dos capítulos de sol. */
+  --tinta-sombra: var(--areia-100); /* Papel: texto sobre os fundos escuros. */
+  --tinta-sol: var(--mare-800); /* Papel: texto corrido sobre fundo-sol. */
+  --acao: var(--tronco-500); /* Papel: preenchimento do único botão de ação. */
+  --acao-tinta: var(--mata-900); /* Papel: texto sobre acao. */
+  --space-1: 4px; /* Ajuste fino dentro de controles. */
+  --space-2: 8px; /* Entre ícone e rótulo; entre pétala e borda. */
+  --space-3: 16px; /* Entre linhas de um formulário; respiro de legenda. */
+  --space-4: 24px; /* Do título ao texto; padding do botão na horizontal. */
+  --space-5: 32px; /* Do texto ao botão; padding da coluna de leitura no celular. */
+  --space-6: 48px; /* Margem lateral do computador e padding da coluna de leitura. */
+  --space-7: 72px; /* Entre blocos dentro de um capítulo. */
+  --space-8: 120px; /* Entre capítulos no celular. */
+  --space-9: 200px; /* Entre capítulos no computador. */
+  --margem-celular: 20px; /* As duas margens laterais no celular. As mesmas em toda a página. */
+  --radius-0: 0; /* Renders, maquete, campos e painéis: tudo quadrado. */
+  --radius-pill: 999px; /* Só botões e chaves (dia/noite, som). Uma forma de botão no site inteiro. */
+  --duracao-toque: 160ms; /* Resposta a toque e hover em botões. */
+  --duracao-entrada: 700ms; /* Entrada de título, texto e imagem de cada capítulo, com 80ms entre eles. */
+  --duracao-render: 900ms; /* Troca de render no palco dividido (fusão lenta). */
+  --duracao-abertura: 1600ms; /* Abertura com o logo se montando. Só na primeira visita. */
+  --curva-saida: cubic-bezier(0.22, 1, 0.36, 1); /* Entradas e respostas: começa rápido e pousa devagar. */
+  --curva-mare: cubic-bezier(0.65, 0, 0.35, 1); /* Movimentos de ida e volta: ondas, troca de capítulo, câmera. */
+  --font-display: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
+  --font-text: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-gigante: 300 240px/0.84 var(--font-display); /* Só MATA e PRAIA no início, em caixa alta. No celular, 22vw; no computador, 17vw até 240px. */
+  --tracking-gigante: -0.03em;
+  --text-capitulo: 300 128px/0.9 var(--font-display); /* Uma palavra por capítulo, em caixa alta. No celular, 18vw; no computador, 9vw até 128px. */
+  --tracking-capitulo: -0.02em;
+  --text-titulo: 400 40px/1.1 var(--font-display); /* Frase que abre o capítulo, em caixa normal, no máximo duas linhas. No celular, 30px. */
+  --tracking-titulo: -0.01em;
+  --text-corpo: 400 18px/1.55 var(--font-text); /* Texto corrido, de 45 a 70 caracteres por linha. No celular, 17px. */
+  --tracking-corpo: 0;
+  --text-botao: 600 18px/1 var(--font-text); /* Rótulo do botão de ação e dos controles. */
+  --tracking-botao: 0;
+  --text-nota: 500 14px/1.45 var(--font-text); /* Legendas dos renders, aviso de imagem ilustrativa, linha legal. Caixa normal, nunca em maiúsculas espaçadas. */
+  --tracking-nota: 0;
+}
+
+@font-face {
+  font-family: "Jost";
+  src: url("/fonts/Jost-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/InstrumentSans-Variable.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
