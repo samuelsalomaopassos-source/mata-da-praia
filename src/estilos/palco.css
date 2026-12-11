@@ -1,0 +1,74 @@
+/* O passeio. Os renders ficam presos na tela enquanto o texto rola: por cima deles no celular, ao lado
+   (coluna da direita) no computador. A câmera desce trocando de render com zoom e fusão; só transform e
+   opacity se movem. */
+.palco { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.palco-cena {
+  grid-area: 1 / 1;
+  align-self: start;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--mata-900);
+}
+.palco-conteudo { grid-area: 1 / 1; position: relative; z-index: 2; min-width: 0; }
+
+/* Escurecimento neutro no alto, para o logo e o menu, e embaixo, para a legenda. */
+.palco-cena::before,
+.palco-cena::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.palco-cena::before { top: 0; height: 22%; background: linear-gradient(rgb(0 0 0 / 0.42), rgb(0 0 0 / 0)); }
+.palco-cena::after { bottom: 0; height: 30%; background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.5)); }
+
+.cena { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.cena + .cena { opacity: 0; }
+.cena-quadro { position: absolute; inset: 0; will-change: transform; }
+.cena-quadro picture, .cena-quadro img { width: 100%; height: 100%; }
+.cena-quadro img { object-fit: cover; object-position: 50% 50%; }
+.cena-legenda {
+  position: absolute;
+  z-index: 6;
+  left: var(--margem);
+  bottom: max(14px, env(safe-area-inset-bottom));
+  color: var(--areia-100);
+  opacity: 0.86;
+}
+/* A legenda só aparece quando o render está inteiro na tela (o JS liga .is-vista). */
+.js .cena-legenda { opacity: 0; transition: opacity 400ms var(--curva-saida); }
+.js .cena.is-vista .cena-legenda { opacity: 0.86; }
+
+/* Chegada: a costa vista do alto se aproxima devagar enquanto a página abre. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .cena[data-cena='costa'] img { animation: chegada 2600ms var(--curva-saida) both; }
+  .com-abertura .cena[data-cena='costa'] img { animation-delay: 1000ms; }
+}
+@keyframes chegada { from { transform: scale(1.14); } to { transform: none; } }
+
+/* Celular e tablet em pé: a cena é a tela inteira e o texto sobe por cima, em folhas verdes. */
+@media (max-width: 1023px) and (orientation: portrait), (max-width: 1023px) and (min-height: 561px), (max-width: 559px) {
+  .palco-cena::after { height: 62%; background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.28) 40%, rgb(0 0 0 / 0.72)); }
+  .cena-legenda { left: auto; right: var(--margem); }
+  .folha { background: var(--mata-900); padding: var(--space-7) var(--margem) var(--space-8); }
+}
+
+/* Computador (e celular deitado): render na metade esquerda, texto na direita. */
+@media (min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {
+  .palco { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .palco-cena { grid-column: 1; }
+  .palco-conteudo { grid-column: 2; }
+  .palco-cena::after { height: 22%; }
+  .cena-legenda { bottom: var(--space-4); }
+}
+
+/* Enquanto a foto da costa chega, a mesma foto em 18 px, borrada pelo próprio esticar (360 bytes). */
+.cena[data-cena='costa'] .cena-quadro {
+  background: url('data:image/webp;base64,UklGRvwAAABXRUJQVlA4IPAAAACQBgCdASoSACAAPtFcqE4oJSQiKAqpABoJQBOmY2XURaqsTADSAKe1mhqb3Bd7zxa/J1cIBg9RN2VbD8xgAP73LkMMm+y8jMRRGZlZvGUq6mf3whuvpWlFlIN/VB4q6A6Hd+5Pq/HnClxNwlId47sbN26Z/mA3n8tb/s9hToAxlt//80BjJvigFvw8dm5KMFZfl/38KEDdgHh5D+Kk4fj9Fp2eXs++YAsakeCA9gP3ikUSaFvDVvO9sBrNkkd4yUOafBP/Go8bPuMuPColZlWweehCNI3CYo99NZVAgzkFwJGvuBGk/VJGe4LvUOit0AA=') center / cover no-repeat;
+}
+@media (min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {
+  .cena[data-cena='costa'] .cena-quadro { background-image: url('data:image/webp;base64,UklGRiABAABXRUJQVlA4IBQBAABQBgCdASoYAB4APtFSo0uoJKMhsBgMAQAaCWQAsR7a4sYwCqqay7s/SccmKdjV6+ecaDXwlti1IefumAD++XzmMUEDT11ruD1nMtCfSXLyV6v0s4aDu+B7fm+1mlfOpWCHwx03SFmo+ufviT24t5+zOUL8sw3gZjndOzoHGwLaCmYuudRD1Bu54r3twqokvpTHcxvPTyZZnTHtxsKFvpDaPsCuhjXqeQ08LsuZRNGMUwWYz6KofqZU20LQ0VB5iwxc7fd9CzYdHySuPiHcbC9QWAc97AKhOYdkOP1SJFO18FSw2oLQWDsBTd7f1o1Uavgxn4NMjaZbL7rDKIt8y22ESuGwN1RaEpl+oBLPKItfblbaAAA='); }
+}

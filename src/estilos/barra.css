@@ -60,10 +60,11 @@
   cursor: pointer;
 }
 .botao--barra { min-height: 48px; padding: 0 18px; font-size: 17px; }
-@media (min-width: 1024px) {
+@media (min-width: 1024px) { .botao--barra { padding: 0 24px; } }
+/* Os cinco capítulos na barra só quando cabem na metade verde, sem cruzar a foto; antes disso, Menu. */
+@media (min-width: 1400px) {
   .barra-nav { display: block; }
   .barra-menu { display: none; }
-  .botao--barra { padding: 0 24px; }
 }
 
 /* Menu do celular: tela cheia, as cinco palavras no estilo capítulo. */
@@ -94,9 +95,7 @@
   display: block;
   color: inherit;
   text-decoration: none;
-  font: var(--text-capitulo);
-  font-size: 15vw;
-  letter-spacing: var(--tracking-capitulo);
-  text-transform: uppercase;
+  font: 400 min(12vw, 7svh)/1.05 var(--font-display);
+  letter-spacing: -0.03em;
 }
 .menu .botao { width: 100%; flex: none; }

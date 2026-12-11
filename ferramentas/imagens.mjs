@@ -19,7 +19,7 @@ const RENDERS = [
   { previa: '1.jpg', nome: 'satelite-loteamento', foco: 0.5 },
   { previa: '2.jpg', nome: 'satelite-costa', foco: 0.5 },
   { previa: '3.jpg', nome: 'praia', foco: 0.5 },
-  { previa: '4.jpg', nome: 'costa-do-alto', foco: 0.5 },
+  { previa: '4.jpg', nome: 'costa-do-alto', foco: 0 }, // o recorte 4:5 pega o mar, que fica no alto
   { previa: '5.jpg', nome: 'portaria-rotatoria', foco: 0.5 },
   { previa: '6.jpg', nome: 'portaria', foco: 0.5 },
   { previa: '7.jpg', nome: 'avenida-dos-ipes', foco: 0.5 },
@@ -43,6 +43,21 @@ const SAIDAS = [
 
 const filtroNomes = process.argv.slice(2);
 let total = 0;
+
+// Logos (do PDF do catálogo), com transparência: o do Mata da Praia em cores e o do Grupo Guaratiba em branco.
+const LOGOS = [
+  { arquivo: '../../assets/extraidos-do-pdf/logo-mata-da-praia.png', saida: 'logo-mata-da-praia-cor.webp', largura: 607 },
+  { arquivo: '../../assets/extraidos-do-pdf/logo-grupo-guaratiba-branco.png', saida: 'logo-grupo-guaratiba.webp', largura: 480 },
+];
+if (!filtroNomes.length || filtroNomes.includes('logos')) {
+  for (const l of LOGOS) {
+    const saida = resolve(aqui, '../public/img', l.saida);
+    const res = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', resolve(aqui, l.arquivo), '-vf', `scale=${l.largura}:-1:flags=lanczos`,
+      '-c:v', 'libwebp', '-lossless', '1', '-compression_level', '6', saida], { stdio: 'inherit' });
+    if (res.status !== 0) { console.error('erro em', saida); process.exitCode = 1; continue; }
+    console.log(`${l.saida}  ${Math.round(statSync(saida).size / 1024)} KB`);
+  }
+}
 for (const r of RENDERS) {
   if (filtroNomes.length && !filtroNomes.includes(r.nome)) continue;
   const entrada = resolve(origem, `Prévia ${r.previa}`);

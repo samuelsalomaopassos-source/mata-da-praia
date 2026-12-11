@@ -1,0 +1,27 @@
+/* Rodapé: um passo de tom abaixo do verde dos capítulos, o logo, quem faz, o menu e o aviso. */
+.rodape {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-7) var(--margem) max(var(--space-6), env(safe-area-inset-bottom));
+  background: #0b2d1c;
+  color: var(--areia-100);
+}
+.rodape-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-5); }
+.rodape .rodape-marca { width: 120px; height: 64px; }
+.rodape-nav ul { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); margin: 0; padding: 0; list-style: none; }
+.rodape-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font: 500 17px/1.2 var(--font-text);
+  text-decoration: none;
+}
+@media (hover: hover) { .rodape-nav a:hover { text-decoration: underline; text-underline-offset: 6px; } }
+.rodape-aviso { color: var(--musgo-200); }
+@media (min-width: 1024px) {
+  .rodape { padding-top: var(--space-9); grid-template-columns: 1fr auto; align-items: end; }
+  .rodape-topo { grid-column: 1 / -1; }
+}

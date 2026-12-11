@@ -10,9 +10,15 @@
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Mata da Praia, onde a mata encontra o mar">
   <meta property="og:description" content="Condomínio em Guaratiba, Prado (BA). Lotes de 600 m² a 800 m da praia.">
-  <!-- og:image (1200×630, o símbolo sobre mata-900 com MATA e PRAIA) e og:url entram quando o domínio for confirmado -->
+  <!-- og:image (1200×630, tirada do render da costa) e og:url entram quando o domínio for confirmado -->
   <link rel="preload" href="/fonts/Jost-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/InstrumentSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" type="image/webp" fetchpriority="high"
+    media="(max-width: 1023px) and (orientation: portrait), (max-width: 1023px) and (min-height: 561px), (max-width: 559px)"
+    imagesrcset="/img/renders/costa-do-alto-9x16-720.webp 720w, /img/renders/costa-do-alto-9x16-1080.webp 1080w" imagesizes="100vw">
+  <link rel="preload" as="image" type="image/webp" fetchpriority="high"
+    media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)"
+    imagesrcset="/img/renders/costa-do-alto-4x5-800.webp 800w, /img/renders/costa-do-alto-4x5-1200.webp 1200w" imagesizes="50vw">
   <script>
     // Antes da primeira pintura: marca que há JS e decide a abertura (só na primeira visita da sessão).
     (function (d) {
@@ -35,11 +41,9 @@
 <body>
   <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
-  <!-- Abertura: o logo se monta (fileiras, troncos, ondas) e se funde no símbolo 3D, no mesmo lugar. -->
+  <!-- Abertura: o logo em cores sobre a areia; a cortina sobe e mostra a costa vista do alto. -->
   <div class="abertura">
-    <div class="abertura-cena" aria-hidden="true">
-      <div class="abertura-caixa simbolo-caixa"><!-- simbolo:abertura --></div>
-    </div>
+    <img class="abertura-logo" src="/img/logo-mata-da-praia-cor.webp" width="607" height="322" alt="" aria-hidden="true">
     <button class="abertura-pular" type="button">Pular</button>
   </div>
 
@@ -76,83 +80,128 @@
   </div>
 
   <main id="conteudo">
-    <!-- Palco dividido: no computador, a metade esquerda fica parada (símbolo, depois os renders) e a direita rola.
-         No celular, o palco é a tela inteira e as folhas de texto sobem por cima. -->
+    <!-- O passeio: os renders ficam parados (metade esquerda no computador, a tela inteira no celular) e a
+         câmera desce do alto da costa para dentro da mata enquanto o texto rola. -->
     <div class="palco" data-palco>
       <div class="palco-cena">
-        <div class="simbolo-caixa" data-simbolo-caixa><!-- simbolo:poster --></div>
-        <canvas class="simbolo-3d" aria-hidden="true"></canvas>
-
-        <figure class="palco-render" data-render="trilha">
-          <picture>
-            <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
-              srcset="/img/renders/trilha-4x5-800.webp 800w, /img/renders/trilha-4x5-1200.webp 1200w">
-            <img src="/img/renders/trilha-9x16-720.webp" sizes="100vw"
-              srcset="/img/renders/trilha-9x16-720.webp 720w, /img/renders/trilha-9x16-1080.webp 1080w"
-              width="1080" height="1920" decoding="async" fetchpriority="low"
-              alt="Pessoa de mochila caminhando numa trilha de terra no meio da mata fechada, com luz entrando entre as árvores">
-          </picture>
-          <figcaption class="nota palco-legenda">Trilha ecológica · Imagem ilustrativa</figcaption>
+        <figure class="cena" data-cena="costa" data-foco="0.46 0.6" data-recorte="0">
+          <div class="cena-quadro">
+            <picture>
+              <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
+                srcset="/img/renders/costa-do-alto-4x5-800.webp 800w, /img/renders/costa-do-alto-4x5-1200.webp 1200w">
+              <img src="/img/renders/costa-do-alto-9x16-720.webp" sizes="100vw"
+                srcset="/img/renders/costa-do-alto-9x16-720.webp 720w, /img/renders/costa-do-alto-9x16-1080.webp 1080w"
+                width="1080" height="1920" decoding="async" fetchpriority="high"
+                alt="Vista do alto de um canal no meio da mata, ao lado de uma avenida com ipês floridos, com o mar ao fundo">
+            </picture>
+          </div>
+          <figcaption class="nota cena-legenda">A costa vista do alto · Imagem ilustrativa</figcaption>
         </figure>
 
-        <figure class="palco-render" data-render="tucano">
-          <picture>
-            <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
-              srcset="/img/renders/tucano-e-preguica-4x5-800.webp 800w, /img/renders/tucano-e-preguica-4x5-1200.webp 1200w">
-            <img src="/img/renders/tucano-e-preguica-9x16-720.webp" sizes="100vw"
-              srcset="/img/renders/tucano-e-preguica-9x16-720.webp 720w, /img/renders/tucano-e-preguica-9x16-1080.webp 1080w"
-              width="1080" height="1920" decoding="async" loading="lazy" fetchpriority="low"
-              alt="Um tucano num galho e uma preguiça agarrada ao tronco de uma árvore coberta de bromélias">
-          </picture>
-          <figcaption class="nota palco-legenda">Tucano e preguiça · Imagem ilustrativa</figcaption>
+        <figure class="cena" data-cena="trilha" data-foco="0.62 0.4" data-recorte="0.62">
+          <div class="cena-quadro">
+            <picture>
+              <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
+                srcset="/img/renders/trilha-4x5-800.webp 800w, /img/renders/trilha-4x5-1200.webp 1200w">
+              <img src="/img/renders/trilha-9x16-720.webp" sizes="100vw"
+                srcset="/img/renders/trilha-9x16-720.webp 720w, /img/renders/trilha-9x16-1080.webp 1080w"
+                width="1080" height="1920" decoding="async"
+                alt="Pessoa de mochila caminhando numa trilha de terra no meio da mata fechada, com luz entrando entre as árvores">
+            </picture>
+          </div>
+          <figcaption class="nota cena-legenda">Trilha ecológica · Imagem ilustrativa</figcaption>
         </figure>
 
-        <canvas class="petalas" aria-hidden="true"></canvas>
+        <figure class="cena" data-cena="tucano" data-foco="0.6 0.62" data-recorte="0.6">
+          <div class="cena-quadro">
+            <picture>
+              <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
+                srcset="/img/renders/tucano-e-preguica-4x5-800.webp 800w, /img/renders/tucano-e-preguica-4x5-1200.webp 1200w">
+              <img src="/img/renders/tucano-e-preguica-9x16-720.webp" sizes="100vw"
+                srcset="/img/renders/tucano-e-preguica-9x16-720.webp 720w, /img/renders/tucano-e-preguica-9x16-1080.webp 1080w"
+                width="1080" height="1920" decoding="async" loading="lazy"
+                alt="Um tucano num galho e uma preguiça agarrada ao tronco de uma árvore coberta de bromélias">
+            </picture>
+          </div>
+          <figcaption class="nota cena-legenda">Tucano e preguiça · Imagem ilustrativa</figcaption>
+        </figure>
       </div>
 
-      <section class="inicio" id="inicio" aria-labelledby="inicio-titulo">
-        <div class="inicio-fixo">
-          <h1 class="inicio-titulo" id="inicio-titulo">
-            <span class="gigante gigante--mata" data-pesa>Mata</span><span class="so-leitor"> da </span><span class="gigante gigante--praia" data-pesa>Praia</span>
-          </h1>
-          <div class="inicio-texto">
+      <div class="palco-conteudo">
+        <section class="inicio" id="inicio" data-cena-bloco="costa" aria-labelledby="inicio-titulo">
+          <div class="inicio-principal">
+            <h1 class="display inicio-titulo" id="inicio-titulo"><span>Mata da</span> <span>Praia</span></h1>
             <p class="corpo inicio-frase" data-a-confirmar="300 mil m² (o vídeo antigo dizia 208.939 m² de área verde)">Lotes de 600&nbsp;m² em Guaratiba, no extremo sul da Bahia, entre 300&nbsp;mil&nbsp;m² de mata nativa e a praia, a 800&nbsp;m.</p>
             <div class="inicio-acoes">
               <a class="botao" href="#visita">Agende sua visita</a>
               <a class="link" href="#mata">Desça até o mar</a>
             </div>
           </div>
-          <p class="nota inicio-assinatura">Um empreendimento Grupo Guaratiba</p>
-        </div>
-      </section>
 
-      <section class="mata" id="mata" aria-labelledby="mata-titulo">
-        <div class="mata-abre" data-palco-render="trilha" data-entrada>
-          <h2 class="capitulo mata-palavra" id="mata-titulo"><span class="mata-palavra-texto" data-entra>Mata</span></h2>
-          <div class="folha">
-            <h3 class="titulo" data-entra data-a-confirmar="300 mil m² de mata nativa">300&nbsp;mil&nbsp;m² de mata nativa.</h3>
-            <p class="corpo" data-entra>Dentro do condomínio ficam 300&nbsp;mil&nbsp;m² de mata nativa, cortados por trilhas ecológicas. Sombra de manhã, canto de pássaro o dia inteiro.</p>
-          </div>
-        </div>
-        <div class="mata-fato" data-palco-render="tucano" data-entrada>
-          <div class="folha">
-            <p class="fato" data-entra data-a-confirmar="2 km de trilhas: o número vem dos vídeos antigos">
-              <span class="fato-numero">2&nbsp;km</span>
-              <span class="fato-rotulo">de trilhas ecológicas</span>
+          <div class="inicio-dados">
+            <dl class="dados">
+              <div class="dado" data-entra>
+                <dt class="nota">por lote</dt>
+                <dd class="titulo">600&nbsp;m²</dd>
+              </div>
+              <div class="dado" data-entra data-a-confirmar="300 mil m² de mata nativa">
+                <dt class="nota">de mata nativa</dt>
+                <dd class="titulo">300&nbsp;mil&nbsp;m²</dd>
+              </div>
+              <div class="dado" data-entra>
+                <dt class="nota">até a praia</dt>
+                <dd class="titulo">800&nbsp;m</dd>
+              </div>
+            </dl>
+            <p class="assinatura" data-entra>
+              <span class="nota">Um empreendimento</span>
+              <img src="/img/logo-grupo-guaratiba.webp" width="480" height="179" alt="Grupo Guaratiba" loading="lazy">
             </p>
           </div>
-        </div>
-      </section>
-    </div>
+        </section>
 
-    <!-- Divisor de pares: decorativo, os títulos dos capítulos já dizem onde a pessoa está. -->
-    <div class="divisor divisor--sombra" aria-hidden="true" data-divisor>
-      <span class="divisor-palavra divisor-a">Trilha</span>
-      <svg class="divisor-onda" viewBox="0 0 400 56" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M0 28 L400 28"/></svg>
-      <span class="divisor-palavra divisor-b">Areia</span>
+        <section class="mata" id="mata" aria-labelledby="mata-titulo">
+          <div class="bloco mata-abre" data-cena-bloco="trilha">
+            <h2 class="capitulo bloco-palavra" id="mata-titulo" data-entra>Mata</h2>
+            <div class="folha">
+              <h3 class="titulo" data-entra data-a-confirmar="300 mil m² de mata nativa">300&nbsp;mil&nbsp;m² de mata nativa.</h3>
+              <p class="corpo" data-entra>Dentro do condomínio ficam 300&nbsp;mil&nbsp;m² de mata nativa, cortados por trilhas ecológicas. Sombra de manhã, canto de pássaro o dia inteiro.</p>
+            </div>
+          </div>
+          <div class="bloco mata-fato" data-cena-bloco="tucano">
+            <div class="folha">
+              <p class="fato" data-entra data-a-confirmar="2 km de trilhas: o número vem dos vídeos antigos">
+                <span class="capitulo fato-numero">2&nbsp;km</span>
+                <span class="corpo fato-rotulo">de trilhas ecológicas</span>
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
 
     <!-- Próximos capítulos: os lagos, viver aqui, a praia, a maquete, onde fica, quem faz e conheça de perto. -->
   </main>
+
+  <footer class="rodape">
+    <div class="rodape-topo">
+      <a class="barra-marca rodape-marca" href="#inicio" aria-label="Mata da Praia, voltar ao início"><span class="marca-clara" aria-hidden="true"></span></a>
+      <p class="assinatura">
+        <span class="nota">Um empreendimento</span>
+        <img src="/img/logo-grupo-guaratiba.webp" width="480" height="179" alt="Grupo Guaratiba" loading="lazy">
+      </p>
+    </div>
+    <nav class="rodape-nav" aria-label="Rodapé">
+      <ul>
+        <li><a href="#mata">A mata</a></li>
+        <li><a href="#lagos">Os lagos</a></li>
+        <li><a href="#viver">Viver aqui</a></li>
+        <li><a href="#praia">A praia</a></li>
+        <li><a href="#mapa">O mapa</a></li>
+        <li><a href="#visita">Agende sua visita</a></li>
+      </ul>
+    </nav>
+    <p class="nota rodape-aviso" data-a-confirmar="aviso legal com a cliente">Imagens ilustrativas. Informações sujeitas a alteração.</p>
+  </footer>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// Barra: transparente enquanto o início está preso na tela; depois, a cor sólida do capítulo.
+// Barra: transparente sobre a costa no começo; na primeira rolagem, a cor sólida do capítulo.
 // O link do capítulo que está no meio da tela ganha aria-current (peso 600 e a ondinha embaixo).
 export function iniciarBarra({ ScrollTrigger }) {
   const barra = document.querySelector('[data-barra]');
@@ -7,7 +7,7 @@ export function iniciarBarra({ ScrollTrigger }) {
 
   ScrollTrigger.create({
     trigger: inicio,
-    start: 'bottom bottom',
+    start: 'top+=64 top', // texto nenhum passa por baixo de uma barra transparente
     onEnter: () => barra.classList.add('barra--solida'),
     onLeaveBack: () => barra.classList.remove('barra--solida'),
   });
