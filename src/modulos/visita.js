@@ -53,7 +53,8 @@ export function iniciarVisita() {
       if (!s) return;
       nome.value = s.nome || '';
       if (s.dia) form.querySelector(`input[name="dia"][value="${s.dia}"]`)?.click();
-      data.value = s.data || '';
+      // Quem volta dias depois não leva uma data que já passou.
+      data.value = s.data && s.data >= data.min ? s.data : '';
       if (s.periodo) form.querySelector(`input[name="periodo"][value="${s.periodo}"]`)?.click();
     } catch (e) { /* nada guardado */ }
   }
@@ -79,7 +80,7 @@ export function iniciarVisita() {
       nome.focus();
       return;
     }
-    if (form.elements.dia.value === 'outro' && !data.value) {
+    if (form.elements.dia.value === 'outro' && (!data.value || data.value < data.min)) {
       mostrarErro(data, erroData, true);
       data.focus();
       return;
@@ -87,7 +88,10 @@ export function iniciarVisita() {
     const url = `https://wa.me/${NUMERO}?text=${encodeURIComponent(mensagem())}`;
     // Conversão para a medição (só conta se a pessoa aceitou os cookies; ver modulos/cookies.js).
     document.dispatchEvent(new CustomEvent('agendar_visita', { detail: { origem: 'formulario' } }));
-    const aba = window.open(url, '_blank', 'noopener');
-    if (!aba) location.href = url;
+    // Com "noopener" nas opções o window.open sempre devolve null, e o site também ia embora para o wa.me.
+    // Abre em outra aba e corta o vínculo depois; se o navegador bloquear, segue na mesma aba.
+    const aba = window.open(url, '_blank');
+    if (aba) aba.opener = null;
+    else location.href = url;
   });
 }

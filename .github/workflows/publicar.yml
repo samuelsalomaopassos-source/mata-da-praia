@@ -1,0 +1,37 @@
+# Gera o site (npm run build) a cada push na main e publica só a pasta dist/ na branch "publicado".
+# A Hostinger puxa a branch "publicado" (hPanel > Avançado > Git), nunca a main: a main tem o código-fonte,
+# que não pode ir para o ar (e o index.html dela nem funciona sem o build).
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Publica o dist na branch publicado
+        working-directory: dist
+        run: |
+          git init -q -b publicado
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publica ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" publicado

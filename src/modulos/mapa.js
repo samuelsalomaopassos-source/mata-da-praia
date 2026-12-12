@@ -63,7 +63,16 @@ export function iniciarMapa({ gsap, ScrollTrigger, lenis, reduzido }) {
   // Lista acessível (e para quem prefere ler): todas as ruas com cartão.
   const lista = document.querySelector('[data-mapa-lista]');
   if (lista) {
-    lista.innerHTML = RUAS.map((r) => `<div><dt>${r.nome}</dt><dd>${r.texto}</dd></div>`).join('');
+    // Montada com textContent, sem innerHTML: o texto nunca vira código.
+    lista.replaceChildren(...RUAS.map((r) => {
+      const item = document.createElement('div');
+      const dt = document.createElement('dt');
+      const dd = document.createElement('dd');
+      dt.textContent = r.nome;
+      dd.textContent = r.texto;
+      item.append(dt, dd);
+      return item;
+    }));
   }
 
   const deslocamento = (v) => [X0 - v.cx * mw0 * v.k, Y0 - v.cy * mh0 * v.k];
