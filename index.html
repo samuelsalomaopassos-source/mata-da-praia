@@ -81,7 +81,8 @@
 
   <main id="conteudo">
     <!-- O passeio: os renders ficam parados (metade esquerda no computador, a tela inteira no celular) e a
-         câmera desce do alto da costa para dentro da mata enquanto o texto rola. -->
+         câmera desce do alto da costa para a mata, os lagos e a avenida enquanto o texto rola. Só a costa
+         vem no HTML carregada; as outras cenas carregam quando o capítulo se aproxima (data-src). -->
     <div class="palco" data-palco>
       <div class="palco-cena">
         <figure class="cena" data-cena="costa" data-foco="0.46 0.6" data-recorte="0">
@@ -102,9 +103,9 @@
           <div class="cena-quadro">
             <picture>
               <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
-                srcset="/img/renders/trilha-4x5-800.webp 800w, /img/renders/trilha-4x5-1200.webp 1200w">
-              <img src="/img/renders/trilha-9x16-720.webp" sizes="100vw"
-                srcset="/img/renders/trilha-9x16-720.webp 720w, /img/renders/trilha-9x16-1080.webp 1080w"
+                data-srcset="/img/renders/trilha-4x5-800.webp 800w, /img/renders/trilha-4x5-1200.webp 1200w">
+              <img data-src="/img/renders/trilha-9x16-720.webp" sizes="100vw"
+                data-srcset="/img/renders/trilha-9x16-720.webp 720w, /img/renders/trilha-9x16-1080.webp 1080w"
                 width="1080" height="1920" decoding="async"
                 alt="Pessoa de mochila caminhando numa trilha de terra no meio da mata fechada, com luz entrando entre as árvores">
             </picture>
@@ -116,14 +117,110 @@
           <div class="cena-quadro">
             <picture>
               <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
-                srcset="/img/renders/tucano-e-preguica-4x5-800.webp 800w, /img/renders/tucano-e-preguica-4x5-1200.webp 1200w">
-              <img src="/img/renders/tucano-e-preguica-9x16-720.webp" sizes="100vw"
-                srcset="/img/renders/tucano-e-preguica-9x16-720.webp 720w, /img/renders/tucano-e-preguica-9x16-1080.webp 1080w"
-                width="1080" height="1920" decoding="async" loading="lazy"
+                data-srcset="/img/renders/tucano-e-preguica-4x5-800.webp 800w, /img/renders/tucano-e-preguica-4x5-1200.webp 1200w">
+              <img data-src="/img/renders/tucano-e-preguica-9x16-720.webp" sizes="100vw"
+                data-srcset="/img/renders/tucano-e-preguica-9x16-720.webp 720w, /img/renders/tucano-e-preguica-9x16-1080.webp 1080w"
+                width="1080" height="1920" decoding="async"
                 alt="Um tucano num galho e uma preguiça agarrada ao tronco de uma árvore coberta de bromélias">
             </picture>
           </div>
           <figcaption class="nota cena-legenda">Tucano e preguiça · Imagem ilustrativa</figcaption>
+        </figure>
+
+        <!-- Os lagos: duas fotos na mesma cena; as chaves "Na água" e "Na margem" trocam uma pela outra. -->
+        <figure class="cena cena--abas" data-cena="lago" data-foco="0.5 0.5" data-recorte="0.5">
+          <div class="cena-quadro">
+            <picture class="cena-aba is-ativa" data-aba="agua">
+              <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
+                data-srcset="/img/renders/lago-stand-up-4x5-800.webp 800w, /img/renders/lago-stand-up-4x5-1200.webp 1200w">
+              <img data-src="/img/renders/lago-stand-up-9x16-720.webp" sizes="100vw"
+                data-srcset="/img/renders/lago-stand-up-9x16-720.webp 720w, /img/renders/lago-stand-up-9x16-1080.webp 1080w"
+                width="1080" height="1920" decoding="async"
+                alt="Pessoa remando de pé numa prancha no lago ao pôr do sol, com um gazebo na margem">
+            </picture>
+            <picture class="cena-aba" data-aba="margem">
+              <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
+                data-srcset="/img/renders/lago-deck-4x5-800.webp 800w, /img/renders/lago-deck-4x5-1200.webp 1200w">
+              <img data-src="/img/renders/lago-deck-9x16-720.webp" sizes="100vw"
+                data-srcset="/img/renders/lago-deck-9x16-720.webp 720w, /img/renders/lago-deck-9x16-1080.webp 1080w"
+                width="1080" height="1920" decoding="async"
+                alt="Família sentada na grama perto do deck do lago, no fim da tarde">
+            </picture>
+          </div>
+          <figcaption class="nota cena-legenda">
+            <span data-legenda="agua">Fim de tarde no lago · Imagem ilustrativa</span>
+            <span data-legenda="margem" hidden>Deck na beira do lago · Imagem ilustrativa</span>
+          </figcaption>
+        </figure>
+
+        <figure class="cena" data-cena="avenida" data-foco="0.55 0.45" data-recorte="0.5">
+          <div class="cena-quadro">
+            <picture>
+              <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
+                data-srcset="/img/renders/avenida-dos-ipes-4x5-800.webp 800w, /img/renders/avenida-dos-ipes-4x5-1200.webp 1200w">
+              <img data-src="/img/renders/avenida-dos-ipes-9x16-720.webp" sizes="100vw"
+                data-srcset="/img/renders/avenida-dos-ipes-9x16-720.webp 720w, /img/renders/avenida-dos-ipes-9x16-1080.webp 1080w"
+                width="1080" height="1920" decoding="async"
+                alt="Avenida asfaltada com calçada larga e ipês cor-de-rosa floridos dos dois lados">
+            </picture>
+          </div>
+          <figcaption class="nota cena-legenda">Imagem ilustrativa</figcaption>
+        </figure>
+
+        <figure class="cena" data-cena="ciclovia" data-foco="0.55 0.6" data-recorte="0.5">
+          <div class="cena-quadro">
+            <picture>
+              <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
+                data-srcset="/img/renders/ciclovia-4x5-800.webp 800w, /img/renders/ciclovia-4x5-1200.webp 1200w">
+              <img data-src="/img/renders/ciclovia-9x16-720.webp" sizes="100vw"
+                data-srcset="/img/renders/ciclovia-9x16-720.webp 720w, /img/renders/ciclovia-9x16-1080.webp 1080w"
+                width="1080" height="1920" decoding="async"
+                alt="Casal pedalando na ciclovia de piso intertravado, sob ipês floridos">
+            </picture>
+          </div>
+          <figcaption class="nota cena-legenda">Imagem ilustrativa</figcaption>
+        </figure>
+
+        <figure class="cena" data-cena="lotes" data-foco="0.45 0.55" data-recorte="0.5">
+          <div class="cena-quadro">
+            <picture>
+              <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
+                data-srcset="/img/renders/lotes-4x5-800.webp 800w, /img/renders/lotes-4x5-1200.webp 1200w">
+              <img data-src="/img/renders/lotes-9x16-720.webp" sizes="100vw"
+                data-srcset="/img/renders/lotes-9x16-720.webp 720w, /img/renders/lotes-9x16-1080.webp 1080w"
+                width="1080" height="1920" decoding="async"
+                alt="Casal caminhando numa rua de terra, ele apontando para os lotes ao fundo">
+            </picture>
+          </div>
+          <figcaption class="nota cena-legenda">Imagem ilustrativa</figcaption>
+        </figure>
+
+        <figure class="cena" data-cena="casa" data-foco="0.5 0.45" data-recorte="0.5">
+          <div class="cena-quadro">
+            <picture>
+              <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
+                data-srcset="/img/renders/casa-4x5-800.webp 800w, /img/renders/casa-4x5-1200.webp 1200w">
+              <img data-src="/img/renders/casa-9x16-720.webp" sizes="100vw"
+                data-srcset="/img/renders/casa-9x16-720.webp 720w, /img/renders/casa-9x16-1080.webp 1080w"
+                width="1080" height="1920" decoding="async"
+                alt="Casa térrea branca com piscina e jardim, vista de cima, num lote do condomínio">
+            </picture>
+          </div>
+          <figcaption class="nota cena-legenda">Imagem ilustrativa</figcaption>
+        </figure>
+
+        <figure class="cena" data-cena="portaria" data-foco="0.5 0.5" data-recorte="0.5">
+          <div class="cena-quadro">
+            <picture>
+              <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
+                data-srcset="/img/renders/portaria-4x5-800.webp 800w, /img/renders/portaria-4x5-1200.webp 1200w">
+              <img data-src="/img/renders/portaria-9x16-720.webp" sizes="100vw"
+                data-srcset="/img/renders/portaria-9x16-720.webp 720w, /img/renders/portaria-9x16-1080.webp 1080w"
+                width="1080" height="1920" decoding="async"
+                alt="Carro entrando pela portaria, sob uma pérgola de madeira, com ipês floridos ao longo da avenida">
+            </picture>
+          </div>
+          <figcaption class="nota cena-legenda">Imagem ilustrativa</figcaption>
         </figure>
       </div>
 
@@ -160,15 +257,15 @@
           </div>
         </section>
 
-        <section class="mata" id="mata" aria-labelledby="mata-titulo">
-          <div class="bloco mata-abre" data-cena-bloco="trilha">
+        <section class="capitulo-palco mata" id="mata" aria-labelledby="mata-titulo">
+          <div class="bloco bloco-abre" data-cena-bloco="trilha">
             <h2 class="capitulo bloco-palavra" id="mata-titulo" data-entra>Mata</h2>
             <div class="folha">
               <h3 class="titulo" data-entra data-a-confirmar="300 mil m² de mata nativa">300&nbsp;mil&nbsp;m² de mata nativa.</h3>
               <p class="corpo" data-entra>Dentro do condomínio ficam 300&nbsp;mil&nbsp;m² de mata nativa, cortados por trilhas ecológicas. Sombra de manhã, canto de pássaro o dia inteiro.</p>
             </div>
           </div>
-          <div class="bloco mata-fato" data-cena-bloco="tucano">
+          <div class="bloco bloco-fato" data-cena-bloco="tucano">
             <div class="folha">
               <p class="fato" data-entra data-a-confirmar="2 km de trilhas: o número vem dos vídeos antigos">
                 <span class="capitulo fato-numero">2&nbsp;km</span>
@@ -177,10 +274,259 @@
             </div>
           </div>
         </section>
+
+        <section class="capitulo-palco lagos" id="lagos" aria-labelledby="lagos-titulo" data-barra-cor="var(--lago-900)">
+          <div class="bloco bloco-abre" data-cena-bloco="lago">
+            <h2 class="capitulo bloco-palavra" id="lagos-titulo" data-entra>Lagos</h2>
+            <div class="folha">
+              <h3 class="titulo" data-entra>Fim de tarde na beira do lago.</h3>
+              <p class="corpo" data-entra data-a-confirmar="o deck">Lagos naturais no meio do verde, com deck para chegar perto da água. Um bom lugar para não fazer nada.</p>
+              <div class="chaves" role="group" aria-label="Foto do lago" data-abas="lago" data-entra>
+                <button class="chave" type="button" data-aba="agua" aria-pressed="true">Na água</button>
+                <button class="chave" type="button" data-aba="margem" aria-pressed="false">Na margem</button>
+              </div>
+              <p class="fato lagos-fato" data-entra data-a-confirmar="3 lagos: o mapa mostra três">
+                <span class="capitulo fato-numero">3</span>
+                <span class="corpo fato-rotulo">lagos naturais no projeto</span>
+              </p>
+              <div class="acoes" data-entra>
+                <a class="botao" href="#visita">Agende sua visita</a>
+                <a class="link" href="#mapa" data-mapa-foco="lagos">Ver os lagos no mapa</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="capitulo-palco viver sol" id="viver" aria-labelledby="viver-titulo">
+          <div class="bloco bloco-abre" data-cena-bloco="avenida">
+            <h2 class="capitulo bloco-palavra" id="viver-titulo" data-entra>Viver</h2>
+            <div class="folha">
+              <h3 class="titulo" data-entra>Uma avenida de ipês até a sua casa.</h3>
+              <p class="corpo" data-entra data-a-confirmar="infraestrutura pronta">Lotes de 600&nbsp;m², avenida principal asfaltada, ciclovia e portaria com monitoramento 24&nbsp;horas. Infraestrutura pronta para você construir no seu tempo.</p>
+            </div>
+          </div>
+          <div class="bloco passo" data-cena-bloco="avenida">
+            <p class="passo-cartao">
+              <span class="titulo passo-texto" data-a-confirmar="extensão da avenida e se os ipês já estão plantados">Avenida principal asfaltada, com 2&nbsp;km ladeados por ipês.</span>
+              <span class="nota passo-nota">Imagem ilustrativa</span>
+            </p>
+          </div>
+          <div class="bloco passo" data-cena-bloco="ciclovia">
+            <p class="passo-cartao">
+              <span class="titulo passo-texto" data-a-confirmar="onde fica a ciclovia">Ciclovia ao lado da avenida.</span>
+              <span class="nota passo-nota">Imagem ilustrativa</span>
+            </p>
+          </div>
+          <div class="bloco passo" data-cena-bloco="lotes">
+            <p class="passo-cartao">
+              <span class="titulo passo-texto">Lotes de 600&nbsp;m², com rede elétrica e drenagem pluvial.</span>
+              <span class="nota passo-nota">Imagem ilustrativa</span>
+            </p>
+          </div>
+          <div class="bloco passo" data-cena-bloco="casa">
+            <p class="passo-cartao">
+              <span class="titulo passo-texto">Espaço para a casa que você imaginou.</span>
+              <span class="nota passo-nota">Imagem ilustrativa</span>
+            </p>
+          </div>
+          <div class="bloco passo passo--ultimo" data-cena-bloco="portaria">
+            <p class="passo-cartao">
+              <span class="titulo passo-texto">Portaria com monitoramento 24&nbsp;horas.</span>
+              <span class="nota passo-nota">Imagem ilustrativa</span>
+            </p>
+          </div>
+        </section>
       </div>
     </div>
 
-    <!-- Próximos capítulos: os lagos, viver aqui, a praia, a maquete, onde fica, quem faz e conheça de perto. -->
+    <!-- A praia: a divisão do palco se abre e a praia ocupa a tela inteira. -->
+    <section class="praia sol" id="praia" aria-labelledby="praia-titulo" data-barra-cor="var(--mare-900)">
+      <div class="praia-voo" data-praia>
+        <div class="praia-cena">
+          <picture class="praia-foto">
+            <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="100vw"
+              srcset="/img/renders/praia-16x9-1024.webp 1024w, /img/renders/praia-16x9-1536.webp 1536w">
+            <img src="/img/renders/praia-9x16-720.webp" sizes="100vw"
+              srcset="/img/renders/praia-9x16-720.webp 720w, /img/renders/praia-9x16-1080.webp 1080w"
+              width="1080" height="1920" loading="lazy" decoding="async"
+              alt="Praia de areia clara com coqueiros, guarda-sóis de palha e um casal caminhando na beira do mar">
+          </picture>
+          <h2 class="display praia-palavra" id="praia-titulo">Praia</h2>
+          <p class="nota praia-legenda">A praia · Imagem ilustrativa</p>
+        </div>
+      </div>
+      <div class="praia-texto">
+        <div class="praia-ler">
+          <h3 class="titulo" data-entra>O mar fica a 800 metros.</h3>
+          <p class="corpo" data-entra>A Praia de Guaratiba fica a 800&nbsp;m do condomínio, na Costa das Baleias. Dá para ir a pé e voltar com calma.</p>
+        </div>
+        <p class="fato praia-fato" data-entra>
+          <span class="display fato-numero">800&nbsp;m</span>
+          <span class="corpo fato-rotulo">até a Praia de Guaratiba</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- O mapa: a rolagem sobrevoa o mapa humanizado do mar até a vista de cima; no fim ele fica aberto
+         para arrastar, aproximar e tocar nas ruas. -->
+    <section class="mapa" id="mapa" aria-labelledby="mapa-titulo" data-barra-cor="var(--mare-900)">
+      <div class="mapa-voo" data-mapa>
+        <div class="mapa-cena">
+          <div class="mapa-janela" tabindex="0" role="region" aria-roledescription="mapa"
+            aria-label="Mapa ilustrativo do condomínio. Setas movem o mapa; mais e menos aproximam e afastam." aria-describedby="mapa-nota">
+            <div class="mapa-plano">
+              <picture>
+                <source media="(min-width: 1024px)" srcset="/img/mapa-4800.webp">
+                <img class="mapa-img" src="/img/mapa-3200.webp" width="1800" height="3200" loading="lazy" decoding="async" draggable="false"
+                  alt="Mapa ilustrativo do condomínio Mata da Praia, com os lotes, as ruas, a mata nativa, os lagos e o mar">
+              </picture>
+            </div>
+            <div class="mapa-rotulos" data-mapa-rotulos></div>
+          </div>
+
+          <div class="mapa-intro">
+            <h2 class="capitulo" id="mapa-titulo">Mapa</h2>
+            <h3 class="titulo">Do mar até a portaria.</h3>
+            <p class="corpo"><span class="mapa-so-voo">Role para sobrevoar o condomínio. No fim, o mapa fica aberto para você explorar.</span><span class="mapa-so-aberto">Arraste, aproxime e toque numa rua para saber de onde vem o nome.</span></p>
+          </div>
+
+          <div class="mapa-painel">
+            <ul class="mapa-legenda">
+              <li><span class="mapa-cor" style="--cor: #21461c"></span>Mata nativa</li>
+              <li><span class="mapa-cor" style="--cor: #268bb5"></span>Lagos</li>
+              <li><span class="mapa-cor" style="--cor: #a3c976"></span>Lotes de 600&nbsp;m²</li>
+            </ul>
+            <p class="nota mapa-dica">Aproxime e toque numa rua para saber de onde vem o nome.</p>
+            <div class="mapa-controles">
+              <button class="mapa-botao" type="button" data-mapa-zoom="1" aria-label="Aproximar">+</button>
+              <button class="mapa-botao" type="button" data-mapa-zoom="-1" aria-label="Afastar">−</button>
+              <button class="mapa-botao mapa-botao--texto" type="button" data-mapa-tudo>Ver tudo</button>
+            </div>
+            <p class="nota mapa-nota" id="mapa-nota" data-a-confirmar="redação com a cliente">Mapa ilustrativo. A divisão oficial dos lotes está no projeto aprovado.</p>
+          </div>
+
+          <div class="mapa-cartao" data-mapa-cartao role="dialog" aria-labelledby="mapa-cartao-nome" hidden>
+            <h3 class="titulo" id="mapa-cartao-nome"></h3>
+            <p class="corpo" data-mapa-cartao-texto></p>
+            <button class="link mapa-cartao-fechar" type="button" data-mapa-fechar>Fechar</button>
+          </div>
+        </div>
+      </div>
+
+      <details class="mapa-ruas">
+        <summary class="link">As ruas e a origem dos nomes</summary>
+        <dl class="mapa-ruas-lista" data-mapa-lista></dl>
+      </details>
+    </section>
+
+    <section class="onde" id="onde" aria-labelledby="onde-titulo">
+      <figure class="onde-foto">
+        <picture>
+          <source media="(min-width: 1024px)" type="image/webp" sizes="100vw"
+            srcset="/img/renders/satelite-costa-16x9-1024.webp 1024w, /img/renders/satelite-costa-16x9-1536.webp 1536w">
+          <img src="/img/renders/satelite-costa-9x16-720.webp" sizes="100vw"
+            srcset="/img/renders/satelite-costa-9x16-720.webp 720w, /img/renders/satelite-costa-9x16-1080.webp 1080w"
+            width="1080" height="1920" loading="lazy" decoding="async"
+            alt="Vista de satélite da costa com um marcador vermelho sobre Guaratiba, ao lado do mar">
+        </picture>
+        <figcaption class="nota onde-legenda">A Costa das Baleias vista de cima · Imagem ilustrativa</figcaption>
+      </figure>
+      <div class="onde-cartao">
+        <h2 class="capitulo" id="onde-titulo" data-entra>Onde fica</h2>
+        <p class="titulo" data-entra>Guaratiba, Prado (BA)</p>
+        <ul class="corpo onde-lista" data-entra>
+          <li>Extremo sul da Bahia, na Costa das Baleias.</li>
+          <li>800&nbsp;m da Praia de Guaratiba.</li>
+          <li>Perto do Shopping Guaratiba e do comércio local.</li>
+        </ul>
+        <div class="acoes" data-entra>
+          <a class="botao" href="https://www.google.com/maps/search/?api=1&amp;query=Guaratiba%2C%20Prado%20-%20BA" target="_blank" rel="noopener" data-a-confirmar="trocar pela coordenada da portaria">Abrir no Google Maps</a>
+          <a class="botao botao--escuro" href="https://waze.com/ul?q=Guaratiba%2C%20Prado%20-%20BA" target="_blank" rel="noopener" data-a-confirmar="trocar pela coordenada da portaria">Abrir no Waze</a>
+        </div>
+        <a class="link onde-shopping" href="https://samuelsalomaopassos-source.github.io/guaratiba-shopping/" target="_blank" rel="noopener" data-a-confirmar="endereço do site do shopping" data-entra>Conheça o Shopping Guaratiba</a>
+      </div>
+    </section>
+
+    <section class="quem sol" id="quem" aria-labelledby="quem-titulo">
+      <div class="quem-carta">
+        <h2 class="capitulo" id="quem-titulo" data-entra>Grupo Guaratiba</h2>
+        <div class="corpo quem-texto" data-a-confirmar="a Arianna aprova a carta; se o presidente quiser assinar uma mensagem própria, ela entra no lugar">
+          <p data-entra>Há mais de 30 anos, o Grupo Guaratiba trabalha para fazer do Balneário Praia de Guaratiba uma referência em desenvolvimento imobiliário, turismo e negócios.</p>
+          <p data-entra>Somos empresas que trabalham juntas: incorporação imobiliária, construção civil, assessoria jurídica em direito imobiliário e a Rede Aloe de Serviços, que fortalece o turismo da região.</p>
+          <p data-entra>O Mata da Praia é o próximo passo desse trabalho: um lugar para quem quer viver perto da natureza ou investir numa região que cresce.</p>
+        </div>
+        <span class="quem-assinatura" role="img" aria-label="Grupo Guaratiba" data-entra></span>
+      </div>
+      <figure class="quem-foto" data-entra>
+        <picture>
+          <source media="(min-width: 1024px)" type="image/webp" sizes="40vw"
+            srcset="/img/renders/casas-do-alto-4x5-800.webp 800w, /img/renders/casas-do-alto-4x5-1200.webp 1200w">
+          <img src="/img/renders/casas-do-alto-4x5-800.webp" sizes="100vw"
+            srcset="/img/renders/casas-do-alto-4x5-800.webp 800w, /img/renders/casas-do-alto-4x5-1200.webp 1200w"
+            width="1200" height="1500" loading="lazy" decoding="async"
+            alt="Casas com piscina vistas do alto, entre lotes ainda vazios">
+        </picture>
+        <figcaption class="nota">Casas entre os lotes · Imagem ilustrativa</figcaption>
+      </figure>
+    </section>
+
+    <section class="visita" id="visita" aria-labelledby="visita-titulo">
+      <figure class="visita-foto">
+        <picture>
+          <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
+            srcset="/img/renders/flores-ipe-4x5-720.webp 720w, /img/renders/flores-ipe-4x5-1000.webp 1000w">
+          <img src="/img/renders/flores-ipe-4x3-720.webp" sizes="100vw"
+            srcset="/img/renders/flores-ipe-4x3-720.webp 720w, /img/renders/flores-ipe-4x3-1080.webp 1080w"
+            width="1080" height="810" loading="lazy" decoding="async"
+            alt="Ipês cor-de-rosa e brancos floridos ao longo da avenida principal, contra o céu azul">
+        </picture>
+        <figcaption class="nota cena-legenda">Ipês da avenida principal · Imagem ilustrativa</figcaption>
+      </figure>
+      <div class="visita-conteudo">
+        <h2 class="capitulo" id="visita-titulo" data-entra>Conheça de perto.</h2>
+        <p class="corpo visita-frase" data-entra>Venha caminhar pela avenida dos ipês e escolher o seu lote pessoalmente.</p>
+
+        <form class="formulario" data-visita novalidate data-entra>
+          <div class="campo">
+            <label class="campo-rotulo" for="v-nome">Seu nome</label>
+            <input class="campo-entrada" id="v-nome" name="nome" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="send" required aria-describedby="v-nome-erro">
+            <p class="campo-erro" id="v-nome-erro" hidden>Escreva seu nome para a equipe saber com quem vai falar.</p>
+          </div>
+
+          <fieldset class="campo">
+            <legend class="campo-rotulo">Que dia?</legend>
+            <div class="opcoes">
+              <label class="opcao"><input type="radio" name="dia" value="sexta"><span>Sexta</span></label>
+              <label class="opcao"><input type="radio" name="dia" value="sabado" checked><span>Sábado</span></label>
+              <label class="opcao"><input type="radio" name="dia" value="domingo"><span>Domingo</span></label>
+              <label class="opcao"><input type="radio" name="dia" value="outro"><span>Outro dia</span></label>
+            </div>
+            <div class="campo campo-data" data-campo-data hidden>
+              <label class="campo-rotulo" for="v-data">Escolha a data</label>
+              <input class="campo-entrada" id="v-data" name="data" type="date" aria-describedby="v-data-erro">
+              <p class="campo-erro" id="v-data-erro" hidden>Escolha a data da visita.</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="campo">
+            <legend class="campo-rotulo">Que período?</legend>
+            <div class="opcoes">
+              <label class="opcao"><input type="radio" name="periodo" value="manha" checked><span>Manhã</span></label>
+              <label class="opcao"><input type="radio" name="periodo" value="tarde"><span>Tarde</span></label>
+            </div>
+          </fieldset>
+
+          <div class="previa">
+            <p class="nota previa-rotulo">A mensagem que vai pronta:</p>
+            <p class="previa-texto" data-previa aria-live="polite">Olá, meu nome é … e quero agendar uma visita ao Mata da Praia no sábado, de manhã. Vim pelo site.</p>
+          </div>
+
+          <button class="botao formulario-enviar" type="submit">Agendar pelo WhatsApp</button>
+        </form>
+
+        <p class="corpo visita-direto" data-entra>Prefere falar direto? <a class="link" href="https://wa.me/5573998209084" target="_blank" rel="noopener">(73) 99820-9084 no WhatsApp</a></p>
+      </div>
+    </section>
   </main>
 
   <footer class="rodape">

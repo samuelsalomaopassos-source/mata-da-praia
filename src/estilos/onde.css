@@ -1,0 +1,53 @@
+/* Onde fica: a costa vista de satélite, de ponta a ponta, e um cartão de areia por cima do mar com o
+   endereço e os botões dos mapas. */
+.onde { position: relative; background: var(--mare-900); }
+.onde-foto { position: relative; margin: 0; height: 72svh; min-height: 420px; overflow: hidden; }
+.onde-foto picture, .onde-foto img { display: block; width: 100%; height: 100%; }
+.onde-foto img { object-fit: cover; }
+.onde-legenda { position: absolute; left: var(--margem); top: calc(var(--barra-altura) + var(--space-2)); color: var(--areia-100); opacity: 0.9; }
+
+.onde-cartao {
+  position: relative;
+  margin: calc(var(--space-7) * -1) var(--margem) 0;
+  padding: var(--space-5) var(--space-4) var(--space-5);
+  background: var(--areia-100);
+  color: var(--mare-800);
+}
+.onde-cartao .capitulo { color: var(--mare-700); }
+.onde-cartao > .titulo { margin-top: var(--space-2); color: var(--mare-800); }
+.onde-lista { margin: var(--space-4) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
+.onde-lista li { padding-left: 22px; position: relative; }
+.onde-lista li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mata-500);
+}
+.onde-cartao .acoes { margin-top: var(--space-5); }
+.botao--escuro { background: var(--mata-900); color: var(--areia-100); }
+.onde-shopping { margin-top: var(--space-3); color: var(--mare-700); }
+.onde-cartao :focus-visible { outline-color: var(--mare-700); }
+.onde { padding-bottom: var(--space-7); }
+
+@media (max-width: 559px) {
+  .onde-cartao .acoes { flex-direction: column; align-items: stretch; }
+}
+
+@media (min-width: 1024px) {
+  .onde { padding-bottom: 0; }
+  .onde-foto { height: 100svh; min-height: 640px; }
+  .onde-legenda { top: auto; bottom: var(--space-4); }
+  .onde-cartao {
+    position: absolute;
+    right: var(--margem);
+    top: calc(50% + var(--barra-altura) / 2);
+    transform: translateY(-50%);
+    width: min(520px, 38vw);
+    margin: 0;
+    padding: var(--space-6);
+  }
+}

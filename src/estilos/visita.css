@@ -1,0 +1,83 @@
+/* A visita: os ipês da avenida de um lado e o formulário que monta a mensagem do WhatsApp do outro. */
+.visita { position: relative; background: var(--mata-900); color: var(--areia-100); }
+.visita-foto { position: relative; margin: 0; height: 52svh; min-height: 300px; overflow: hidden; }
+.visita-foto picture, .visita-foto img { display: block; width: 100%; height: 100%; }
+.visita-foto img { object-fit: cover; }
+.visita-foto::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 30%;
+  background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.4));
+  pointer-events: none;
+}
+.visita-foto .cena-legenda { z-index: 1; }
+.visita-foto .cena-legenda {
+  position: absolute;
+  right: var(--margem);
+  bottom: var(--space-3);
+  color: var(--areia-100);
+  opacity: 0.9;
+  visibility: visible;
+}
+.visita-conteudo { padding: var(--space-7) var(--margem) var(--space-8); }
+.visita-frase { margin-top: var(--space-4); }
+
+.formulario { display: grid; gap: var(--space-5); margin-top: var(--space-6); max-width: 560px; }
+.campo { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.campo-rotulo { padding: 0; font: 600 17px/1.3 var(--font-text); }
+.campo-entrada {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 0;
+  background: var(--espuma-50);
+  color: var(--mata-900);
+  font: 400 18px/1.3 var(--font-text);
+  transition: box-shadow var(--duracao-toque) var(--curva-saida);
+}
+.campo-entrada:focus-visible { outline: 3px solid var(--tronco-500); outline-offset: 0; }
+.campo-entrada[aria-invalid='true'] { box-shadow: inset 0 0 0 3px var(--tronco-500); }
+.campo-erro { margin: 0; color: var(--noite-luz); font: 500 15px/1.4 var(--font-text); }
+.campo-data { margin-top: var(--space-3); }
+.campo-data[hidden] { display: none; }
+
+/* Escolhas: pílulas preenchidas (nada de caixinha com borda). */
+.opcoes { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.opcao { position: relative; }
+.opcao input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.opcao span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  background: rgb(244 237 225 / 0.12);
+  font: 500 16px/1 var(--font-text);
+  transition: background-color var(--duracao-toque) var(--curva-saida), color var(--duracao-toque) var(--curva-saida), transform var(--duracao-toque) var(--curva-saida);
+}
+.opcao input:checked + span { background: var(--areia-100); color: var(--mata-900); }
+@media (hover: hover) { .opcao input:not(:checked):hover + span { background: rgb(244 237 225 / 0.2); } }
+.opcao input:active + span { transform: scale(0.97); }
+.opcao input:focus-visible + span { outline: 3px solid var(--areia-100); outline-offset: 3px; }
+
+.previa { padding: var(--space-4); background: #0b2d1c; }
+.previa-rotulo { color: var(--musgo-200); }
+.previa-texto { margin: var(--space-2) 0 0; font: 400 17px/1.5 var(--font-text); }
+.formulario-enviar { justify-self: start; }
+.visita-direto { margin-top: var(--space-5); color: var(--musgo-200); }
+.visita-direto .link { color: var(--areia-100); }
+
+@media (max-width: 559px) {
+  .formulario-enviar { justify-self: stretch; }
+}
+
+@media (min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {
+  .visita { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .visita-foto { position: sticky; top: 0; height: 100svh; min-height: 0; }
+  .visita-conteudo {
+    padding: calc(var(--barra-altura) + var(--space-7)) var(--margem) var(--space-8) clamp(var(--space-6), 5vw, 88px);
+    min-height: 100svh;
+  }
+}

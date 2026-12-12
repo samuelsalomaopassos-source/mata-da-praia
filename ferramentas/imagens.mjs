@@ -58,6 +58,41 @@ if (!filtroNomes.length || filtroNomes.includes('logos')) {
     console.log(`${l.saida}  ${Math.round(statSync(saida).size / 1024)} KB`);
   }
 }
+// Recortes especiais: a praia e o satélite em 16:9 (cenas de largura total no computador) e o close das
+// flores de ipê da avenida (Prévia 7) para o "Conheça de perto".
+const EXTRAS = [
+  { nome: 'praia-16x9', previa: '3.jpg', filtro: 'crop=iw:iw*9/16:0:(ih-iw*9/16)*0.64', larguras: [1536, 1024], q: 60 },
+  { nome: 'satelite-costa-16x9', previa: '2.jpg', filtro: 'crop=iw:iw*9/16:0:(ih-iw*9/16)*0.456', larguras: [1536, 1024], q: 60 },
+  { nome: 'flores-ipe-4x5', previa: '7.jpg', filtro: 'crop=1000:1250:520:180', larguras: [1000, 720], q: 62 },
+  { nome: 'flores-ipe-4x3', previa: '7.jpg', filtro: 'crop=1200:900:336:200', larguras: [1080, 720], q: 62 },
+];
+if (!filtroNomes.length || filtroNomes.includes('extras')) {
+  for (const e of EXTRAS) {
+    for (const w of e.larguras) {
+      const saida = resolve(destino, `${e.nome}-${w}.webp`);
+      const res = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', resolve(origem, `Prévia ${e.previa}`), '-vf', `${e.filtro},scale=${w}:-2:flags=lanczos`,
+        '-c:v', 'libwebp', '-quality', String(e.q), '-compression_level', '6', '-preset', 'photo', saida], { stdio: 'inherit' });
+      if (res.status !== 0) { console.error('erro em', saida); process.exitCode = 1; continue; }
+      const kb = Math.round(statSync(saida).size / 1024);
+      total += kb;
+      console.log(`${e.nome}-${w}.webp  ${kb} KB`);
+    }
+  }
+}
+
+// O mapa humanizado (6000×10666) para o capítulo do mapa: 4800 px de altura no computador, 3200 no celular.
+if (!filtroNomes.length || filtroNomes.includes('mapa')) {
+  for (const [w, h] of [[2700, 4800], [1800, 3200]]) {
+    const saida = resolve(aqui, '../public/img', `mapa-${h}.webp`);
+    const res = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', resolve(aqui, '../../assets/extraidos-do-pdf/mapa-humanizado-6000x10666.jpg'),
+      '-vf', `scale=${w}:${h}:flags=lanczos`, '-c:v', 'libwebp', '-quality', '66', '-compression_level', '6', saida], { stdio: 'inherit' });
+    if (res.status !== 0) { console.error('erro em', saida); process.exitCode = 1; continue; }
+    const kb = Math.round(statSync(saida).size / 1024);
+    total += kb;
+    console.log(`mapa-${h}.webp  ${kb} KB`);
+  }
+}
+
 for (const r of RENDERS) {
   if (filtroNomes.length && !filtroNomes.includes(r.nome)) continue;
   const entrada = resolve(origem, `Prévia ${r.previa}`);

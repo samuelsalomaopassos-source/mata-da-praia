@@ -12,6 +12,19 @@ export function iniciarBarra({ ScrollTrigger }) {
     onLeaveBack: () => barra.classList.remove('barra--solida'),
   });
 
+  // A cor da barra acompanha o capítulo que está embaixo dela (lagos, praia e mapa têm a sua).
+  document.querySelectorAll('[data-barra-cor]').forEach((secao) => {
+    ScrollTrigger.create({
+      trigger: secao,
+      start: 'top 80px',
+      end: 'bottom 80px',
+      onToggle: (st) => {
+        if (st.isActive) barra.style.setProperty('--barra-cor', secao.dataset.barraCor);
+        else if (barra.style.getPropertyValue('--barra-cor') === secao.dataset.barraCor) barra.style.removeProperty('--barra-cor');
+      },
+    });
+  });
+
   document.querySelectorAll('.barra-nav a[href^="#"]').forEach((link) => {
     const alvo = document.querySelector(link.getAttribute('href'));
     if (!alvo) return; // capítulo ainda não construído

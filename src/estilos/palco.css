@@ -72,3 +72,8 @@
 @media (min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {
   .cena[data-cena='costa'] .cena-quadro { background-image: url('data:image/webp;base64,UklGRiABAABXRUJQVlA4IBQBAABQBgCdASoYAB4APtFSo0uoJKMhsBgMAQAaCWQAsR7a4sYwCqqay7s/SccmKdjV6+ecaDXwlti1IefumAD++XzmMUEDT11ruD1nMtCfSXLyV6v0s4aDu+B7fm+1mlfOpWCHwx03SFmo+ufviT24t5+zOUL8sw3gZjndOzoHGwLaCmYuudRD1Bu54r3twqokvpTHcxvPTyZZnTHtxsKFvpDaPsCuhjXqeQ08LsuZRNGMUwWYz6KofqZU20LQ0VB5iwxc7fd9CzYdHySuPiHcbC9QWAc97AKhOYdkOP1SJFO18FSw2oLQWDsBTd7f1o1Uavgxn4NMjaZbL7rDKIt8y22ESuGwN1RaEpl+oBLPKItfblbaAAA='); }
 }
+
+/* Cena com duas fotos (os lagos): as chaves trocam uma pela outra com fusão. */
+.cena-aba { position: absolute; inset: 0; display: block; opacity: 0; transition: opacity var(--duracao-render) var(--curva-mare); }
+.cena-aba.is-ativa { opacity: 1; }
+.cena-legenda [hidden] { display: none; }

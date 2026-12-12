@@ -1,5 +1,5 @@
 // Mata da Praia: entrada do site. Rolagem (Lenis + GSAP ScrollTrigger), barra, menu, início, a câmera do
-// passeio pelos renders e as entradas dos textos.
+// passeio pelos renders, as chaves dos lagos, a praia, o mapa, o formulário da visita e as entradas.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -7,6 +7,10 @@ import { iniciarBarra } from './modulos/barra.js';
 import { iniciarMenu } from './modulos/menu.js';
 import { iniciarInicio } from './modulos/inicio.js';
 import { iniciarCamera } from './modulos/camera.js';
+import { iniciarAbas } from './modulos/abas.js';
+import { iniciarPraia } from './modulos/praia.js';
+import { iniciarMapa } from './modulos/mapa.js';
+import { iniciarVisita } from './modulos/visita.js';
 import { iniciarEntradas } from './modulos/entradas.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -31,6 +35,10 @@ iniciarBarra(ctx);
 iniciarMenu(ctx);
 iniciarInicio(ctx);
 iniciarCamera(ctx);
+iniciarAbas(ctx);
+iniciarPraia(ctx);
+iniciarMapa(ctx);
+iniciarVisita(ctx);
 iniciarEntradas(ctx);
 
 // As fontes mudam a altura das linhas: recalcular as posições quando chegarem.
