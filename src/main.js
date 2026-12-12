@@ -12,6 +12,7 @@ import { iniciarPraia } from './modulos/praia.js';
 import { iniciarMapa } from './modulos/mapa.js';
 import { iniciarVisita } from './modulos/visita.js';
 import { iniciarEntradas } from './modulos/entradas.js';
+import { iniciarCookies } from './modulos/cookies.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -40,6 +41,7 @@ iniciarPraia(ctx);
 iniciarMapa(ctx);
 iniciarVisita(ctx);
 iniciarEntradas(ctx);
+iniciarCookies();
 
 // As fontes mudam a altura das linhas: recalcular as posições quando chegarem.
 document.fonts?.ready.then(() => ScrollTrigger.refresh());

@@ -74,7 +74,11 @@
   font: 500 14px/1.3 var(--font-text);
 }
 .mapa-legenda li { display: inline-flex; align-items: center; gap: 8px; }
-.mapa-cor { width: 14px; height: 14px; background: var(--cor); flex: none; }
+.mapa-cor { width: 14px; height: 14px; flex: none; }
+/* Cores tiradas do próprio mapa humanizado. */
+.mapa-cor--mata { background: #21461c; }
+.mapa-cor--lagos { background: #268bb5; }
+.mapa-cor--lotes { background: #a3c976; }
 .mapa-nota { display: none; }
 .mapa-dica { flex-basis: 100%; order: -1; margin: 0; color: var(--areia-100); }
 .mapa-so-aberto, .is-aberto .mapa-so-voo { display: none; }

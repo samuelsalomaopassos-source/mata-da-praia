@@ -93,6 +93,30 @@ if (!filtroNomes.length || filtroNomes.includes('mapa')) {
   }
 }
 
+// Compartilhamento e ícones: a costa vista do alto (Prévia 4) com o logo em branco, 1200×630, para o
+// WhatsApp e as redes; e o símbolo do logo (fileiras, troncos e ondas) como ícone da aba e da tela de início.
+if (!filtroNomes.length || filtroNomes.includes('compartilhar')) {
+  const logo = resolve(aqui, '../../assets/extraidos-do-pdf/logo-mata-da-praia.png');
+  const pub = resolve(aqui, '../public');
+  const tarefas = [
+    ['og-image.jpg', ['-i', resolve(origem, 'Prévia 4.jpg'), '-i', logo, '-f', 'lavfi', '-i', 'color=black:s=1200x630,format=rgba',
+      '-filter_complex', "[0]crop=1536:806:0:90,scale=1200:630:flags=lanczos[f];[2]geq=r=0:g=0:b=0:a='255*0.72*pow(max(0,1-(X/780)),1.3)*min(1,max(0,(Y-140)/260))'[s];[1]format=rgba,lutrgb=r=255:g=255:b=255,scale=360:-1:flags=lanczos[l];[f][s]overlay=0:0[fs];[fs][l]overlay=56:H-h-52",
+      '-frames:v', '1', '-q:v', '3']],
+    // Símbolo: recorte do alto do logo (607×322), quadrado.
+    ['favicon-48.png', ['-i', logo, '-vf', 'crop=200:192:203:0,pad=200:200:0:4:color=0x00000000,scale=48:48:flags=lanczos']],
+    ['apple-touch-icon.png', ['-i', logo, '-f', 'lavfi', '-i', 'color=0xf4ede1:s=280x280', '-filter_complex', '[0]crop=200:192:203:0[s];[1][s]overlay=40:44,scale=180:180:flags=lanczos,format=rgb24', '-frames:v', '1']],
+    ['icone-512.png', ['-i', logo, '-f', 'lavfi', '-i', 'color=0xf4ede1:s=280x280', '-filter_complex', '[0]crop=200:192:203:0[s];[1][s]overlay=40:44,scale=512:512:flags=lanczos,format=rgb24', '-frames:v', '1']],
+  ];
+  for (const [nome, args] of tarefas) {
+    const saida = resolve(pub, nome);
+    const res = spawnSync('ffmpeg', ['-v', 'error', '-y', ...args, saida], { stdio: 'inherit' });
+    if (res.status !== 0) { console.error('erro em', saida); process.exitCode = 1; continue; }
+    const kb = Math.round(statSync(saida).size / 1024);
+    total += kb;
+    console.log(`${nome}  ${kb} KB`);
+  }
+}
+
 for (const r of RENDERS) {
   if (filtroNomes.length && !filtroNomes.includes(r.nome)) continue;
   const entrada = resolve(origem, `Prévia ${r.previa}`);

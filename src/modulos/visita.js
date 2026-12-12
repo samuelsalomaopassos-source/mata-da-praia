@@ -7,6 +7,11 @@ const DIAS = { sexta: 'na sexta', sabado: 'no sábado', domingo: 'no domingo' };
 const PERIODOS = { manha: 'de manhã', tarde: 'à tarde' };
 
 export function iniciarVisita() {
+  // O link direto do WhatsApp também conta como pedido de visita.
+  document.querySelectorAll('a[href^="https://wa.me/"]').forEach((a) => {
+    a.addEventListener('click', () => document.dispatchEvent(new CustomEvent('agendar_visita', { detail: { origem: 'link' } })));
+  });
+
   const form = document.querySelector('[data-visita]');
   if (!form) return;
   const nome = form.elements.nome;
@@ -80,8 +85,8 @@ export function iniciarVisita() {
       return;
     }
     const url = `https://wa.me/${NUMERO}?text=${encodeURIComponent(mensagem())}`;
-    // Para a medição, quando o GA4 e o Pixel entrarem (só depois do aceite dos cookies).
-    document.dispatchEvent(new CustomEvent('agendar_visita'));
+    // Conversão para a medição (só conta se a pessoa aceitou os cookies; ver modulos/cookies.js).
+    document.dispatchEvent(new CustomEvent('agendar_visita', { detail: { origem: 'formulario' } }));
     const aba = window.open(url, '_blank', 'noopener');
     if (!aba) location.href = url;
   });

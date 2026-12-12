@@ -1,0 +1,67 @@
+/* Aviso de cookies: um cartão de areia preso embaixo. "Aceitar" e "Recusar" com o mesmo tamanho e peso.
+   No celular ocupa a largura toda; no computador fica no canto, sem cobrir o meio da tela. */
+.cookies {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--margem) max(var(--space-4), env(safe-area-inset-bottom));
+  background: var(--areia-100);
+  color: var(--mare-800);
+  box-shadow: 0 -8px 32px rgb(7 28 43 / 0.18); /* flutua por cima do site: a sombra é o que separa */
+  transform: translateY(16px);
+  opacity: 0;
+  transition: transform 400ms var(--curva-saida), opacity 400ms var(--curva-saida);
+}
+.cookies.is-visivel { transform: none; opacity: 1; }
+.cookies[hidden] { display: none; }
+.cookies-texto { font: 500 16px/1.45 var(--font-text); max-width: 40ch; }
+.cookies-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.cookies-botao {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--mata-900);
+  color: var(--areia-100);
+  font: 600 16px/1 var(--font-text);
+  cursor: pointer;
+  transition: transform var(--duracao-toque) var(--curva-saida), filter var(--duracao-toque) var(--curva-saida);
+}
+@media (hover: hover) { .cookies-botao:hover { filter: brightness(1.15); } }
+.cookies-botao:active { transform: scale(0.97); }
+.cookies-link { justify-self: start; color: var(--mare-700); font: 500 15px/1.4 var(--font-text); text-underline-offset: 4px; }
+.cookies :focus-visible { outline: 3px solid var(--mare-700); outline-offset: 3px; }
+
+@media (min-width: 700px) {
+  .cookies {
+    left: var(--margem);
+    right: auto;
+    bottom: var(--space-4);
+    width: min(420px, calc(100vw - 2 * var(--margem)));
+    padding: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cookies { transition: none; transform: none; }
+}
+
+/* Botão "Preferências de cookies" no rodapé e na página de privacidade: com cara de link. */
+.botao-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+.botao-link[hidden] { display: none; }

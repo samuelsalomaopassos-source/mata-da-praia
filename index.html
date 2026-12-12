@@ -10,7 +10,31 @@
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Mata da Praia, onde a mata encontra o mar">
   <meta property="og:description" content="Condomínio em Guaratiba, Prado (BA). Lotes de 600 m² a 800 m da praia.">
-  <!-- og:image (1200×630, tirada do render da costa) e og:url entram quando o domínio for confirmado -->
+  <meta property="og:site_name" content="Mata da Praia">
+  <meta property="og:url" content="%SITE%/">
+  <meta property="og:image" content="%SITE%/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A costa de Guaratiba vista do alto, com a avenida de ipês, os lotes e o mar, e o logo do Mata da Praia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="%SITE%/">
+  <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", "@id": "%SITE%/#site", "url": "%SITE%/", "name": "Mata da Praia", "inLanguage": "pt-BR",
+        "publisher": { "@id": "%SITE%/#grupo" } },
+      { "@type": "Organization", "@id": "%SITE%/#grupo", "name": "Grupo Guaratiba" },
+      { "@type": "Place", "@id": "%SITE%/#condominio", "name": "Mata da Praia",
+        "description": "Condomínio de lotes de 600 m² entre a mata nativa e a Praia de Guaratiba, a 800 m, em Prado (BA).",
+        "url": "%SITE%/", "image": "%SITE%/og-image.jpg", "telephone": "+55 73 99820-9084",
+        "address": { "@type": "PostalAddress", "addressLocality": "Prado", "addressRegion": "BA", "addressCountry": "BR" } }
+    ]
+  }
+  </script>
   <link rel="preload" href="/fonts/Jost-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/InstrumentSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" type="image/webp" fetchpriority="high"
@@ -392,9 +416,9 @@
 
           <div class="mapa-painel">
             <ul class="mapa-legenda">
-              <li><span class="mapa-cor" style="--cor: #21461c"></span>Mata nativa</li>
-              <li><span class="mapa-cor" style="--cor: #268bb5"></span>Lagos</li>
-              <li><span class="mapa-cor" style="--cor: #a3c976"></span>Lotes de 600&nbsp;m²</li>
+              <li><span class="mapa-cor mapa-cor--mata"></span>Mata nativa</li>
+              <li><span class="mapa-cor mapa-cor--lagos"></span>Lagos</li>
+              <li><span class="mapa-cor mapa-cor--lotes"></span>Lotes de 600&nbsp;m²</li>
             </ul>
             <p class="nota mapa-dica">Aproxime e toque numa rua para saber de onde vem o nome.</p>
             <div class="mapa-controles">
@@ -547,7 +571,13 @@
         <li><a href="#visita">Agende sua visita</a></li>
       </ul>
     </nav>
-    <p class="nota rodape-aviso" data-a-confirmar="aviso legal com a cliente">Imagens ilustrativas. Informações sujeitas a alteração.</p>
+    <div class="rodape-legal">
+      <p class="nota rodape-aviso" data-a-confirmar="aviso legal com a cliente">Imagens ilustrativas. Informações sujeitas a alteração.</p>
+      <ul class="nota rodape-links">
+        <li><a href="/privacidade/">Política de privacidade</a></li>
+        <li><button class="botao-link" type="button" data-cookies-abrir hidden>Preferências de cookies</button></li>
+      </ul>
+    </div>
   </footer>
 </body>
 </html>
