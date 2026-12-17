@@ -68,6 +68,3 @@
   .erro-texto { align-self: center; padding: var(--barra-altura) var(--margem) 0 clamp(var(--space-6), 5vw, 88px); }
 }
 
-/* A assinatura do rodapé (no site, vem de inicio.css). */
-.assinatura { display: flex; align-items: center; gap: var(--space-3); color: var(--musgo-200); }
-.assinatura img { width: auto; height: 44px; }
