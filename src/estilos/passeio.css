@@ -318,19 +318,21 @@ button.seta { cursor: pointer; font: inherit; }
 /* Celular deitado: os traços das paradas continuam embaixo e a tela é baixa. O texto fica acima deles e mais compacto,
    para não subir até a marca da barra (no fim, o "07 · Praia" batia nela). */
 @media (orientation: landscape) and (min-width: 560px) and (max-height: 560px) and (max-width: 1023px) {
-  /* Mais largo que no computador (44vw): com menos linhas, o bloco fica baixo e não chega à marca; no fim, o botão
-     e o "Ver a praia" ficam numa linha só. Nas paradas de texto no alto, ele começa logo abaixo da barra, para o
-     botão não descer até os traços. */
-  .passeio-texto { bottom: calc(max(var(--space-3), env(safe-area-inset-bottom)) + 52px); gap: var(--space-2); width: min(40rem, 58vw); }
-  .passeio-palco[data-texto-em='alto'] .passeio-texto { top: calc(68px + var(--space-2)); }
+  .passeio-texto { bottom: calc(max(var(--space-3), env(safe-area-inset-bottom)) + 52px); gap: var(--space-2); }
   .passeio-fala { font-size: 16px; line-height: 1.4; }
   .passeio-acoes { gap: 4px 16px; }
   .passeio-acoes .botao { min-height: 44px; }
+  /* No fim, o botão e o "Ver a praia" numa linha só: o bloco fica mais baixo e não chega à marca. */
+  .passeio-texto[data-parada='fim'] { width: min(40rem, 60vw); }
 }
-/* Deitado com a barra do navegador à mostra (uns 300 px de altura, comum no Android): o texto aperta um pouco. */
+/* Deitado com a barra do navegador à mostra (uns 300 px de altura, comum no Android), o bloco encolhe na altura para
+   não chegar à marca nem aos traços. Na largura, não: mais largo, ele cobriria as setinhas, que somem atrás do texto.
+   O número da parada sai (os traços embaixo já contam onde se está), e o texto no alto começa logo abaixo da barra. */
 @media (orientation: landscape) and (min-width: 560px) and (max-height: 340px) and (max-width: 1023px) {
   .passeio-texto { gap: 6px; }
+  .passeio-numero { display: none; }
   .passeio-fala { font-size: 15px; line-height: 1.35; }
+  .passeio-palco[data-texto-em='alto'] .passeio-texto { top: calc(68px + var(--space-2)); }
 }
 
 /* As paradas: traços pequenos na borda direita (computador) ou embaixo (celular). */
