@@ -3,8 +3,8 @@ import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 
 // Endereço do site, sem barra no fim: link canônico, imagem de compartilhamento, sitemap e robots.
-// [A CONFIRMAR] matadapraia.com.br (se for de alguém do grupo) ou matadapraiaguaratiba.com.br. Vazio, o build
-// deixa essas linhas de fora e avisa.
+// [A CONFIRMAR] o domínio: o matadapraia.com.br não é do grupo (a Arianna, em 16/12). Livres em 16/12, por exemplo:
+// matadapraiaguaratiba.com.br e matadapraiaprado.com.br. Vazio, o build deixa essas linhas de fora e avisa.
 const SITE_URL = '';
 
 // Ligado ao endereço do site e à segurança. No build:
@@ -24,6 +24,7 @@ const csp = (hashes, extra = '') => [
   "style-src 'self'",
   `img-src 'self' data: ${MEDICAO.img}`,
   "font-src 'self'",
+  "media-src 'self'",
   `connect-src 'self' ${MEDICAO.connect}`,
   "object-src 'none'",
   "base-uri 'self'",
@@ -101,7 +102,7 @@ ErrorDocument 404 /404.html
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
   Header always set Content-Security-Policy "${cabecalhoCsp}"
   Header always unset X-Powered-By
   <FilesMatch "\\.html$">
@@ -110,7 +111,7 @@ ErrorDocument 404 /404.html
   <FilesMatch "\\.(js|css|woff2)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "\\.(webp|png|jpg|svg|webmanifest|ico)$">
+  <FilesMatch "\\.(webp|png|jpg|svg|webmanifest|ico|mp4|webm)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
 </IfModule>
@@ -119,6 +120,7 @@ ErrorDocument 404 /404.html
   AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json application/manifest+json image/svg+xml
 </IfModule>
 AddType application/manifest+json .webmanifest
+AddType video/mp4 .mp4
 `;
 }
 
@@ -126,12 +128,12 @@ function llms(url) {
   const u = (p) => (url ? `${url}${p}` : p);
   return `# Mata da Praia
 
-> Condomínio de lotes de 600 m² do Grupo Guaratiba em Guaratiba, Prado (BA), entre 300 mil m² de mata nativa e a Praia de Guaratiba, a 800 m. As visitas são agendadas pelo WhatsApp (73) 99820-9084.
+> Condomínio de lotes de 600 m² do Grupo Guaratiba em Guaratiba, Prado (BA), entre 300 mil m² de mata nativa e a Praia de Guaratiba, a 900 m. As visitas são agendadas pelo WhatsApp (73) 99820-9084.
 
-- [Site](${u('/')}): a mata, os lagos, a avenida dos ipês, a ciclovia, a portaria, a praia, o mapa do condomínio com a origem do nome de cada rua, como chegar e o agendamento da visita.
+- [Site](${u('/')}): um passeio de drone pelo condomínio (a portaria, a avenida dos ipês, os lotes, os lagos e a mata nativa, com uma ficha e imagens de cada área), o caminho até a praia, o mapa do condomínio com a origem do nome de cada rua, como chegar e o agendamento da visita.
 - [Política de privacidade](${u('/privacidade/')})
 
-As imagens do site são ilustrativas. O site não mostra preços.
+Os renders e o mapa do site são ilustrativos; os trechos de drone do passeio são filmagem real. O site não mostra preços.
 `;
 }
 

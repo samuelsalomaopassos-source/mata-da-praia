@@ -4,10 +4,9 @@
 @import './base.css';
 @import './barra.css';
 @import './abertura.css';
-@import './palco.css';
-@import './inicio.css';
 @import './capitulos.css';
-@import './praia.css';
+@import './passeio.css';
+@import './ficha.css';
 @import './mapa.css';
 @import './onde.css';
 @import './quem.css';

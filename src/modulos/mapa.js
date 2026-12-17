@@ -1,8 +1,9 @@
-// O mapa. A rolagem sobrevoa o mapa humanizado (do mar aos lagos, pela mata e pela avenida) e termina na
-// vista de cima. Ali o mapa fica aberto: arrastar, aproximar (botões, pinça, Ctrl + roda, duplo clique,
+// O mapa. Desde o passeio de drone (dez/2026) ele abre direto, sem o sobrevoo preso à rolagem (o voo agora é
+// o passeio; DIRETO = false traz o sobrevoo de volta). Aberto: arrastar, aproximar (botões, pinça, Ctrl + roda, duplo clique,
 // teclado) e tocar nos nomes das ruas para ler a origem de cada um. Tudo em transform; nada de WebGL.
 import { RUAS } from '../dados/ruas.js';
 
+const DIRETO = true; // abre direto, sem o sobrevoo de 320svh
 const PROPORCAO = 2700 / 4800; // largura ÷ altura do mapa
 // Caminho da câmera em frações do mapa; r é o zoom em relação ao "cobrir a tela" (r ≥ 1 nunca mostra borda).
 const VOO = [
@@ -35,7 +36,7 @@ export function iniciarMapa({ gsap, ScrollTrigger, lenis, reduzido }) {
   // dessa área livre, onde fica o ponto (cx, cy) do mapa.
   let W = 0, H = 0, mw0 = 0, mh0 = 0, X0 = 0, Y0 = 0;
   const vista = { cx: 0.5, cy: 0.5, k: 1 };
-  let modo = reduzido ? 'aberto' : 'voo';
+  let modo = reduzido || DIRETO ? 'aberto' : 'voo';
   let focoPendente = null;
   let ultimoRotulo = null;
   let ultimoFim = null; // destino da animação em curso (dois cliques seguidos no + somam)
@@ -170,8 +171,9 @@ export function iniciarMapa({ gsap, ScrollTrigger, lenis, reduzido }) {
   limitar(vista);
   aplicar();
 
-  if (reduzido) {
+  if (reduzido || DIRETO) {
     cena.classList.add('is-aberto');
+    voo.classList.toggle('is-direto', DIRETO);
   } else {
     // O voo: um objeto que o GSAP leva pelo caminho, preso à rolagem.
     const p = { cx: VOO[0].cx, cy: VOO[0].cy, r: VOO[0].r, f: 0 };
@@ -333,7 +335,7 @@ export function iniciarMapa({ gsap, ScrollTrigger, lenis, reduzido }) {
       if (!foco) return;
       e.preventDefault();
       e.stopPropagation(); // senão a âncora do Lenis leva ao começo do mapa, não ao mapa aberto
-      const destino = voo.getBoundingClientRect().bottom + scrollY - innerHeight + 2;
+      const destino = DIRETO ? janela.getBoundingClientRect().top + scrollY : voo.getBoundingClientRect().bottom + scrollY - innerHeight + 2;
       if (modo === 'aberto' && Math.abs(scrollY - destino) < 40) {
         irPara(foco, 1);
         return;

@@ -18,14 +18,12 @@
 
 .barra-marca { display: block; flex: none; width: 75px; height: 40px; }
 @media (min-width: 1024px) { .barra-marca { width: 91px; height: 48px; } }
-/* Logo claro provisório: o PNG vira máscara e ganha a cor areia-100, até chegar o vetor oficial. */
+/* O logo oficial para fundo escuro (o nome em branco e o símbolo em cores), do PDF da marca (ferramentas/logos.mjs). */
 .marca-clara {
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--areia-100);
-  -webkit-mask: url('/img/logo-mata-da-praia.webp') center / contain no-repeat;
-  mask: url('/img/logo-mata-da-praia.webp') center / contain no-repeat;
+  background: url('/img/logo-mata-da-praia-escuro.svg?v=1') center / contain no-repeat;
 }
 
 .barra-nav { margin-left: auto; display: none; }
@@ -61,8 +59,19 @@
 }
 .botao--barra { min-height: 48px; padding: 0 18px; font-size: 17px; }
 @media (min-width: 1024px) { .botao--barra { padding: 0 24px; } }
-/* Os cinco capítulos na barra só quando cabem na metade verde, sem cruzar a foto; antes disso, Menu. */
-@media (min-width: 1400px) {
+/* Celular estreito: a barra aperta para o "Agende sua visita" não passar da margem (em 360 px ele entrava 8 px nela
+   e em 320 px saía da tela). */
+@media (max-width: 374px) {
+  .barra { gap: 8px; }
+  .botao--barra { padding: 0 14px; font-size: 16px; }
+}
+@media (max-width: 339px) {
+  .barra-marca { width: 60px; height: 32px; }
+  .barra-menu { font-size: 15px; }
+  .botao--barra { padding: 0 12px; font-size: 14px; }
+}
+/* Os quatro destinos na barra a partir do computador; antes disso, Menu. */
+@media (min-width: 1024px) {
   .barra-nav { display: block; }
   .barra-menu { display: none; }
 }
@@ -78,6 +87,7 @@
   background: var(--mata-900);
   color: var(--areia-100);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .menu[hidden] { display: none; }
 .menu-topo { display: flex; align-items: center; justify-content: space-between; height: var(--barra-altura); flex: none; }

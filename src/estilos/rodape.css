@@ -28,3 +28,7 @@
   .rodape { padding-top: var(--space-9); grid-template-columns: 1fr auto; align-items: end; }
   .rodape-topo { grid-column: 1 / -1; }
 }
+
+/* Quem assina o empreendimento: o logo do Grupo Guaratiba ao lado de "Um empreendimento". */
+.assinatura { display: flex; align-items: center; gap: var(--space-3); color: var(--musgo-200); }
+.assinatura img { width: auto; height: 44px; }

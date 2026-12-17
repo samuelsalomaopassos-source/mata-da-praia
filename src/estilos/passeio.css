@@ -1,0 +1,493 @@
+/* O passeio de drone. A tela fica presa enquanto o passeio está ativo: cada rolada, toque ou tecla leva à
+   próxima parada. Camadas, de baixo para cima: o chão (a vista de cima, girada e inclinada pela câmera), a
+   costa vista do satélite (só na abertura), o filme do drone, as nuvens, o véu da escolha, os traços
+   (contornos e linhas das setinhas), as setinhas, o texto da parada e os controles. Só transform e opacity
+   se movem. */
+.passeio {
+  position: relative;
+  height: 100svh;
+  background: #2f4128;
+  color: var(--areia-100);
+}
+.passeio-palco {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #2f4128;
+}
+/* Preso, o dedo troca de parada (passeio.js) e a pinça de ampliar continua livre; solto, o dedo rola a página. */
+html.passeio-preso .passeio-palco { touch-action: pinch-zoom; }
+/* Com a tela ampliada pela pinça (passeio.js, com-zoom), o dedo desloca a parte ampliada. */
+html.com-zoom.passeio-preso .passeio-palco { touch-action: pan-x pan-y pinch-zoom; }
+html.passeio-preso { overscroll-behavior: none; }
+
+.passeio-cena { position: absolute; inset: 0; z-index: 0; }
+
+/* O chão: a imagem tem o tamanho dela em px; a câmera a leva para a tela. */
+.passeio-chao { position: absolute; inset: 0; perspective: 1600px; overflow: hidden; }
+.passeio-mundo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1536px;
+  height: 2752px;
+  transform-origin: 0 0;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.passeio-p1 { width: 100%; height: 100%; max-width: none; user-select: none; -webkit-user-drag: none; }
+/* Enquanto a imagem grande chega (rede lenta), a miniatura de 24 px dela, borrada, fica no lugar: no fundo da própria
+   imagem, para ir junto com a câmera e com o zoom da abertura. */
+.passeio-p1 { background: url("data:image/webp;base64,UklGRmIBAABXRUJQVlA4IFYBAACQCACdASoYACwAPtFaqU+oJKOiKrgIAQAaCWMAthrydbI0wODQYPAsO+gI63HRCor0rETuYqJ1HxrZ7g74a4jurQgb9ET+M4PleLbJAAD+MuZlf2VFj1JMbQHe6okLFKtezUrzS2nsy3/3ImyYkjiJodpu16YEUowgsRNiYnrjlmu+JEELh0nETdy7Zw7K/1X3Vu80nI39+sEqom56dMtYEDEj7uU5lD9hUn0+7mE1ya9IxNn/EhRhv2d2MFQMUMl5HTLHBB+R3JG6I+rVjNafMYPEYFuaE9XvAY5Yro9b6KDtmtxN/31gKD8JyHd6QscoRXtk3Y5e4MErL1w/nw/FQwkjxUUiIrs8374m+1cf8Y/zZtTQKBvmA4plncap+WIh/BnIdMepUBxcrmy9F+c3gknytEjfYeD2M1l9XwlHgYRlfKnTftOqjcy/icSIbjjP/2qAAAA=") 0 0 / 100% 100% no-repeat; }
+
+/* A vida das paradas (src/modulos/passeio-vida.js), desenhada na vista de cima e levada pela câmera: brilhos de
+   sol nos lagos, pétalas dos ipês na avenida e garças saindo da mata. Só a parada da vez anima. */
+.passeio-vida { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.vida-grupo { opacity: 0; visibility: hidden; transition: opacity 1.2s var(--curva-saida), visibility 0s linear 1.2s; }
+.vida-grupo.is-viva { opacity: 1; visibility: visible; transition: opacity 1.6s var(--curva-saida), visibility 0s; }
+.vida-grupo * { animation-play-state: paused; }
+.vida-grupo.is-viva * { animation-play-state: running; }
+.vida-brilho { fill: #fffdf6; opacity: 0; transform-box: fill-box; transform-origin: center; animation: vida-brilho 3s ease-in-out infinite; }
+@keyframes vida-brilho {
+  0%, 100% { opacity: 0; transform: scale(0.3, 0.5); }
+  42% { opacity: 0.95; transform: scale(1, 1); }
+  58% { opacity: 0.55; transform: scale(0.85, 0.9); }
+}
+.vida-petala { opacity: 0; transform-box: fill-box; transform-origin: center; animation: vida-petala 5s linear infinite; }
+.vida-petala--rosa { fill: #f2a3c2; }
+.vida-petala--branca { fill: #fbf7f1; }
+@keyframes vida-petala {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(1.3); }
+  14% { opacity: 0.95; }
+  78% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--giro)) scale(0.85); }
+}
+.vida-passaro .asa, .vida-passaro .corpo { fill: #f7f4ec; }
+.vida-passaro .asa { transform-box: fill-box; transform-origin: center; animation: vida-asa 0.26s ease-in-out infinite alternate; }
+@keyframes vida-asa { from { transform: scale(1, 1); } to { transform: scale(0.42, 1.25); } }
+.vida-sombra path { fill: rgb(10 28 30 / 0.34); transform-box: fill-box; transform-origin: center; animation: vida-asa 0.26s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .passeio-vida { display: none; }
+}
+/* Antes do JS (ou sem ele), a vista de cima cobre a tela. */
+html:not(.js) .passeio-mundo { width: 100%; height: 100%; }
+html:not(.js) .passeio-p1 { object-fit: cover; }
+
+
+/* A costa vista do satélite: a primeira imagem, que mergulha no alfinete até virar o condomínio. */
+.passeio-satelite {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.passeio-satelite img {
+  background: url("data:image/webp;base64,UklGRvoAAABXRUJQVlA4IO4AAACQBgCdASoYACwAPtFgok4oJaKiKrgMAQAaCUAYIe5IYqLFWhhHpIP0XsWhPDJKidEzfe+lmfXjKpUi90qAAP7bozz0oZYqNBtQfUSy2gLwAulyVb/STwiASUfp0UuOz+O4/eqGAZ13yGy6Efnp7y38Kp4/05cvwODMgnj95hgtyZlwCoBTQRustJenxXlFC/fvUNZLYi1vwXqv0uaFfDCjyfhpfwok2mnGENR7M+nG7hfdyzUhQfrC7TgW7zpnyNdhLeW+FkP+hlnN0hHyH0T5MyfjqVxRPawRvBxMD6SuNmFwKWPsADEOzAMCmgAA") center / cover no-repeat;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  will-change: transform;
+}
+.passeio-satelite[hidden], html:not(.js) .passeio-satelite { display: none; }
+
+/* O filme do drone de verdade e o quadro parado em que ele termina. */
+.passeio-filme {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
+}
+.passeio-filme.is-visivel { visibility: visible; }
+.passeio-filme-camada { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+.passeio-filme video,
+.passeio-filme img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+.passeio-filme video { opacity: 0; }
+.passeio-filme.is-tocando video { opacity: 1; }
+
+.passeio-nuvens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+
+/* A bruma da abertura: a costa vista do satélite some num branco macio e o condomínio aparece embaixo. */
+.passeio-bruma {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: radial-gradient(120% 90% at 50% 50%, #f6f4ee 40%, #dde3eb);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* O véu escurece o alto (a barra) e o lado do texto: embaixo (::after) ou, nas paradas filmadas em que o nome
+   gravado no vídeo fica embaixo, em cima (::before). A troca é um esmaecer, junto com o texto. */
+.passeio-veu {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(rgb(7 24 16 / 0.5), rgb(7 24 16 / 0) 20%);
+}
+.passeio-veu::before,
+.passeio-veu::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.8s var(--curva-saida);
+}
+.passeio-veu::after { background: linear-gradient(0deg, rgb(7 24 16 / 0.78), rgb(7 24 16 / 0.36) 30%, rgb(7 24 16 / 0) 52%); }
+.passeio-veu::before { background: linear-gradient(180deg, rgb(7 24 16 / 0.8), rgb(7 24 16 / 0.4) 32%, rgb(7 24 16 / 0) 56%); opacity: 0; }
+.passeio-palco[data-texto-em='alto'] .passeio-veu::before { opacity: 1; }
+.passeio-palco[data-texto-em='alto'] .passeio-veu::after { opacity: 0; }
+/* No celular, o texto do fim é o mais alto do passeio e fica sobre a areia clara da praia: um véu mais forte
+   embaixo, que entra e sai junto com o texto (passeio.js, veuForte). Somado ao ::after de cima, escurece uns 85%
+   na base e 60% na metade da tela. No computador o canto do texto já é escuro. */
+.passeio-veu-forte {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s var(--curva-saida);
+  background: linear-gradient(0deg, rgb(7 24 16 / 0.32), rgb(7 24 16 / 0.48) 15%, rgb(7 24 16 / 0.53) 30%, rgb(7 24 16 / 0.59) 50%, rgb(7 24 16 / 0) 72%);
+}
+.passeio-palco.is-veu-forte .passeio-veu-forte { opacity: 1; }
+/* No celular baixo, o bloco do fim passa da metade da tela: o véu sobe mais, até a linha do número. */
+@media (max-height: 700px) {
+  .passeio-veu-forte { background: linear-gradient(0deg, rgb(7 24 16 / 0.32), rgb(7 24 16 / 0.48) 15%, rgb(7 24 16 / 0.53) 30%, rgb(7 24 16 / 0.59) 50%, rgb(7 24 16 / 0.55) 66%, rgb(7 24 16 / 0) 82%); }
+}
+@media (min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {
+  .passeio-veu { background: linear-gradient(rgb(7 24 16 / 0.5), rgb(7 24 16 / 0) 18%); }
+  .passeio-veu-forte { display: none; }
+  .passeio-veu::after { background: radial-gradient(120% 80% at 0% 100%, rgb(7 24 16 / 0.82), rgb(7 24 16 / 0.42) 36%, rgb(7 24 16 / 0) 62%); }
+  .passeio-veu::before { background: radial-gradient(120% 80% at 0% 0%, rgb(7 24 16 / 0.82), rgb(7 24 16 / 0.42) 36%, rgb(7 24 16 / 0) 62%); }
+}
+
+/* Os traços ficam na tela, recalculados a cada quadro da câmera: espessura e tracejado constantes. */
+.passeio-tracos {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.traco-escolha { fill: rgb(7 24 16 / 0.52); opacity: 0; transition: opacity 500ms var(--curva-saida); }
+.passeio-palco.tem-escolha .traco-escolha { opacity: 1; }
+.traco-area { opacity: 0; transition: opacity 260ms var(--curva-saida); }
+.traco-area-brilho { fill: rgb(251 248 242 / 0.1); stroke: rgb(251 248 242 / 0.28); stroke-width: 9; stroke-linejoin: round; }
+.traco-area-linha { fill: none; stroke: var(--espuma-50); stroke-width: 2; stroke-linejoin: round; }
+.traco-area.is-acesa { opacity: 1; }
+.traco-area.is-escolhida { opacity: 1; }
+.traco-area.is-escolhida .traco-area-brilho { fill: rgb(251 248 242 / 0.16); }
+
+.traco-seta { opacity: 0; transition: opacity 400ms var(--curva-saida); }
+.traco-seta line { stroke: var(--espuma-50); stroke-width: 1.5; }
+.traco-seta circle.ponto { fill: var(--espuma-50); }
+.traco-seta circle.anel { fill: none; stroke: var(--espuma-50); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; }
+.traco-seta.is-visivel { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .traco-seta.is-visivel circle.anel { animation: anel 2.4s var(--curva-saida) infinite; }
+}
+@keyframes anel { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
+
+/* As setinhas: rótulo de corretor preso a um ponto da imagem por uma linha. As que abrem uma ficha são botões. */
+.passeio-setas { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.seta {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  gap: 2px;
+  max-width: min(240px, 46vw);
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--espuma-50);
+  text-align: left;
+  text-shadow: 0 1px 2px rgb(7 24 16 / 0.6), 0 2px 18px rgb(7 24 16 / 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 400ms var(--curva-saida), visibility 0s linear 400ms;
+  will-change: transform;
+}
+.seta.is-visivel { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 500ms var(--curva-saida), visibility 0s; }
+.seta--direita { text-align: right; justify-items: end; }
+.seta--centro { text-align: center; justify-items: center; }
+/* Rótulo ao lado do ponto: o texto encosta na linha. */
+.seta[data-lado='esquerda'] { text-align: right; justify-items: end; }
+.seta[data-lado='direita'] { text-align: left; justify-items: start; }
+/* Nos pinos do vídeo o nome já está gravado: a setinha vira a legenda dele. */
+.seta--legenda { max-width: min(190px, 40vw); }
+.seta--legenda .seta-detalhe { font: 600 15px/1.25 var(--font-text); color: var(--espuma-50); }
+.traco-seta--pino circle { display: none; }
+.seta-rotulo { font: 600 18px/1.15 var(--font-text); letter-spacing: -0.005em; }
+.seta-detalhe { font: 500 14px/1.3 var(--font-text); color: rgb(251 248 242 / 0.86); }
+.seta-ver {
+  margin-top: 4px;
+  font: 600 14px/1 var(--font-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+button.seta { cursor: pointer; font: inherit; }
+@media (hover: hover) {
+  button.seta:hover .seta-ver { text-underline-offset: 7px; }
+}
+.passeio-palco.tem-escolha .seta:not(.is-escolhida) { opacity: 0; }
+.seta.is-realce .seta-ver { text-underline-offset: 7px; }
+.passeio-palco.sobre-area { cursor: pointer; }
+.passeio-palco.por-ponteiro .seta:focus-visible { outline: none; }
+@media (min-width: 1024px) {
+  .seta-rotulo { font-size: 19px; }
+}
+
+/* O texto da parada: embaixo, à esquerda no computador; embaixo, na largura toda, no celular. */
+.passeio-texto {
+  position: absolute;
+  z-index: 7;
+  left: var(--margem);
+  right: var(--margem);
+  bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + 52px);
+  display: grid;
+  gap: var(--space-3);
+  max-width: 40rem;
+  pointer-events: none;
+}
+.passeio-texto > * { pointer-events: auto; }
+.passeio-numero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 14px/1 var(--font-text);
+  color: rgb(251 248 242 / 0.86);
+}
+.passeio-menu { display: inline-flex; align-items: center; gap: 10px; }
+.passeio-menu::before { content: ''; width: 36px; height: 1px; background: currentColor; opacity: 0.7; }
+.passeio-titulo {
+  font: 400 min(10vw, 44px, 7svh)/1.02 var(--font-display);
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+.passeio-fala {
+  font: 400 17px/1.5 var(--font-text);
+  max-width: 34ch;
+  color: rgb(251 248 242 / 0.92);
+  text-wrap: pretty;
+}
+/* Uma sombra leve sob as letras, como nas setinhas: o texto continua legível onde o véu é mais fraco. Fica fora do
+   .passeio-texto, que passaria a sombra ao botão laranja de texto escuro. */
+.passeio-numero,
+.passeio-titulo,
+.passeio-fala { text-shadow: 0 1px 2px rgb(7 24 16 / 0.6), 0 2px 18px rgb(7 24 16 / 0.55); }
+.passeio-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 4px; }
+.passeio-texto[data-parada='chegada'] .passeio-titulo { font-size: min(13vw, 60px, 9svh); }
+/* Texto no alto, logo abaixo da barra (paradas filmadas com o nome gravado embaixo). */
+.passeio-palco[data-texto-em='alto'] .passeio-texto { top: calc(72px + var(--space-3)); bottom: auto; }
+@media (min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {
+  .passeio-texto { right: auto; bottom: calc(var(--space-6) + 8px); width: min(40rem, 44vw); }
+  .passeio-palco[data-texto-em='alto'] .passeio-texto { top: calc(88px + var(--space-4)); bottom: auto; }
+  .passeio-titulo { font-size: min(4.6vw, 72px, 10svh); }
+  .passeio-texto[data-parada='chegada'] .passeio-titulo { font-size: min(6.4vw, 104px, 13svh); }
+  .passeio-fala { font-size: 18px; }
+}
+@media (min-width: 1600px) and (min-height: 860px) {
+  .passeio-fala { font-size: 20px; }
+}
+/* Celular deitado: os traços das paradas continuam embaixo e a tela é baixa. O texto fica acima deles e mais compacto,
+   para não subir até a marca da barra (no fim, o "07 · Praia" batia nela). */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 560px) and (max-width: 1023px) {
+  /* Mais largo que no computador (44vw): com menos linhas, o bloco fica baixo e não chega à marca; no fim, o botão
+     e o "Ver a praia" ficam numa linha só. Nas paradas de texto no alto, ele começa logo abaixo da barra, para o
+     botão não descer até os traços. */
+  .passeio-texto { bottom: calc(max(var(--space-3), env(safe-area-inset-bottom)) + 52px); gap: var(--space-2); width: min(40rem, 58vw); }
+  .passeio-palco[data-texto-em='alto'] .passeio-texto { top: calc(68px + var(--space-2)); }
+  .passeio-fala { font-size: 16px; line-height: 1.4; }
+  .passeio-acoes { gap: 4px 16px; }
+  .passeio-acoes .botao { min-height: 44px; }
+}
+/* Deitado com a barra do navegador à mostra (uns 300 px de altura, comum no Android): o texto aperta um pouco. */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 340px) and (max-width: 1023px) {
+  .passeio-texto { gap: 6px; }
+  .passeio-fala { font-size: 15px; line-height: 1.35; }
+}
+
+/* As paradas: traços pequenos na borda direita (computador) ou embaixo (celular). */
+.passeio-paradas {
+  position: absolute;
+  z-index: 8;
+  left: var(--margem);
+  right: var(--margem);
+  bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.passeio-paradas ol { display: flex; flex: 1; gap: 0; margin: 0; padding: 0; list-style: none; }
+.passeio-paradas li { flex: 1; min-width: 0; }
+.parada-botao {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.parada-botao::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: rgb(251 248 242 / 0.32);
+  transition: background-color 300ms var(--curva-saida);
+}
+.parada-botao[aria-current='step']::before { background: var(--espuma-50); }
+.parada-botao.is-vista::before { background: rgb(251 248 242 / 0.62); }
+.parada-nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Nas telas bem estreitas, o link fica só "Pular" (o leitor de tela continua ouvindo "Pular o passeio"), e os
+   traços das paradas ficam com pelo menos 24 px de largura cada. */
+@media (max-width: 342px) {
+  .pular-resto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+.passeio-pular {
+  flex: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  font: 600 14px/1 var(--font-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-shadow: 0 1px 2px rgb(7 24 16 / 0.6), 0 1px 10px rgb(7 24 16 / 0.6);
+}
+@media (min-width: 1024px) {
+  .passeio-paradas {
+    left: auto;
+    right: var(--margem);
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-4);
+  }
+  .passeio-paradas ol { flex-direction: column; align-items: flex-end; gap: 2px; }
+  .parada-botao { display: flex; align-items: center; justify-content: flex-end; gap: 12px; width: auto; height: 30px; padding-left: 12px; }
+  .parada-botao::before { position: static; width: 18px; height: 2px; margin: 0; order: 2; transition: width 300ms var(--curva-saida), background-color 300ms var(--curva-saida); }
+  .parada-botao[aria-current='step']::before { width: 40px; }
+  .parada-nome {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    font: 500 14px/1 var(--font-text);
+    color: rgb(251 248 242 / 0.88);
+    text-shadow: 0 1px 10px rgb(7 24 16 / 0.6);
+    opacity: 0;
+    transform: translateX(6px);
+    transition: opacity 260ms var(--curva-saida), transform 260ms var(--curva-saida);
+  }
+  .parada-botao[aria-current='step'] .parada-nome,
+  .passeio-paradas:hover .parada-nome,
+  .parada-botao:focus-visible .parada-nome { opacity: 1; transform: none; }
+}
+
+/* A dica da primeira parada e o aviso de imagem ilustrativa ou real. */
+.passeio-dica {
+  position: absolute;
+  z-index: 7;
+  right: var(--margem);
+  bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + 52px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font: 500 14px/1 var(--font-text);
+  color: rgb(251 248 242 / 0.9);
+  pointer-events: none;
+  transition: opacity 400ms var(--curva-saida);
+}
+.passeio-dica::after {
+  content: '';
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(var(--espuma-50) 50%, rgb(251 248 242 / 0.2) 50%) 0 0 / 1px 200%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .passeio-dica::after { animation: dica 1.8s var(--curva-mare) infinite; }
+}
+@keyframes dica { from { background-position: 0 100%; } to { background-position: 0 0; } }
+.passeio-palco:not([data-parada='chegada']) .passeio-dica { opacity: 0; }
+.passeio-dica .so-toque { display: none; }
+@media (pointer: coarse) {
+  .passeio-dica .so-toque { display: inline; }
+  .passeio-dica .so-mouse { display: none; }
+}
+@media (max-width: 1023px) and (orientation: portrait) {
+  .passeio-dica { display: none; }
+}
+
+.passeio-aviso {
+  position: absolute;
+  z-index: 7;
+  right: var(--margem);
+  top: calc(var(--barra-altura) + env(safe-area-inset-top) + 4px);
+  font: 500 13px/1.3 var(--font-text);
+  color: rgb(251 248 242 / 0.8);
+  text-shadow: 0 1px 8px rgb(7 24 16 / 0.7);
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .passeio-aviso { top: auto; bottom: var(--space-4); }
+}
+
+/* Lista das paradas: o que um leitor de tela e quem está sem JS encontram. Com JS, fica só para leitores. */
+.passeio-lista { margin: 0; padding: var(--space-7) var(--margem); list-style: none; display: grid; gap: var(--space-5); background: var(--mata-900); }
+.js .passeio-lista {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Barra transparente sobre o passeio (o véu do alto dá o contraste). */
+html.passeio-preso .barra { background-color: transparent; }
+
+/* Antes do script rodar, o texto e os controles esperam (a abertura os traz); sem script, aparecem em 5 s. O aviso
+   "Imagem ilustrativa" não espera: a abertura já mostra renders. */
+html.js:not(.passeio-pronto) .passeio-texto > *,
+html.js:not(.passeio-pronto) .passeio-paradas,
+html.js:not(.passeio-pronto) .passeio-dica { opacity: 0; animation: passeio-sem-script 0s linear 5s forwards; }
+@keyframes passeio-sem-script { to { opacity: 1; } }

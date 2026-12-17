@@ -1,16 +1,8 @@
-/* Quem faz: a carta do Grupo Guaratiba na areia, assinada com o GG, e as casas vistas do alto ao lado. */
+/* Quem faz: a carta do Grupo Guaratiba na areia, assinada com o logo do grupo em cores, e as casas vistas do alto ao lado. */
 .quem { background: var(--areia-100); padding: var(--space-8) var(--margem); display: grid; gap: var(--space-7); }
 .quem-texto { margin-top: var(--space-5); display: grid; gap: var(--space-3); max-width: 52ch; }
 .quem-texto p { margin: 0; }
-.quem-assinatura {
-  display: block;
-  width: 168px;
-  height: 63px;
-  margin-top: var(--space-6);
-  background: var(--mata-900);
-  -webkit-mask: url('/img/logo-grupo-guaratiba.webp') left center / contain no-repeat;
-  mask: url('/img/logo-grupo-guaratiba.webp') left center / contain no-repeat;
-}
+.quem-assinatura { display: block; width: 168px; height: auto; margin-top: var(--space-6); }
 .quem-foto { margin: 0; }
 .quem-foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
 .quem-foto figcaption { margin-top: var(--space-2); color: var(--tinta-suave); }

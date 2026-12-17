@@ -170,6 +170,17 @@
   .mapa-nota { display: none; }
 }
 
+/* Aberto direto (sem o sobrevoo): no celular, o título e o texto vêm antes, e o mapa ocupa a tela inteira
+   logo abaixo; no computador, o título fica à esquerda do mapa, por cima dele. */
+.mapa-voo.is-direto { height: auto; }
+.mapa-voo.is-direto .mapa-cena { position: relative; }
+.mapa-voo.is-direto .mapa-intro { opacity: 1; }
+@media (max-width: 1023px) and (orientation: portrait), (max-width: 1023px) and (min-height: 561px), (max-width: 559px) {
+  .mapa-voo.is-direto .mapa-cena { height: auto; overflow: visible; display: flex; flex-direction: column; }
+  .mapa-voo.is-direto .mapa-intro { position: relative; order: -1; padding-top: var(--space-7); padding-bottom: var(--space-5); }
+  .mapa-voo.is-direto .mapa-janela { position: relative; inset: auto; height: 100svh; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mapa-voo { height: auto; }
   .mapa-cena { position: relative; }

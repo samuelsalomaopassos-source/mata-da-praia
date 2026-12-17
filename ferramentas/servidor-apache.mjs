@@ -12,7 +12,8 @@ const porta = Number(process.argv[2] || 8142);
 const ht = readFileSync(resolve(raiz, '.htaccess'), 'utf8');
 const cabecalhos = [...ht.matchAll(/^\s*Header always set (\S+) "(.*)"\s*$/gm)].map(([, n, v]) => [n, v.replace(/;\s*upgrade-insecure-requests/, '')]);
 const tipos = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png',
-  '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml' };
+  '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml',
+  '.mp4': 'video/mp4', '.webm': 'video/webm' };
 
 createServer((req, res) => {
   for (const [n, v] of cabecalhos) res.setHeader(n, v);
@@ -26,5 +27,19 @@ createServer((req, res) => {
   }
   if (!existsSync(arquivo)) { res.statusCode = 404; arquivo = resolve(raiz, '404.html'); }
   res.setHeader('Content-Type', tipos[extname(arquivo)] || 'application/octet-stream');
-  res.end(readFileSync(arquivo));
+  // Vídeo em partes (Range), como o Apache: o Safari do iPhone só toca vídeo assim.
+  const corpo = readFileSync(arquivo);
+  res.setHeader('Accept-Ranges', 'bytes');
+  const faixa = res.statusCode === 200 && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (faixa) {
+    const total = corpo.length;
+    let ini = faixa[1] === '' ? total - Number(faixa[2]) : Number(faixa[1]);
+    let fim = faixa[1] !== '' && faixa[2] !== '' ? Number(faixa[2]) : total - 1;
+    ini = Math.max(0, ini);
+    fim = Math.min(fim, total - 1);
+    if (ini > fim) { res.writeHead(416, { 'Content-Range': `bytes */${total}` }); return res.end(); }
+    res.writeHead(206, { 'Content-Range': `bytes ${ini}-${fim}/${total}`, 'Content-Length': fim - ini + 1 });
+    return res.end(corpo.subarray(ini, fim + 1));
+  }
+  res.end(corpo);
 }).listen(porta, '127.0.0.1', () => console.log(`dist com os cabeçalhos do .htaccess em http://localhost:${porta}`));

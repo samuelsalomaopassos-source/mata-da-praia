@@ -40,19 +40,26 @@ const CARTOES = {
   'Rua Adelaide': ['Cidade australiana que recebeu a Fórmula 1 até 1995.'],
   'Rua Spa': ['O circuito de Spa-Francorchamps, na Bélgica.', true],
   'Rua Gerez de la Frontera': ['Jerez de la Frontera, circuito na Espanha.', true],
-  'Rua Nonna Isa': ['Vó Isa, em italiano.', true],
+  'Rua Nonna Isa': ['Vó Isa, em italiano. Homenagem à avó da família Pelletti.'],
+  'Avenida Pelletti': ['Sobrenome da família que fundou o Grupo Guaratiba.'],
+  'Travessa Pelletti': ['Sobrenome da família que fundou o Grupo Guaratiba.'],
 };
 
+// Rótulo com a grafia errada no mapa da K2: o cartão mostra o nome certo e usa a posição do rótulo errado.
+// "Pelletti" é a grafia certa (a Arianna, em 16/12).
+const GRAFIA_DO_MAPA = { 'Travessa Pelletti': 'Travessa Pelltti' };
+
 const nomesNoMapa = new Set(dados.rotulos.map((r) => r.nome));
+const noMapa = (nome) => GRAFIA_DO_MAPA[nome] ?? nome;
 const ruas = Object.entries(CARTOES)
-  .filter(([nome]) => nomesNoMapa.has(nome))
+  .filter(([nome]) => nomesNoMapa.has(noMapa(nome)))
   .map(([nome, [texto, conferir]]) => ({
     nome,
     texto,
     ...(conferir ? { conferir: true } : {}),
-    rotulos: dados.rotulos.filter((r) => r.nome === nome).map((r) => [r.x, r.y, r.angulo]),
+    rotulos: dados.rotulos.filter((r) => r.nome === noMapa(nome)).map((r) => [r.x, r.y, r.angulo]),
   }));
-const faltam = Object.keys(CARTOES).filter((n) => !nomesNoMapa.has(n));
+const faltam = Object.keys(CARTOES).filter((n) => !nomesNoMapa.has(noMapa(n)));
 
 writeFileSync(resolve(aqui, '../src/dados/ruas.js'),
   `// Gerado por ferramentas/ruas.mjs a partir de docs/dados/ruas-do-mapa.json e docs/03. Não editar à mão.\n` +

@@ -31,7 +31,8 @@ export function iniciarMenu({ lenis }) {
     menu.hidden = true;
     abrir.setAttribute('aria-expanded', 'false');
     document.documentElement.style.overflow = '';
-    lenis?.start();
+    // Com o passeio preso, quem solta a rolagem é ele (src/modulos/passeio.js).
+    if (!document.documentElement.classList.contains('passeio-preso')) lenis?.start();
     document.removeEventListener('keydown', tecla);
     if (devolverFoco) focoAnterior?.focus();
   }
