@@ -3,7 +3,7 @@
 // ocupar a coluna dela; depois entram o texto, os fatos, as outras imagens e o "Onde fica". Fechar faz o
 // caminho de volta e devolve a câmera ao ponto do passeio (quem chamou cuida disso em aoFechar).
 import { AREAS } from '../dados/geometria.js';
-import { AREAS_INFO, AVISOS, fonteRender as fonte } from '../dados/passeio.js';
+import { AREAS_INFO, AVISOS, fonteRender as fonte, fonteVivo } from '../dados/passeio.js';
 
 const LARGO = '(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)';
 
@@ -42,7 +42,31 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
   let vezTroca = 0;
   let troca = null; // o esmaecer ou a volta da troca em curso
 
+  // Render vivo (r.vivo): vídeo em loop, sem som, que só toca enquanto é a imagem da vez. Com movimento reduzido ou
+  // economia de dados fica o pôster. O <source media> escolhe o arquivo de 720 ou de 1080 px.
+  const semVideo = reduzido || navigator.connection?.saveData;
   function quadroDe(r, i) {
+    if (r.vivo) {
+      const v = document.createElement('video');
+      v.className = 'ficha-quadro';
+      v.muted = true;
+      v.loop = true;
+      v.playsInline = true;
+      v.preload = 'none';
+      v.poster = fonteVivo(r.vivo, 'poster');
+      v.setAttribute('aria-label', r.alt);
+      v.disablePictureInPicture = true;
+      if (!semVideo) {
+        for (const [w, media] of [[1080, '(min-width: 1024px)'], [720, null]]) {
+          const s = document.createElement('source');
+          s.src = fonteVivo(r.vivo, w);
+          s.type = 'video/mp4';
+          if (media) s.media = media;
+          v.append(s);
+        }
+      }
+      return v;
+    }
     const img = document.createElement('img');
     img.className = 'ficha-quadro';
     img.alt = r.alt;
@@ -76,7 +100,7 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
       b.setAttribute('aria-label', `Imagem ${i + 1} de ${info.renders.length}: ${r.legenda}`);
       b.setAttribute('aria-pressed', String(i === 0));
       const m = document.createElement('img');
-      m.src = fonte(r.nome, 800);
+      m.src = r.vivo ? fonteVivo(r.vivo, 'poster') : fonte(r.nome, 800);
       m.alt = '';
       m.loading = 'lazy';
       m.decoding = 'async';
@@ -86,6 +110,7 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
     }));
     galeria.hidden = info.renders.length < 2;
     escreverLegenda();
+    tocarAtual();
     // Onde fica: o contorno da área na vista de cima pequena.
     const contornos = AREAS[id]?.contornos || [];
     ondeCaminho.setAttribute('d', contornos.map((c) => c.map(([x, y], i) => `${i ? 'L' : 'M'}${(x * 1536).toFixed(0)} ${(y * 2752).toFixed(0)}`).join('') + 'Z').join(''));
@@ -107,6 +132,15 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
     legenda.textContent = `${r.legenda} · ${AVISOS.render}`;
   }
 
+  // Só o vídeo da imagem da vez toca, e só com a ficha aberta; os outros param.
+  function tocarAtual() {
+    [...quadros.children].forEach((q, i) => {
+      if (q.tagName !== 'VIDEO') return;
+      if (aberta && !fechando && i === imagemAtual && !semVideo) q.play().catch(() => {});
+      else q.pause();
+    });
+  }
+
   function mostrarImagem(i) {
     const lista = [...quadros.children];
     if (!lista[i] || i === imagemAtual) return;
@@ -115,6 +149,7 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
     imagemAtual = i;
     galeria.querySelectorAll('.ficha-miniatura').forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
     escreverLegenda();
+    tocarAtual();
     para.classList.add('is-atual');
     if (reduzido) { de.classList.remove('is-atual'); return; }
     gsap.fromTo(para, { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'power2.out', onComplete: () => { de.classList.remove('is-atual'); gsap.set(para, { clearProps: 'opacity,transform' }); } });
@@ -181,6 +216,7 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
   function fecharFicha() {
     if (!aberta || fechando) return;
     fechando = true;
+    tocarAtual(); // para o vídeo da ficha
     // Fechou no meio da abertura: a entrada para aqui, senão ela segue escrevendo no conteúdo, que volta a aparecer.
     entrada?.kill();
     entrada = null;
@@ -230,6 +266,7 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
     gsap.set([imagem, dialogo], { clearProps: 'clipPath,opacity' });
     gsap.set([quadros, legenda], { clearProps: 'opacity,transform' });
     aberta = false;
+    tocarAtual();
     fechando = false;
     travarPagina(false);
     aoFechar?.(areaAtual, { semAnimacao: true });

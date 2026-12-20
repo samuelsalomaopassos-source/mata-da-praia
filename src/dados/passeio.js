@@ -147,6 +147,16 @@ export const AREAS_INFO = {
         legenda: 'A portaria e a rotatória',
       },
       {
+        nome: 'portaria-noite',
+        alt: 'Portaria vista do alto ao anoitecer, com a guarita e o pergolado acesos, a rotatória com canteiro, a avenida iluminada seguindo entre a mata e o mar ao fundo',
+        legenda: 'A portaria ao anoitecer',
+      },
+      {
+        nome: 'portaria-noite-perto',
+        alt: 'Guarita e pergolado da portaria acesos ao anoitecer, vistos de perto e do alto, com as pistas de asfalto, os canteiros da rotatória e postes de luz',
+        legenda: 'A guarita à noite',
+      },
+      {
         previa: 6,
         nome: 'portaria',
         alt: 'Carro prata com um casal passando sob o pergolado de madeira da portaria, ao lado da guarita envidraçada com uma câmera de segurança, e a avenida com ipês floridos ao fundo',
@@ -198,6 +208,17 @@ export const AREAS_INFO = {
         legenda: 'Escolhendo o lote',
       },
       {
+        nome: 'lote-casa',
+        alt: 'Casa térrea de telhado de barro com empena de vidro e pergolado de madeira num lote gramado, com piscina no jardim da frente',
+        legenda: 'Exemplo de casa no lote',
+      },
+      {
+        vivo: 'tour-casa',
+        nome: 'tour-casa',
+        alt: 'Vídeo: a câmera passeia por fora da casa de exemplo, do jardim com piscina até a fachada com pergolado e empena de vidro',
+        legenda: 'Passeio pela casa de exemplo',
+      },
+      {
         previa: 11,
         nome: 'casa',
         alt: 'Casa térrea branca em L vista de cima, num lote murado com piscina, deck de madeira, gramado, horta, brinquedo de criança e um carro na entrada',
@@ -215,10 +236,25 @@ export const AREAS_INFO = {
   lagos: {
     kicker: '04 · Lagos',
     titulo: 'Fim de tarde na beira d’água.',
-    texto: 'São três lagos naturais, no meio do verde. Água para remar no fim da tarde e margem para reunir a família. Um bom lugar para não fazer nada.',
-    fatos: ['3 lagos naturais', 'Para remar no fim da tarde'],
+    texto: 'São três lagos no meio do verde. Água para remar no fim da tarde e margem para reunir a família. Um bom lugar para não fazer nada.',
+    fatos: ['3 lagos', 'Para remar no fim da tarde'],
     // A P13 primeiro: é a que vira render vivo (docs/04).
     renders: [
+      {
+        nome: 'lago-remo',
+        alt: 'Pessoas remando no lago ao fim da tarde, com a margem gramada, um deck de madeira e um parquinho na beira d’água',
+        legenda: 'Remando no fim da tarde',
+      },
+      {
+        nome: 'lago-deck-familia',
+        alt: 'Família no deck à beira do lago: o filho de pé segurando um peixe na linha, o pai ajoelhado ao lado e a mãe com a filha numa manta na grama',
+        legenda: 'Pescaria em família',
+      },
+      {
+        nome: 'lago-estrada',
+        alt: 'Estrada do condomínio passando entre dois lagos, com gramados ajardinados nas margens e mata ao redor',
+        legenda: 'A estrada entre os lagos',
+      },
       {
         previa: 13,
         nome: 'lago-stand-up',
@@ -241,6 +277,22 @@ export const AREAS_INFO = {
     fatos: ['Mais de 300 mil m²', '2 km de trilhas', 'Tucano e bicho-preguiça'],
     // A P16 primeiro: é a que vira render vivo (docs/04).
     renders: [
+      {
+        vivo: 'vivo-preguica-tucano',
+        nome: 'vivo-preguica-tucano',
+        alt: 'Vídeo: um bicho-preguiça se mexe devagar agarrado a um tronco, com um tucano-de-bico-preto pousado no galho ao lado, na mata',
+        legenda: 'Bicho-preguiça e tucano',
+      },
+      {
+        nome: 'mata-trilha',
+        alt: 'Trilha de areia clara entrando na mata de restinga, com luz de fim de tarde entre as árvores finas e o capim',
+        legenda: 'A trilha',
+      },
+      {
+        nome: 'mata-corrego',
+        alt: 'Córrego de água cor de chá correndo entre margens de areia branca, no meio da mata com palmeiras',
+        legenda: 'O córrego na mata',
+      },
       {
         previa: 16,
         nome: 'tucano-e-preguica',
@@ -297,6 +349,8 @@ export const AVISOS = { render: 'Imagem ilustrativa', filmagem: 'Imagem real' };
 // Endereço de um render (public/img/renders) com o ?v= das imagens: o navegador guarda por 30 dias. Ao trocar os
 // renders, subir o número aqui e no index.html. A ficha e o passeio montam o srcset por aqui, para pedirem o mesmo arquivo.
 export const fonteRender = (nome, largura) => `/img/renders/${nome}-4x5-${largura}.webp?v=1`;
+// Renders vivos (public/video): largura 1080 ou 720, ou 'poster' para o primeiro quadro em WebP.
+export const fonteVivo = (nome, tipo) => (tipo === 'poster' ? `/video/${nome}-poster.webp?v=1` : `/video/${nome}-${tipo}.mp4?v=1`);
 
 // O que os textos afirmam e a Arianna ainda precisa confirmar (vai junto com as mensagens de docs/04).
 export const A_CONFIRMAR = [
