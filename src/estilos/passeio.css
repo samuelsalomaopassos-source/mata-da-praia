@@ -93,6 +93,16 @@ html:not(.js) .passeio-p1 { object-fit: cover; }
   object-fit: cover;
   will-change: transform;
 }
+/* O vídeo da abertura (Higgsfield): entra por cima da imagem, no mesmo enquadramento, e desce pelas nuvens. */
+.passeio-satelite video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0;
+}
 .passeio-satelite[hidden], html:not(.js) .passeio-satelite { display: none; }
 
 /* O filme do drone de verdade e o quadro parado em que ele termina. */

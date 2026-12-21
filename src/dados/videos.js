@@ -20,7 +20,7 @@
 const pasta = `${import.meta.env.BASE_URL}video`;
 // Versão dos vídeos e dos quadros: os nomes não mudam e o servidor deixa o navegador guardar as mídias por 30 dias,
 // então, ao gerar de novo qualquer trecho, subir VERSAO (senão quem já abriu o site vê o vídeo velho com as marcas novas).
-const VERSAO = 2; // 2: GTC mais perto e a Villa Aloe fora (21/12/2026)
+const VERSAO = 3; // 2: GTC mais perto e a Villa Aloe fora; 3: a passagem do GTC ao mar gerada no Higgsfield (21/12/2026)
 const formato = (id, tipo, w, h) => ({
   src: `${pasta}/${id}-${tipo}.mp4?v=${VERSAO}`,
   w,
@@ -80,8 +80,9 @@ export const TRECHOS = [
       lado: { computador: 'acima', celular: 'direita' },
     },
   ], { textoNoAlto: { celular: true } }),
-  // A Villa Aloe saiu em 21/12/2026: do GTC o drone recua e funde direto na rua que termina na praia.
-  trecho('saida-3', 'VT 5:12,90 a 5:15,50 e, com fusão, 6:21,85 a 6:49,51: o GTC ficando para trás, a rua que termina na praia, a orla e o mar', 6.567, [
+  // A Villa Aloe saiu em 21/12/2026. Do GTC até a rua que termina na praia, a passagem foi gerada no Higgsfield
+  // (4,01 s, com fusão de 0,3 s no VT): até o meio da fusão o aviso é "Imagem ilustrativa".
+  trecho('saida-3', 'Higgsfield (do GTC à rua da praia) e, com fusão, VT 6:21,85 a 6:49,51: a rua que termina na praia, a orla e o mar', 9.7, [
     {
       id: 'praia',
       nome: 'Praia de Guaratiba',
@@ -89,5 +90,18 @@ export const TRECHOS = [
       celular: [0.5, 0.4375],
       lado: { computador: 'acima', celular: 'acima' },
     },
-  ]),
+  ], { ilustrativoAte: 3.86 }),
 ];
+
+// A subida da portaria para a vista de cima (ferramentas/transicoes.mjs, gerada no Higgsfield): do último quadro da
+// chegada, o drone sobe e olha para baixo até a estrada; o passeio dissolve no mapa. Não é filmagem: enquanto toca, o
+// aviso é "Imagem ilustrativa" (ilustrativoAte, em segundos do arquivo; nos trechos sem IA, 0).
+export const SUBIDA = {
+  id: 'subida',
+  origem: 'Higgsfield (Minimax H3), 0 a 3,83 s a 1,2x: da portaria ao alto da estrada',
+  duracao: 3.2,
+  ilustrativoAte: Infinity,
+  computador: formato('subida', '1080', 1920, 1080),
+  celular: formato('subida', '720x1280', 720, 1280),
+  marcas: [],
+};

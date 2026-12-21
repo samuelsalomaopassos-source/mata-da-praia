@@ -16,7 +16,7 @@ import { criarNuvens } from './passeio-nuvens.js';
 import { criarFicha } from './passeio-ficha.js';
 import { criarVida } from './passeio-vida.js';
 import { P1, AREAS, CAMERA } from '../dados/geometria.js';
-import { TRECHOS } from '../dados/videos.js';
+import { TRECHOS, SUBIDA } from '../dados/videos.js';
 import { PARADAS, AREAS_INFO, FIM, AVISOS, fonteRender, fonteVivo } from '../dados/passeio.js';
 
 const DIVIDIDO = '(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)';
@@ -758,10 +758,15 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
       let empurrou = false;
       const inicio = performance.now();
       const aoTocar = () => { video.removeEventListener('playing', aoTocar); quadro.src = f.fim; };
+      // Parte gerada por IA (a subida inteira; o começo do último trecho): o aviso é "Imagem ilustrativa" até ela acabar.
+      const ilustrativoAte = t.ilustrativoAte || 0;
+      const marcarAviso = (tempo = video.currentTime) => { aviso.textContent = tempo < ilustrativoAte ? AVISOS.render : AVISOS.filmagem; };
+      marcarAviso(0);
       const fim = () => {
         if (acabou) return;
         acabou = true;
         clearInterval(vigia);
+        marcarAviso(ilustrativoAte === Infinity ? 0 : Infinity); // o último quadro: a filmagem, ou ainda a IA na subida
         video.removeEventListener('ended', fim);
         video.removeEventListener('playing', aoTocar);
         if (terminarFilme === fim) terminarFilme = null;
@@ -776,6 +781,7 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
       const vigia = setInterval(() => {
         if (!vivo() || video.error) { fim(); return; }
         const tempo = video.currentTime;
+        if (ilustrativoAte) marcarAviso(tempo);
         if (video.duration && tempo >= video.duration - 0.06) { fim(); return; }
         if (tempo === 0 && ultimo <= 0) {
           // Ainda não começou: 3 s de prazo.
@@ -938,8 +944,9 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     vida.entrar(passo.tipo === 'mapa' ? passo.id : null);
     palco.classList.add('is-parada');
     baixarFotos(passo);
-    const proximo = PASSOS.slice(i + 1).find((p) => p.trecho);
-    if (proximo && !filme.classList.contains('is-tocando')) prepararFilme(proximo.trecho);
+    // Da parada filmada para o mapa, o próximo vídeo é a subida.
+    const proximo = !reduzido && passo.tipo === 'filme' && PASSOS[i + 1]?.tipo === 'mapa' ? SUBIDA : PASSOS.slice(i + 1).find((p) => p.trecho)?.trecho;
+    if (proximo && !filme.classList.contains('is-tocando')) prepararFilme(proximo);
   }
 
   let esperaFotos = null;
@@ -954,7 +961,7 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
         // Render vivo: a ficha abre no pôster do vídeo.
         if (r.vivo) { img.src = fonteVivo(r.vivo, 'poster'); return; }
         img.sizes = '(min-width: 1024px) 62vw, 100vw';
-        img.srcset = `${fonteRender(r.nome, 800)} 800w, ${fonteRender(r.nome, 1200)} 1200w`; // igual ao da ficha
+        img.srcset = `${fonteRender(r.nome, 800, r.formato)} 800w, ${fonteRender(r.nome, 1200, r.formato)} 1200w`; // igual ao da ficha
       });
     }, 1800);
   }
@@ -1035,8 +1042,21 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     }
   }
 
-  // Da portaria filmada para a vista de cima: o quadro do drone encolhe e esmaece, e o drone segue a avenida.
+  // Da portaria filmada para a vista de cima: o drone sobe e olha para baixo até a estrada (vídeo gerado no
+  // Higgsfield), e o vídeo dissolve no mapa, que assenta na avenida. Sem a subida (movimento reduzido), o quadro do
+  // drone encolhe e esmaece, e o drone segue a avenida.
   async function subida(B, vivo) {
+    if (!reduzido) {
+      atual = indiceDe(B.id);
+      await tocarFilme(SUBIDA, vivo);
+      if (!vivo()) return;
+      const fim = enquadramento(B.camera);
+      camera.aplicar({ ...fim, s: fim.s * 1.12 });
+      await Promise.all([opacidade(filme, 0, 0.9), voar(fim, { duracao: 1.6, ease: 'power2.out' })]);
+      if (!vivo()) return;
+      mostrarFilme(false);
+      return;
+    }
     const ponto = enquadramento('portaria');
     camera.aplicar({ ...ponto, s: ponto.s * 1.3 });
     atual = indiceDe(B.id);
@@ -1201,6 +1221,8 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
         delay: Math.max(0.05, 2.3 - performance.now() / 1000), clearProps: 'opacity,transform',
       });
     }
+    const filmeAbertura = prepararVideoAbertura();
+    const escorvado = filmeAbertura ? escorvar(videoAbertura, 6000) : Promise.resolve(false);
     await Promise.race([Promise.all([carregada(p1), carregada(sateliteImg)]), espera(4500)]);
     if (!introducao) return;
     // O alfinete na tela (a imagem cobre a tela com object-fit: cover) e até onde aproximar sem borrar demais.
@@ -1212,23 +1234,124 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     const py = (a - h * k) / 2 + PINO_COSTA[1] * h * k;
     const aproximar = limitar(3.2 / (k * (devicePixelRatio || 1)), 1.6, 4);
     const atraso = comAbertura ? Math.max(0.3, 3.3 - performance.now() / 1000) : 0.6; // a cortina sobe em 2,15 s (abertura.css)
-    const tl = gsap.timeline({ delay: atraso });
-    tl.set(sateliteImg, { transformOrigin: `${px.toFixed(1)}px ${py.toFixed(1)}px` })
-      .to(sateliteImg, { scale: aproximar, duration: 2.6, ease: 'power2.in' }, 0)
-      .to(bruma, { opacity: 1, duration: 1.2, ease: 'power1.in' }, 1.35)
-      .add(() => { satelite.hidden = true; gsap.set(nuvensCanvas, { opacity: 1 }); }, 2.6)
-      .to(bruma, { opacity: 0, duration: 1.2, ease: 'power2.out' }, 2.65)
-      .fromTo(filhosTexto(), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, ease: 'power4.out', stagger: 0.09 }, 3.05)
-      .to([navegacao, dica], { opacity: 1, duration: 0.6, ease: 'power1.out' }, 3.4);
-    animacoes.push(tl);
-    await new Promise((ok) => tl.eventCallback('onComplete', ok));
+    const inicio = performance.now();
+    // O vídeo precisa ter começado a carregar até a cortina subir (com 1,5 s de folga); senão, a abertura em imagem.
+    const comVideo = await Promise.race([escorvado, espera((atraso + 1.5) * 1000).then(() => false)]);
+    await espera(Math.max(0, atraso * 1000 - (performance.now() - inicio)));
+    const foi = comVideo && await aberturaComVideo({ l, a, k, h, ...filmeAbertura });
+    if (!foi) {
+      soltarVideoAbertura();
+      await aberturaEmImagem(px, py, aproximar);
+    }
     satelite.hidden = true;
+    soltarVideoAbertura();
+    gsap.set([satelite, videoAbertura], { clearProps: 'opacity' });
+    gsap.set(sateliteImg, { clearProps: 'transform,transformOrigin' });
     gsap.set([navegacao, dica, nuvensCanvas, bruma], { clearProps: 'opacity' });
     animacoes = [];
     introducao = false;
     // Se a tela mudou de tamanho (ou girou) durante a abertura, a chegada é enquadrada de novo no tamanho novo.
     if (remontarDepois) { remontarDepois = false; montarParada(0); }
     chegar(0, { textoNaTela: true });
+  }
+  // A abertura em imagem (a de antes do vídeo, e a reserva dele): a costa aproxima no alfinete, some numa bruma
+  // branca e o condomínio aparece embaixo.
+  function aberturaEmImagem(px, py, aproximar) {
+    const escala = Math.max(aproximar, (Number(gsap.getProperty(sateliteImg, 'scale')) || 1) * 1.3);
+    const tl = gsap.timeline();
+    tl.set(sateliteImg, { transformOrigin: `${px.toFixed(1)}px ${py.toFixed(1)}px` })
+      .to(sateliteImg, { scale: escala, duration: 2.6, ease: 'power2.in' }, 0)
+      .to(bruma, { opacity: 1, duration: 1.2, ease: 'power1.in' }, 1.35)
+      .add(() => { satelite.hidden = true; gsap.set(nuvensCanvas, { opacity: 1 }); }, 2.6)
+      .to(bruma, { opacity: 0, duration: 1.2, ease: 'power2.out' }, 2.65)
+      .fromTo(filhosTexto(), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, ease: 'power4.out', stagger: 0.09 }, 3.05)
+      .to([navegacao, dica], { opacity: 1, duration: 0.6, ease: 'power1.out' }, 3.4);
+    animacoes.push(tl);
+    return new Promise((ok) => tl.eventCallback('onComplete', ok));
+  }
+
+  // O vídeo da abertura (ferramentas/transicoes.mjs, gerado no Higgsfield): a costa do satélite, a descida pelas
+  // nuvens e a vista de cima do condomínio. Fica de fora com economia de dados ou rede 2G, e quando não começa a
+  // tempo: aí vale a abertura em imagem.
+  const videoAbertura = satelite?.querySelector('video');
+  function prepararVideoAbertura() {
+    const c = navigator.connection;
+    if (!videoAbertura || c?.saveData || /2g/.test(c?.effectiveType || '')) return null;
+    // [largura, altura]: o quadro do vídeo mostra 864 px de altura da Prévia 2, centrado no alfinete.
+    const [vw, vh, tipo] = celular() ? [720, 1280, '720x1280'] : [1920, 1080, '1080'];
+    videoAbertura.src = `${import.meta.env.BASE_URL}video/abertura-${tipo}.mp4?v=1`;
+    videoAbertura.preload = 'auto';
+    videoAbertura.load();
+    return { vw, vh };
+  }
+  function soltarVideoAbertura() {
+    if (!videoAbertura?.getAttribute('src')) return;
+    try { videoAbertura.pause(); } catch (erro) { /* segue */ }
+    videoAbertura.removeAttribute('src');
+    videoAbertura.load();
+  }
+  // Toca o vídeo um instante, escondido, e volta ao começo: o Safari só carrega de verdade depois de um play().
+  function escorvar(v, prazo) {
+    return new Promise((ok) => {
+      let feito = false;
+      const fim = (sim) => {
+        if (feito) return;
+        feito = true;
+        clearTimeout(relogio);
+        v.removeEventListener('playing', tocou);
+        ok(sim);
+      };
+      const tocou = () => {
+        try { v.pause(); v.currentTime = 0; } catch (erro) { /* segue */ }
+        fim(true);
+      };
+      const relogio = setTimeout(() => fim(false), prazo);
+      v.addEventListener('playing', tocou);
+      v.addEventListener('error', () => fim(false), { once: true });
+      try { v.play()?.catch?.(() => fim(false)); } catch (erro) { fim(false); }
+    });
+  }
+  // No celular a imagem da costa mostra mais que o vídeo: ela aproxima até o enquadramento dele e só então o vídeo
+  // entra, por cima, no mesmo ponto. No computador os dois já coincidem. Perto do fim, o vídeo dissolve no mapa.
+  async function aberturaComVideo({ l, a, k, h, vw, vh }) {
+    const v = videoAbertura;
+    const z = (Math.max(l / vw, a / vh) * (vh / 864)) / k;
+    const oy = a / 2 + (1375 - h / 2) * k; // o centro do vídeo: a linha 1375 da Prévia 2
+    gsap.set(sateliteImg, { transformOrigin: `${(l / 2).toFixed(1)}px ${oy.toFixed(1)}px` });
+    if (z > 1.04) {
+      await new Promise((ok) => animacoes.push(gsap.to(sateliteImg, {
+        scale: z, duration: 0.6 + 0.5 * Math.log2(z), ease: 'power1.in', onComplete: ok, onInterrupt: ok,
+      })));
+    }
+    const comecou = await new Promise((ok) => {
+      const relogio = setTimeout(() => ok(false), 1500);
+      v.addEventListener('playing', () => { clearTimeout(relogio); ok(true); }, { once: true });
+      try { v.currentTime = 0; } catch (erro) { /* segue */ }
+      v.playbackRate = 1;
+      try { v.play()?.catch?.(() => { clearTimeout(relogio); ok(false); }); } catch (erro) { ok(false); }
+    });
+    if (!comecou) return false;
+    animacoes.push(gsap.to(v, { opacity: 1, duration: 0.25, ease: 'none' }));
+    // Até faltar 0,75 s (ou o vídeo travar por 1,5 s).
+    await new Promise((ok) => {
+      let ultimo = -1;
+      let parado = 0;
+      const vigia = setInterval(() => {
+        const t = v.currentTime;
+        if (v.ended || t >= (v.duration || 5) - 0.75) { clearInterval(vigia); ok(); return; }
+        if (t > ultimo || document.hidden) { ultimo = t; parado = 0; return; }
+        parado += 100;
+        if (parado >= 1500) { clearInterval(vigia); ok(); }
+      }, 100);
+    });
+    const tl = gsap.timeline();
+    tl.to(satelite, { opacity: 0, duration: 0.8, ease: 'power1.inOut' }, 0)
+      .to(nuvensCanvas, { opacity: 1, duration: 0.8, ease: 'power1.inOut' }, 0)
+      .fromTo(filhosTexto(), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, ease: 'power4.out', stagger: 0.09 }, 0.5)
+      .to([navegacao, dica], { opacity: 1, duration: 0.6, ease: 'power1.out' }, 0.85);
+    animacoes.push(tl);
+    await new Promise((ok) => tl.eventCallback('onComplete', ok));
+    return true;
   }
   function carregada(img) {
     if (!img || (img.complete && img.naturalWidth)) return Promise.resolve();
@@ -1290,7 +1413,10 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
   function intencao(direcao) {
     if (!ativo || ficha.aberta) return;
     if (introducao) {
-      if (direcao > 0) animacoes.forEach((x) => x.timeScale(3));
+      if (direcao > 0) {
+        animacoes.forEach((x) => x.timeScale(3));
+        if (videoAbertura && !videoAbertura.paused) videoAbertura.playbackRate = 2;
+      }
       return;
     }
     if (escolhida) return;

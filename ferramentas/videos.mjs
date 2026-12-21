@@ -15,10 +15,13 @@
 //   saida-2  4:32,51 a 4:43,98   1,5x → 8x → 5x, passando sobre o shopping; corte para
 //            5:11,81 a 5:12,90   2,5x → 1x, o GTC parado logo no começo da tomada, quando as quadras de
 //            saibro enchem o quadro (pedido do Samuel em 21/12; antes ia até 5:19,6, com metade de mata).
-//   saida-3  5:12,90 a 5:15,50   1x → 3x: o drone começa a recuar do GTC; fusão de 0,6 s para
-//            6:21,85 a 6:49,51   3x → 5x → 8x → 1x: a rua que termina na praia (depois da fusão do VT, que
+//   saida-3  gtc-mar.mp4 (Higgsfield, 21/12/2026), 0 a 6,54 s, 1x → 2,2x → 1,4x: do último quadro do GTC, o drone sobe e
+//            voa sobre a restinga e as casas até a rua que termina na praia (o quadro final é o 6:21,85 do VT,
+//            que a IA recebeu como fim); fusão de 0,3 s para
+//            6:21,85 a 6:49,51   1,8x → 3x → 5x → 8x → 1x: a rua que termina na praia (depois da fusão do VT, que
 //            vinha da Villa Aloe) e dela para a orla (6:29,4); o drone sobe e mostra a praia, o mar e o céu,
-//            onde entra o slogan.
+//            onde entra o slogan. Antes (até 21/12) o drone recuava do GTC por 5:12,90 a 5:15,50 e fundia aqui.
+//            Gerado com --crf=30,29 (com o padrão, a parte da IA deixava o trecho com 7,4 MB no computador).
 // A Villa Aloe saiu em 21/12/2026 (não existe mais): a rua de 5:20 a 5:46, onde o pino dela aparecia, e a
 // volta em torno dela (6:15 a 6:21). O trecho saida-4 deixou de existir; a praia agora é o fim do saida-3.
 // Ficaram de fora também: a estrada depois do shopping (4:44 a 4:55), as cortinas coloridas do VT (4:56,
@@ -87,6 +90,11 @@ const s = (mmss) => { const [m, r] = mmss.split(':'); return Number(m) * 60 + Nu
 //   x: [tempo do VT, x do recorte do celular no 4K]; entre dois pontos o recorte desliza suave.
 //   fundir: segundos de fusão (dissolve) com a parte anterior, no lugar do corte seco; o trecho fica mais
 //           curto nesse tanto.
+//   arquivo, qps: a parte vem de outro vídeo (caminho a partir de site/) com essa taxa de quadros; de, ate,
+//           vel e x são no tempo dele. O quadro é ampliado para 3840×2160 antes do recorte, então x continua em
+//           pixels do 4K. Usado no saida-3, com a passagem do GTC ao mar gerada no Higgsfield.
+const GTC_MAR = '../docs/renders-novos/transicoes/gtc-mar.mp4'; // Minimax H3, 2560×1440, 24 qps, 6,58 s
+
 export const TRECHOS = [
   {
     id: 'chegada',
@@ -118,10 +126,15 @@ export const TRECHOS = [
   {
     id: 'saida-3',
     partes: [
-      { de: '5:12.900', ate: '5:15.500', vel: [['5:12.900', 1], ['5:15.500', 3]], x: [['5:12.900', 1650]] },
       {
-        de: '6:21.850', ate: '6:49.509', fundir: 0.6,
-        vel: [['6:21.850', 3], ['6:29.390', 5], ['6:30.100', 5], ['6:34.000', 8], ['6:43.500', 8], ['6:49.509', 1]],
+        arquivo: GTC_MAR, qps: 24, de: '0:00.000', ate: '0:06.542',
+        // No último 0,6 s a IA voa rápido até o quadro do VT: mais devagar ali, senão parece um pulo.
+        vel: [['0:00.000', 1], ['0:01.000', 1.5], ['0:04.800', 2.2], ['0:05.600', 1.4], ['0:06.542', 1.4]],
+        x: [['0:00.000', 1650], ['0:06.542', 1300]],
+      },
+      {
+        de: '6:21.850', ate: '6:49.509', fundir: 0.3,
+        vel: [['6:21.850', 1.8], ['6:23.500', 3], ['6:29.390', 5], ['6:30.100', 5], ['6:34.000', 8], ['6:43.500', 8], ['6:49.509', 1]],
         x: [['6:21.850', 1300], ['6:29.400', 1300], ['6:31.500', 1850]],
       },
     ],
@@ -135,10 +148,11 @@ const n6 = (v) => Number(v.toFixed(6)).toString(); // número sem notação cien
 
 // Prepara uma parte: quadros, duração no VT (S, do 1.º ao último quadro) e os pontos em segundos desde o 1.º.
 export function preparar(p) {
-  const q0 = Math.round(s(p.de) / QUADRO);
-  const q1 = Math.round(s(p.ate) / QUADRO);
-  const t0 = q0 * QUADRO;
-  const S = (q1 - q0) * QUADRO;
+  const Q = p.arquivo ? 1 / p.qps : QUADRO;
+  const q0 = Math.round(s(p.de) / Q);
+  const q1 = Math.round(s(p.ate) / Q);
+  const t0 = q0 * Q;
+  const S = (q1 - q0) * Q;
   const pontos = (lista) => {
     const r = lista.map(([t, v]) => [Math.min(S, Math.max(0, s(t) - t0)), v]).sort((a, b) => a[0] - b[0]);
     if (r[0][0] > 0) r.unshift([0, r[0][1]]);
@@ -147,7 +161,7 @@ export function preparar(p) {
   };
   const vel = pontos(p.vel);
   if (vel.some(([, v]) => !(v > 0 && v <= 8))) throw new Error('velocidade fora de 0 a 8x');
-  return { q0, q1, t0, S, vel, x: pontos(p.x) };
+  return { q0, q1, t0, S, Q, vel, x: pontos(p.x), arquivo: p.arquivo ? resolve(aqui, '..', p.arquivo) : null };
 }
 
 // Tempo de saída para avançar "ate" segundos do VT num pedaço de L segundos em que a velocidade vai de v0
@@ -268,10 +282,10 @@ function gerarEm(temp, trecho, { destino, crf, porDobro, preset }) {
   partes.forEach((p, i) => {
     // -ss meio quadro antes do 1.º e -t até meio quadro depois do último: entram exatamente q0…q1.
     if (HWACCEL !== 'none') args.push('-hwaccel', HWACCEL);
-    args.push('-ss', n6((p.q0 - 0.5) * QUADRO), '-t', n6((p.q1 - p.q0 + 1) * QUADRO), '-i', VT);
+    args.push('-ss', n6(Math.max(0, (p.q0 - 0.5) * p.Q)), '-t', n6((p.q1 - p.q0 + 1) * p.Q), '-i', p.arquivo || VT);
     const r = remapear(p.vel);
     quadros += r.quadros - sobreposicao(trecho.partes[i], i);
-    fc += `[${i}:v]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop=12,setpts='(${r.expr})/TB',fps=${FPS},`
+    fc += `[${i}:v]${p.arquivo ? 'scale=3840:2160:flags=lanczos,' : ''}setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop=12,setpts='(${r.expr})/TB',fps=${FPS},`
       + `trim=end_frame=${r.quadros},split=2[c${i}][m${i}];`;
     fc += `[c${i}]scale=1920:1080:flags=lanczos,setsar=1,format=yuv420p,${COR}[cc${i}];`;
     fc += `[m${i}]crop=${RECORTE_L}:2160:x='${exprX(p.x, r.f)}':y=0,scale=720:1280:flags=lanczos,setsar=1,format=yuv420p,${COR}[mm${i}];`;
@@ -357,7 +371,7 @@ function main() {
       const rs = ps.map((p) => remapear(p.vel));
       const total = rs.reduce((a, r, k) => a + r.quadros - sobreposicao(t.partes[k], k), 0);
       console.log(`${t.id.padEnd(9)} ${total} quadros = ${(total / FPS).toFixed(2)} s  ` + ps.map((p, k) =>
-        `[VT ${p.t0.toFixed(3)}-${(p.q1 * QUADRO).toFixed(3)} s (quadros ${p.q0}-${p.q1}), ${p.S.toFixed(2)} s → ${rs[k].duracao.toFixed(2)} s, média ${(p.S / rs[k].duracao).toFixed(1)}x]`).join(' + '));
+        `[${p.arquivo ? 'IA' : 'VT'} ${p.t0.toFixed(3)}-${(p.q1 * p.Q).toFixed(3)} s (quadros ${p.q0}-${p.q1}), ${p.S.toFixed(2)} s → ${rs[k].duracao.toFixed(2)} s, média ${(p.S / rs[k].duracao).toFixed(1)}x]`).join(' + '));
     }
     return;
   }
