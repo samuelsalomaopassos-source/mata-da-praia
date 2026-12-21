@@ -1,0 +1,200 @@
+/* Acabamento da interface (21/12/2026, pedido do Samuel: "o que estava antes, só que mais bonito, com a cara mais
+   profissional possível"). Os botões continuam sólidos, nas cores de antes; o que muda é o acabamento: sombra curta na
+   cor do botão, resposta ao toque, ícones finos (menu, fechar, seta, marca de escolhido), contornos de 1 px e cantos
+   macios nos painéis, campos e cartões. Vem por último na folha: só ajusta o que as folhas de cada parte já fazem. */
+:root {
+  --raio-campo: 12px;
+  --raio-painel: 20px;
+  --icone-seta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8h11M9 4l4 4-4 4' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --icone-certo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --icone-fechar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* ---------- Botão de ação (laranja do tronco) ---------- */
+.botao {
+  gap: 10px;
+  letter-spacing: 0.005em;
+  box-shadow: 0 1px 2px rgb(90 52 0 / 0.18), 0 8px 20px -12px rgb(120 70 0 / 0.6);
+  transition:
+    transform var(--duracao-toque) var(--curva-saida),
+    background-color 220ms var(--curva-saida),
+    box-shadow 220ms var(--curva-saida);
+}
+@media (hover: hover) {
+  .botao:hover {
+    filter: none;
+    background-color: #e3aa40;
+    transform: translateY(-1px);
+    box-shadow: 0 1px 2px rgb(90 52 0 / 0.18), 0 14px 28px -14px rgb(120 70 0 / 0.75);
+  }
+}
+.botao:active { transform: translateY(0) scale(0.98); box-shadow: 0 1px 2px rgb(90 52 0 / 0.2); }
+.botao:focus-visible { outline: 2px solid var(--areia-100); outline-offset: 3px; }
+
+/* ---------- Barra ---------- */
+.barra--solida { box-shadow: 0 1px 0 rgb(244 237 225 / 0.08); }
+.barra-nav a::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 8px;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 320ms var(--curva-saida);
+}
+@media (hover: hover) {
+  .barra-nav a:hover { text-decoration: none; }
+  .barra-nav a:not([aria-current='true']):hover::before { transform: scaleX(1); transform-origin: left; }
+}
+/* "Menu" e "Fechar": pílula de contorno fino com ícone. */
+.barra-menu, .menu-fechar {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px 0 16px;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px rgb(244 237 225 / 0.34);
+  transition: box-shadow 220ms var(--curva-saida), background-color 220ms var(--curva-saida);
+}
+.barra-menu::before {
+  content: '';
+  width: 16px;
+  height: 10px;
+  background:
+    linear-gradient(currentColor, currentColor) top / 100% 1.8px no-repeat,
+    linear-gradient(currentColor, currentColor) bottom / 100% 1.8px no-repeat;
+  border-radius: 1px;
+}
+.menu-fechar::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--icone-fechar) center / contain no-repeat;
+  mask: var(--icone-fechar) center / contain no-repeat;
+}
+@media (hover: hover) {
+  .barra-menu:hover, .menu-fechar:hover { background-color: rgb(244 237 225 / 0.1); box-shadow: inset 0 0 0 1px rgb(244 237 225 / 0.6); }
+}
+.barra-menu:active, .menu-fechar:active { background-color: rgb(244 237 225 / 0.16); }
+/* Celular: sem o contorno (o espaço da barra é curto e o "Agende sua visita" precisa caber); fica o ícone e a palavra. */
+@media (max-width: 599px) {
+  .barra-menu { padding: 0 6px; gap: 8px; box-shadow: none; }
+  .botao--barra { padding: 0 16px; font-size: 16px; }
+}
+@media (max-width: 389px) { .barra-menu::before { display: none; } .barra-menu { padding: 0 4px; } .botao--barra { padding: 0 14px; } }
+@media (min-width: 1024px) { .barra-menu { display: none; } }
+
+/* Menu do celular: o item tocado acende, os outros recuam. */
+.menu-lista a { transition: opacity 250ms var(--curva-saida), transform 350ms var(--curva-saida); }
+@media (hover: hover) {
+  .menu-lista:hover a:not(:hover) { opacity: 0.45; }
+  .menu-lista a:hover { transform: translateX(6px); }
+}
+
+/* ---------- "Ver os lagos", "Ver a mata"...: botão secundário, ao lado do laranja ---------- */
+.passeio-acoes .passeio-ver {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 18px 0 22px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: rgb(7 24 16 / 0.4);
+  box-shadow: inset 0 0 0 1px rgb(251 248 242 / 0.5);
+  color: var(--espuma-50);
+  font: 600 16px/1 var(--font-text);
+  text-decoration: none;
+  text-shadow: none;
+  cursor: pointer;
+  transition: background-color 220ms var(--curva-saida), color 220ms var(--curva-saida), box-shadow 220ms var(--curva-saida), transform var(--duracao-toque) var(--curva-saida);
+}
+.passeio-acoes .passeio-ver::after {
+  content: '';
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: var(--icone-seta) center / contain no-repeat;
+  mask: var(--icone-seta) center / contain no-repeat;
+  transition: transform 300ms var(--curva-saida);
+}
+@media (hover: hover) {
+  .passeio-acoes .passeio-ver:hover { background: var(--espuma-50); color: var(--mata-900); box-shadow: inset 0 0 0 1px var(--espuma-50); }
+  .passeio-acoes .passeio-ver:hover::after { transform: translateX(3px); }
+}
+.passeio-acoes .passeio-ver:active { transform: scale(0.98); }
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 560px) and (max-width: 1023px) {
+  .passeio-acoes .passeio-ver { min-height: 44px; }
+}
+
+/* ---------- Chaves e opções do formulário ---------- */
+.chave, .opcao span {
+  display: inline-flex;
+  align-items: center;
+  background: rgb(244 237 225 / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(244 237 225 / 0.24);
+  transition:
+    background-color 220ms var(--curva-saida),
+    color 220ms var(--curva-saida),
+    box-shadow 220ms var(--curva-saida),
+    transform var(--duracao-toque) var(--curva-saida);
+}
+.chave::before, .opcao span::before {
+  content: '';
+  width: 0;
+  height: 14px;
+  margin-right: 0;
+  background: currentColor;
+  -webkit-mask: var(--icone-certo) center / contain no-repeat;
+  mask: var(--icone-certo) center / contain no-repeat;
+  opacity: 0;
+  transition: width 260ms var(--curva-saida), margin-right 260ms var(--curva-saida), opacity 200ms var(--curva-saida);
+}
+.chave[aria-pressed='true'], .opcao input:checked + span { box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.5); }
+.chave[aria-pressed='true']::before, .opcao input:checked + span::before { width: 14px; margin-right: 8px; opacity: 1; }
+@media (hover: hover) {
+  .chave[aria-pressed='false']:hover,
+  .opcao input:not(:checked):hover + span { background: rgb(244 237 225 / 0.13); box-shadow: inset 0 0 0 1px rgb(244 237 225 / 0.5); }
+}
+
+/* ---------- Formulário da visita ---------- */
+.campo-entrada {
+  border-radius: var(--raio-campo);
+  box-shadow: inset 0 0 0 1px rgb(15 59 37 / 0.08);
+  transition: box-shadow 220ms var(--curva-saida);
+}
+.campo-entrada::placeholder { color: rgb(15 59 37 / 0.42); }
+.campo-entrada:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--tronco-500); }
+.previa { border-radius: 16px; box-shadow: inset 0 0 0 1px rgb(244 237 225 / 0.08); }
+
+/* ---------- Mapa ---------- */
+.mapa-botao { box-shadow: 0 1px 2px rgb(7 28 43 / 0.2), 0 8px 18px -10px rgb(7 28 43 / 0.55); }
+.mapa-legenda { border-radius: var(--raio-campo); }
+.mapa-cor { border-radius: 4px; }
+.mapa-rotulo { box-shadow: 0 4px 10px -4px rgb(7 28 43 / 0.5); }
+.mapa-cartao { border-radius: var(--raio-painel); box-shadow: 0 24px 48px -24px rgb(7 28 43 / 0.7); }
+.mapa-cartao-fechar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 600 16px/1 var(--font-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+@media (min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {
+  .mapa-intro, .mapa-painel { border-radius: var(--raio-painel); box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.6); }
+  .mapa-legenda { border-radius: 0; }
+}
+
+/* ---------- Aviso de cookies ---------- */
+.cookies { border-radius: var(--raio-painel) var(--raio-painel) 0 0; }
+.cookies-botao { box-shadow: 0 6px 16px -10px rgb(7 28 43 / 0.6); }
+@media (min-width: 700px) { .cookies { border-radius: var(--raio-painel); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .botao, .passeio-acoes .passeio-ver, .chave, .opcao span, .menu-lista a { transition-duration: 1ms; }
+  .botao:hover, .menu-lista a:hover { transform: none; }
+}
