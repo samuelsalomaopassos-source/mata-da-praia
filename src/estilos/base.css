@@ -32,18 +32,18 @@ h1, h2, h3, p { margin: 0; }
 ::selection { background: var(--tronco-500); color: var(--mata-900); }
 
 /* Os cinco tamanhos do site: display (o nome), capitulo, titulo (e os números), corpo e nota.
-   Jost em peso 400, caixa normal e espaço apertado, como o nome no logo; nada de letra fina gigante. */
+   Instrument Serif (par da Instrument Sans dos textos), caixa normal e espaço quase natural: a serifa já é estreita. */
 .display {
   font: 400 min(16vw, 10svh)/0.92 var(--font-display);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
 }
 .capitulo {
   font: 400 min(13vw, 8svh)/0.95 var(--font-display);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
 }
 .titulo {
-  font: 400 28px/1.12 var(--font-display);
-  letter-spacing: -0.015em;
+  font: 400 30px/1.1 var(--font-display);
+  letter-spacing: -0.005em;
   text-wrap: balance;
 }
 .corpo {
