@@ -1,38 +1,156 @@
-/* Acabamento da interface (21/12/2026, pedido do Samuel: "o que estava antes, só que mais bonito, com a cara mais
-   profissional possível"). Os botões continuam sólidos, nas cores de antes; o que muda é o acabamento: sombra curta na
-   cor do botão, resposta ao toque, ícones finos (menu, fechar, seta, marca de escolhido), contornos de 1 px e cantos
-   macios nos painéis, campos e cartões. Vem por último na folha: só ajusta o que as folhas de cada parte já fazem. */
+/* Acabamento da interface (21/12/2026, pedidos do Samuel). Vem por último na folha e só ajusta o que as folhas de
+   cada parte já fazem.
+   1. Nada de tom sólido chapado nos fundos: o menu, o mapa e a visita ganham o mesmo ambiente da ficha (que ele
+      aprovou): a foto do lugar bem desfocada por trás, um véu escuro, um brilho quente e grão fino.
+   2. Painéis e cartões translúcidos (vidro escuro com contorno de 1 px), sempre com cantos macios, nunca quadrados.
+   3. Botões: o de ação continua laranja e ganha a seta num círculo (ou a seta de "sai do site" nos links externos);
+      os secundários são todos a mesma pílula translúcida do "Voltar ao passeio". */
 :root {
-  --raio-campo: 12px;
-  --raio-painel: 20px;
-  --icone-seta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8h11M9 4l4 4-4 4' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --raio-campo: 14px;
+  --raio-cartao: 20px;
+  --raio-painel: 28px;
+  --vidro-escuro: rgb(6 22 15 / 0.42);
+  --vidro-linha: rgb(251 248 242 / 0.22);
+  --vidro-desfoque: blur(18px) saturate(1.4);
+  /* Grão fino, branco a 7%: mesma textura da ficha, sem acinzentar. */
+  --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --icone-seta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8h10.5M9 4l4 4-4 4' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --seta-clara: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8h10.5M9 4l4 4-4 4' fill='none' stroke='%23f4ede1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --seta-escura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8h10.5M9 4l4 4-4 4' fill='none' stroke='%230f3b25' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --fora-clara: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 11.5l7-7M6 4.5h5.5V10' fill='none' stroke='%23f4ede1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --fora-escura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 11.5l7-7M6 4.5h5.5V10' fill='none' stroke='%230f3b25' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --icone-certo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --icone-fechar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
-/* ---------- Botão de ação (laranja do tronco) ---------- */
+/* ================= Botão de ação ================= */
 .botao {
-  gap: 10px;
+  gap: 14px;
+  padding: 0 7px 0 26px;
   letter-spacing: 0.005em;
-  box-shadow: 0 1px 2px rgb(90 52 0 / 0.18), 0 8px 20px -12px rgb(120 70 0 / 0.6);
+  box-shadow: 0 1px 2px rgb(90 52 0 / 0.16), 0 10px 24px -14px rgb(120 70 0 / 0.65);
   transition:
     transform var(--duracao-toque) var(--curva-saida),
     background-color 220ms var(--curva-saida),
     box-shadow 220ms var(--curva-saida);
 }
+/* A seta num círculo verde-mata, dentro do botão, na ponta direita (nos links que saem do site, a seta inclinada). */
+.botao::after {
+  content: '';
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--mata-900) var(--chip-seta) center / 16px 16px no-repeat;
+  transition: transform 320ms var(--curva-saida);
+}
+.botao { --chip-seta: var(--seta-clara); }
+.botao[target='_blank'] { --chip-seta: var(--fora-clara); }
+.botao--escuro { --chip-seta: var(--seta-escura); }
+.botao--escuro[target='_blank'] { --chip-seta: var(--fora-escura); }
+.botao--escuro::after { background-color: var(--areia-100); }
 @media (hover: hover) {
   .botao:hover {
     filter: none;
     background-color: #e3aa40;
     transform: translateY(-1px);
-    box-shadow: 0 1px 2px rgb(90 52 0 / 0.18), 0 14px 28px -14px rgb(120 70 0 / 0.75);
+    box-shadow: 0 1px 2px rgb(90 52 0 / 0.16), 0 16px 30px -16px rgb(120 70 0 / 0.8);
+  }
+  .botao--escuro:hover { background-color: #164d31; }
+  .botao:hover::after { transform: translateX(2px); }
+  .botao[target='_blank']:hover::after { transform: translate(1px, -1px); }
+}
+.botao:active { transform: translateY(0) scale(0.985); box-shadow: 0 1px 2px rgb(90 52 0 / 0.2); }
+.botao:focus-visible { outline: 2px solid var(--areia-100); outline-offset: 3px; }
+@media (min-width: 1024px) { .botao { padding: 0 6px 0 26px; } .botao::after { width: 40px; height: 40px; } }
+/* A ficha já trazia a seta desenhada; fica a do círculo. */
+.ficha-botao { padding: 0 7px 0 26px; }
+.ficha-botao .ficha-icone { display: none; }
+/* Na barra: círculo menor; no celular, sem círculo (a barra é curta). */
+.botao--barra { padding: 0 5px 0 22px; gap: 12px; }
+.botao--barra::after { width: 38px; height: 38px; }
+@media (max-width: 599px) {
+  .botao--barra { padding: 0 16px; font-size: 16px; }
+  .botao--barra::after { display: none; }
+}
+
+/* ================= Botões secundários: a pílula translúcida do "Voltar ao passeio" ================= */
+.barra-menu, .menu-fechar, .passeio-acoes .passeio-ver, .mapa-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  border: 1px solid rgb(251 248 242 / 0.3);
+  border-radius: var(--radius-pill);
+  background: var(--vidro-escuro);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  color: var(--espuma-50);
+  font: 600 16px/1 var(--font-text);
+  text-decoration: none;
+  text-shadow: none;
+  cursor: pointer;
+  transition: background-color 250ms var(--curva-saida), border-color 250ms var(--curva-saida), color 250ms var(--curva-saida), transform var(--duracao-toque) var(--curva-saida);
+}
+@media (hover: hover) {
+  .barra-menu:hover, .menu-fechar:hover, .passeio-acoes .passeio-ver:hover, .mapa-botao:hover {
+    background: rgb(6 22 15 / 0.62);
+    border-color: rgb(251 248 242 / 0.6);
   }
 }
-.botao:active { transform: translateY(0) scale(0.98); box-shadow: 0 1px 2px rgb(90 52 0 / 0.2); }
-.botao:focus-visible { outline: 2px solid var(--areia-100); outline-offset: 3px; }
+.barra-menu:active, .menu-fechar:active, .passeio-acoes .passeio-ver:active, .mapa-botao:active { transform: scale(0.97); }
 
-/* ---------- Barra ---------- */
-.barra--solida { box-shadow: 0 1px 0 rgb(244 237 225 / 0.08); }
+.barra-menu { padding: 0 18px 0 16px; font-size: 17px; }
+.barra-menu::before {
+  content: '';
+  width: 16px;
+  height: 10px;
+  background:
+    linear-gradient(currentColor, currentColor) top / 100% 1.8px no-repeat,
+    linear-gradient(currentColor, currentColor) bottom / 100% 1.8px no-repeat;
+}
+.menu-fechar { padding: 0 18px 0 14px; font-size: 17px; }
+.menu-fechar::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--icone-fechar) center / contain no-repeat;
+  mask: var(--icone-fechar) center / contain no-repeat;
+}
+/* Celular: a pílula do Menu fica só com a palavra, e a barra aperta para o "Agende sua visita" caber (medido de 320 a 430 px). */
+@media (max-width: 599px) { .barra-menu { padding: 0 14px; font-size: 16px; } .barra-menu::before { display: none; } }
+@media (max-width: 399px) { .barra { gap: 8px; } .botao--barra { padding: 0 14px; font-size: 15px; } }
+@media (max-width: 339px) { .barra-menu { padding: 0 10px; } .botao--barra { padding: 0 12px; font-size: 14px; } }
+@media (min-width: 1024px) { .barra-menu { display: none; } }
+
+.passeio-acoes .passeio-ver { min-height: 48px; padding: 0 18px 0 22px; }
+.passeio-acoes .passeio-ver::after {
+  content: '';
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: var(--icone-seta) center / contain no-repeat;
+  mask: var(--icone-seta) center / contain no-repeat;
+  transition: transform 300ms var(--curva-saida);
+}
+@media (hover: hover) { .passeio-acoes .passeio-ver:hover::after { transform: translateX(3px); } }
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 560px) and (max-width: 1023px) {
+  .passeio-acoes .passeio-ver { min-height: 44px; }
+}
+
+.mapa-botao { min-width: 48px; min-height: 48px; padding: 0 16px; font: 500 22px/1 var(--font-text); }
+.mapa-botao--texto { font-size: 16px; font-weight: 600; }
+
+/* ================= Barra ================= */
+/* Sólida, ela vira vidro na cor da parte em que se está. */
+.barra--solida {
+  background-color: color-mix(in srgb, var(--barra-cor, var(--mata-900)) 74%, transparent);
+  -webkit-backdrop-filter: var(--vidro-desfoque);
+  backdrop-filter: var(--vidro-desfoque);
+  box-shadow: 0 1px 0 rgb(244 237 225 / 0.08);
+}
 .barra-nav a::before {
   content: '';
   position: absolute;
@@ -47,94 +165,160 @@
   .barra-nav a:hover { text-decoration: none; }
   .barra-nav a:not([aria-current='true']):hover::before { transform: scaleX(1); transform-origin: left; }
 }
-/* "Menu" e "Fechar": pílula de contorno fino com ícone. */
-.barra-menu, .menu-fechar {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 18px 0 16px;
-  border-radius: var(--radius-pill);
-  box-shadow: inset 0 0 0 1px rgb(244 237 225 / 0.34);
-  transition: box-shadow 220ms var(--curva-saida), background-color 220ms var(--curva-saida);
-}
-.barra-menu::before {
-  content: '';
-  width: 16px;
-  height: 10px;
-  background:
-    linear-gradient(currentColor, currentColor) top / 100% 1.8px no-repeat,
-    linear-gradient(currentColor, currentColor) bottom / 100% 1.8px no-repeat;
-  border-radius: 1px;
-}
-.menu-fechar::before {
-  content: '';
-  width: 16px;
-  height: 16px;
-  background: currentColor;
-  -webkit-mask: var(--icone-fechar) center / contain no-repeat;
-  mask: var(--icone-fechar) center / contain no-repeat;
-}
-@media (hover: hover) {
-  .barra-menu:hover, .menu-fechar:hover { background-color: rgb(244 237 225 / 0.1); box-shadow: inset 0 0 0 1px rgb(244 237 225 / 0.6); }
-}
-.barra-menu:active, .menu-fechar:active { background-color: rgb(244 237 225 / 0.16); }
-/* Celular: sem o contorno (o espaço da barra é curto e o "Agende sua visita" precisa caber); fica o ícone e a palavra. */
-@media (max-width: 599px) {
-  .barra-menu { padding: 0 6px; gap: 8px; box-shadow: none; }
-  .botao--barra { padding: 0 16px; font-size: 16px; }
-}
-@media (max-width: 389px) { .barra-menu::before { display: none; } .barra-menu { padding: 0 4px; } .botao--barra { padding: 0 14px; } }
-@media (min-width: 1024px) { .barra-menu { display: none; } }
 
-/* Menu do celular: o item tocado acende, os outros recuam. */
+/* ================= Menu: vidro sobre o site, em vez do verde chapado ================= */
+.menu {
+  isolation: isolate;
+  /* Verde bem fechado: aberto sobre uma parte clara (o Quem faz é areia), o vidro mais leve ficava cinza. */
+  background: linear-gradient(180deg, rgb(8 34 21 / 0.8), rgb(5 22 14 / 0.9));
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+}
+.menu::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(90% 60% at 100% 0%, rgb(246 201 119 / 0.16), rgb(246 201 119 / 0) 60%),
+    radial-gradient(80% 60% at 0% 100%, rgb(36 144 156 / 0.16), rgb(36 144 156 / 0) 60%),
+    var(--grao);
+  background-size: auto, auto, 180px 180px;
+  pointer-events: none;
+}
+.menu .botao { justify-content: space-between; }
 .menu-lista a { transition: opacity 250ms var(--curva-saida), transform 350ms var(--curva-saida); }
 @media (hover: hover) {
   .menu-lista:hover a:not(:hover) { opacity: 0.45; }
   .menu-lista a:hover { transform: translateX(6px); }
 }
 
-/* ---------- "Ver os lagos", "Ver a mata"...: botão secundário, ao lado do laranja ---------- */
-.passeio-acoes .passeio-ver {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 18px 0 22px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: rgb(7 24 16 / 0.4);
-  box-shadow: inset 0 0 0 1px rgb(251 248 242 / 0.5);
-  color: var(--espuma-50);
-  font: 600 16px/1 var(--font-text);
-  text-decoration: none;
-  text-shadow: none;
-  cursor: pointer;
-  transition: background-color 220ms var(--curva-saida), color 220ms var(--curva-saida), box-shadow 220ms var(--curva-saida), transform var(--duracao-toque) var(--curva-saida);
-}
-.passeio-acoes .passeio-ver::after {
+/* ================= Ambiente das partes (a foto do lugar desfocada) ================= */
+.mapa-cena::before, .visita-conteudo::before {
   content: '';
-  width: 15px;
-  height: 15px;
-  background: currentColor;
-  -webkit-mask: var(--icone-seta) center / contain no-repeat;
-  mask: var(--icone-seta) center / contain no-repeat;
-  transition: transform 300ms var(--curva-saida);
+  position: absolute;
+  inset: -10%;
+  z-index: -2;
+  background: center / cover no-repeat;
+  filter: blur(46px) saturate(1.3);
+  opacity: 0.7;
+  pointer-events: none;
 }
-@media (hover: hover) {
-  .passeio-acoes .passeio-ver:hover { background: var(--espuma-50); color: var(--mata-900); box-shadow: inset 0 0 0 1px var(--espuma-50); }
-  .passeio-acoes .passeio-ver:hover::after { transform: translateX(3px); }
+.mapa-cena::after, .visita-conteudo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
 }
-.passeio-acoes .passeio-ver:active { transform: scale(0.98); }
-@media (orientation: landscape) and (min-width: 560px) and (max-height: 560px) and (max-width: 1023px) {
-  .passeio-acoes .passeio-ver { min-height: 44px; }
+/* Mapa: a costa vista de cima, mar e mata, desfocada atrás do mapa. */
+.mapa { background: #0a2b3d; overflow-x: clip; } /* o fundo desfocado passa da borda; sem isto a página ficava mais larga que a tela no celular */
+.mapa-cena { isolation: isolate; }
+.mapa-cena::before { background-image: url('/img/renders/satelite-costa-4x5-800.webp?v=1'); }
+.mapa-cena::after {
+  background:
+    radial-gradient(90% 60% at 100% 0%, rgb(246 201 119 / 0.12), rgb(246 201 119 / 0) 60%),
+    linear-gradient(180deg, rgb(7 30 44 / 0.55), rgb(7 30 44 / 0.72) 55%, rgb(6 24 36 / 0.88)),
+    var(--grao);
+  background-size: auto, auto, 180px 180px;
+}
+.mapa-ruas { background: linear-gradient(180deg, #081f2d, #0a2b3d); }
+
+/* Visita: os ipês desfocados atrás do formulário. */
+.visita { background: #0b2a1b; }
+.visita-conteudo { position: relative; isolation: isolate; overflow: hidden; }
+.visita-conteudo::before { background-image: url('/img/renders/flores-ipe-4x5-720.webp?v=1'); opacity: 0.6; }
+.visita-conteudo::after {
+  background:
+    radial-gradient(100% 60% at 100% 0%, rgb(246 201 119 / 0.12), rgb(246 201 119 / 0) 60%),
+    linear-gradient(180deg, rgb(6 22 15 / 0.62) 0%, rgb(6 22 15 / 0.78) 50%, rgb(5 18 12 / 0.9) 100%),
+    var(--grao);
+  background-size: auto, auto, 180px 180px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mapa-cena::before, .visita-conteudo::before { display: none; }
+  .menu { background: var(--mata-900); }
 }
 
-/* ---------- Chaves e opções do formulário ---------- */
+/* ================= Painéis e cartões translúcidos, de cantos macios ================= */
+.mapa-intro, .mapa-cartao, .formulario {
+  border: 1px solid var(--vidro-linha);
+  border-radius: var(--raio-painel);
+  background: linear-gradient(150deg, rgb(244 237 225 / 0.1), rgb(244 237 225 / 0.03)), rgb(7 30 44 / 0.42);
+  -webkit-backdrop-filter: var(--vidro-desfoque);
+  backdrop-filter: var(--vidro-desfoque);
+  box-shadow: 0 30px 60px -36px rgb(0 0 0 / 0.7);
+}
+/* Mapa no celular: o texto de abertura vira um cartão que flutua acima da borda. */
+.mapa-intro {
+  left: var(--margem);
+  right: var(--margem);
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  padding: var(--space-5);
+}
+.mapa-voo.is-direto .mapa-intro { left: auto; right: auto; margin: 0 var(--margem); }
+.mapa-legenda {
+  border: 1px solid var(--vidro-linha);
+  border-radius: var(--raio-cartao);
+  background: rgb(7 30 44 / 0.5);
+  -webkit-backdrop-filter: var(--vidro-desfoque);
+  backdrop-filter: var(--vidro-desfoque);
+  padding: 10px 16px;
+}
+.mapa-cor { border-radius: 4px; }
+.mapa-rotulo { box-shadow: 0 4px 12px -4px rgb(0 0 0 / 0.5); }
+.mapa-cartao { color: var(--areia-100); padding: var(--space-5); }
+.mapa-cartao .titulo { color: var(--areia-100); }
+.mapa-cartao .corpo { color: var(--nevoa-200); }
+.mapa-cartao-fechar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--areia-100);
+  font: 600 16px/1 var(--font-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+.mapa-cartao :focus-visible { outline-color: var(--tronco-500); }
+@media (min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {
+  .mapa-intro { left: var(--margem); right: auto; bottom: var(--space-6); }
+  .mapa-painel {
+    border: 1px solid var(--vidro-linha);
+    border-radius: var(--raio-painel);
+    background: linear-gradient(150deg, rgb(244 237 225 / 0.1), rgb(244 237 225 / 0.03)), rgb(7 30 44 / 0.42);
+    -webkit-backdrop-filter: var(--vidro-desfoque);
+    backdrop-filter: var(--vidro-desfoque);
+    box-shadow: 0 30px 60px -36px rgb(0 0 0 / 0.7);
+    padding: var(--space-5);
+  }
+  .mapa-legenda { border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .mapa-intro, .mapa-painel { padding: var(--space-3); border-radius: var(--raio-cartao); }
+}
+
+/* Visita: o formulário num cartão de vidro sobre os ipês. */
+.formulario {
+  padding: var(--space-5);
+  background: linear-gradient(150deg, rgb(244 237 225 / 0.1), rgb(244 237 225 / 0.03)), rgb(6 22 15 / 0.32);
+}
+@media (max-width: 559px) { .formulario { padding: var(--space-4); } }
+.campo-entrada {
+  border-radius: var(--raio-campo);
+  box-shadow: inset 0 0 0 1px rgb(15 59 37 / 0.08);
+  transition: box-shadow 220ms var(--curva-saida);
+}
+.campo-entrada::placeholder { color: rgb(15 59 37 / 0.42); }
+.campo-entrada:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--tronco-500); }
+.previa { border-radius: var(--raio-cartao); background: rgb(4 16 10 / 0.4); box-shadow: inset 0 0 0 1px rgb(244 237 225 / 0.1); }
+
+/* Chaves e opções: contorno fino e a marca de escolhido. */
 .chave, .opcao span {
   display: inline-flex;
   align-items: center;
   background: rgb(244 237 225 / 0.07);
-  box-shadow: inset 0 0 0 1px rgb(244 237 225 / 0.24);
+  box-shadow: inset 0 0 0 1px rgb(244 237 225 / 0.26);
   transition:
     background-color 220ms var(--curva-saida),
     color 220ms var(--curva-saida),
@@ -159,42 +343,18 @@
   .opcao input:not(:checked):hover + span { background: rgb(244 237 225 / 0.13); box-shadow: inset 0 0 0 1px rgb(244 237 225 / 0.5); }
 }
 
-/* ---------- Formulário da visita ---------- */
-.campo-entrada {
-  border-radius: var(--raio-campo);
-  box-shadow: inset 0 0 0 1px rgb(15 59 37 / 0.08);
-  transition: box-shadow 220ms var(--curva-saida);
-}
-.campo-entrada::placeholder { color: rgb(15 59 37 / 0.42); }
-.campo-entrada:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--tronco-500); }
-.previa { border-radius: 16px; box-shadow: inset 0 0 0 1px rgb(244 237 225 / 0.08); }
+/* Ficha: os cartões (convite, anterior e próxima) e as miniaturas sem quina viva. */
+.ficha-convite { border-radius: var(--raio-painel); padding: var(--space-5); }
+.ficha-nav-botao { border-radius: var(--raio-cartao); }
+.ficha-miniatura, .ficha-miniatura img { border-radius: 10px; }
+.ficha-onde-mapa { border-radius: 8px; overflow: hidden; }
 
-/* ---------- Mapa ---------- */
-.mapa-botao { box-shadow: 0 1px 2px rgb(7 28 43 / 0.2), 0 8px 18px -10px rgb(7 28 43 / 0.55); }
-.mapa-legenda { border-radius: var(--raio-campo); }
-.mapa-cor { border-radius: 4px; }
-.mapa-rotulo { box-shadow: 0 4px 10px -4px rgb(7 28 43 / 0.5); }
-.mapa-cartao { border-radius: var(--raio-painel); box-shadow: 0 24px 48px -24px rgb(7 28 43 / 0.7); }
-.mapa-cartao-fechar {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font: 600 16px/1 var(--font-text);
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 5px;
-}
-@media (min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {
-  .mapa-intro, .mapa-painel { border-radius: var(--raio-painel); box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.6); }
-  .mapa-legenda { border-radius: 0; }
-}
-
-/* ---------- Aviso de cookies ---------- */
+/* Aviso de cookies. */
 .cookies { border-radius: var(--raio-painel) var(--raio-painel) 0 0; }
 .cookies-botao { box-shadow: 0 6px 16px -10px rgb(7 28 43 / 0.6); }
 @media (min-width: 700px) { .cookies { border-radius: var(--raio-painel); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .botao, .passeio-acoes .passeio-ver, .chave, .opcao span, .menu-lista a { transition-duration: 1ms; }
+  .botao, .chave, .opcao span, .menu-lista a, .botao::after { transition-duration: 1ms; }
   .botao:hover, .menu-lista a:hover { transform: none; }
 }
