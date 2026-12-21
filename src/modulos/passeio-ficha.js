@@ -1,5 +1,5 @@
 // A ficha de uma área do condomínio (portaria, avenida, lotes, lagos, mata e a praia), como a dos lugares do lazer no
-// Boca do Mar. Ela se abre de dentro da área tocada: a imagem nasce numa elipse sobre a área e cresce até
+// Boca do Mar. Ela se abre de dentro da área tocada: a imagem nasce como um cartão sobre a área e cresce até
 // ocupar a coluna dela; depois entram o texto, os fatos, as outras imagens e o "Onde fica". Fechar faz o
 // caminho de volta e devolve a câmera ao ponto do passeio (quem chamou cuida disso em aoFechar).
 import { AREAS } from '../dados/geometria.js';
@@ -36,6 +36,7 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
   let ordem = Object.keys(AREAS_INFO);
   let origem = null;
   let imagemAtual = 0;
+  let rendersAtuais = []; // as imagens da área aberta, na ordem em que aparecem (a da parte tocada primeiro)
   let idAberto = null;
   let entrada = null; // as animações de abrir e de fechar: o fechar na hora interrompe as duas
   let saida = null;
@@ -84,10 +85,14 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
   }
 
   // Monta o conteúdo da área (sem animar).
-  function preencher(id) {
-    const info = AREAS_INFO[id];
+  function preencher(id, parte = null) {
+    const base = AREAS_INFO[id];
+    // A imagem da parte tocada (um dos lagos) vem primeiro; as outras seguem na ordem de sempre.
+    const daParte = parte && base.porParte?.[parte];
+    const info = daParte ? { ...base, renders: [...base.renders].sort((a, b) => (b.nome === daParte) - (a.nome === daParte)) } : base;
     areaAtual = id;
     imagemAtual = 0;
+    rendersAtuais = info.renders;
     dialogo.dataset.area = id;
     // "04 · Lagos": o número em destaque e o nome da área.
     const [num, nome] = info.kicker.split(/\s*·\s*/);
@@ -139,8 +144,8 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
   const nomeCurto = (id) => AREAS_INFO[id].kicker.replace(/^\d+\s*·\s*/, '');
 
   function escreverLegenda() {
-    const r = AREAS_INFO[areaAtual].renders[imagemAtual];
-    const n = AREAS_INFO[areaAtual].renders.length;
+    const r = rendersAtuais[imagemAtual];
+    const n = rendersAtuais.length;
     const t = document.createElement('span');
     t.className = 'ficha-legenda-titulo';
     t.textContent = r.legenda;
@@ -179,31 +184,28 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
     gsap.fromTo(para, { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'power2.out', onComplete: () => { de.classList.remove('is-atual'); gsap.set(para, { clearProps: 'opacity,transform' }); } });
   }
 
-  // Elipse na posição da área tocada, nas coordenadas da coluna da imagem.
-  function elipseDaOrigem() {
+  // A abertura (pedido do Samuel em 21/12: o círculo saiu): a imagem nasce como um cartão de cantos redondos sobre
+  // a área tocada e cresce até ocupar a coluna inteira; ao fechar, volta para o mesmo cartão.
+  function cartaoDaOrigem() {
     const caixa = imagem.getBoundingClientRect();
-    const o = origem || { x: innerWidth / 2 - 60, y: innerHeight / 2 - 60, l: 120, a: 120 };
+    const o = origem || { x: innerWidth / 2 - 80, y: innerHeight / 2 - 80, l: 160, a: 160 };
+    const l = Math.min(caixa.width - 24, Math.max(150, o.l));
+    const a = Math.min(caixa.height - 24, Math.max(150, o.a));
     const cx = (o.cx ?? o.x + o.l / 2) - caixa.left;
     const cy = (o.cy ?? o.y + o.a / 2) - caixa.top;
-    const rx = Math.max(40, o.l / 2);
-    const ry = Math.max(40, o.a / 2);
-    return { cx, cy, rx, ry, caixa };
+    const x = Math.min(Math.max(12, cx - l / 2), caixa.width - l - 12);
+    const y = Math.min(Math.max(12, cy - a / 2), caixa.height - a - 12);
+    return { t: y, r: caixa.width - x - l, b: caixa.height - y - a, e: x, raio: 22 };
   }
-  function elipseCheia({ cx, cy, caixa }) {
-    // O raio que cobre a coluna inteira a partir do centro dado.
-    const dx = Math.max(cx, caixa.width - cx);
-    const dy = Math.max(cy, caixa.height - cy);
-    const r = Math.hypot(dx, dy) * 1.05;
-    return { rx: r, ry: r };
-  }
-  const elipse = ({ rx, ry, cx, cy }) => `ellipse(${rx.toFixed(1)}px ${ry.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`;
+  const CHEIO = { t: 0, r: 0, b: 0, e: 0, raio: 0 };
+  const cartao = ({ t, r, b, e, raio }) => `inset(${t.toFixed(1)}px ${r.toFixed(1)}px ${b.toFixed(1)}px ${e.toFixed(1)}px round ${raio.toFixed(1)}px)`;
 
   function travarPagina(sim) {
     html.style.overflow = sim ? 'hidden' : '';
     if (sim) lenis?.stop();
   }
 
-  function abrir(id, { origem: o, botao, ordem: novaOrdem } = {}) {
+  function abrir(id, { origem: o, botao, ordem: novaOrdem, parte = null } = {}) {
     if (aberta || !AREAS_INFO[id]) return;
     aberta = true;
     fechando = false;
@@ -212,7 +214,7 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
     idAberto = id;
     origem = o || null;
     if (novaOrdem) ordem = novaOrdem.filter((x) => AREAS_INFO[x]);
-    preencher(id);
+    preencher(id, parte);
     if (anuncio) anuncio.textContent = '';
     travarPagina(true);
     dialogo.showModal();
@@ -223,15 +225,14 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
       entrada = gsap.fromTo(dialogo, { opacity: 0 }, { opacity: 1, duration: 0.25, onComplete: () => dialogo.classList.remove('is-abrindo') });
       return;
     }
-    const e = elipseDaOrigem();
-    const cheia = { ...e, ...elipseCheia(e) };
+    const c = cartaoDaOrigem();
     const conteudo = painel.querySelectorAll('.ficha-entra');
     const primeiro = quadros.firstElementChild;
     const tl = gsap.timeline({ onComplete: () => { dialogo.classList.remove('is-abrindo'); gsap.set(imagem, { clearProps: 'clipPath' }); } });
     entrada = tl;
     tl.set(dialogo, { '--ficha-fundo': 0 })
-      .fromTo(imagem, { clipPath: elipse(e) }, { clipPath: elipse(cheia), duration: 0.95, ease: 'power3.inOut' }, 0)
-      .fromTo(primeiro, { scale: 1.28 }, { scale: 1, duration: 1.3, ease: 'power3.out', clearProps: 'transform' }, 0)
+      .fromTo(imagem, { clipPath: cartao(c) }, { clipPath: cartao(CHEIO), duration: 0.9, ease: 'expo.inOut' }, 0)
+      .fromTo(primeiro, { scale: 1.16 }, { scale: 1, duration: 1.2, ease: 'power3.out', clearProps: 'transform' }, 0)
       .to(dialogo, { '--ficha-fundo': 1, duration: 0.5, ease: 'power1.out' }, 0.35)
       .fromTo(conteudo, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.06, clearProps: 'opacity,transform' }, 0.5)
       .fromTo(dialogo.querySelector('.ficha-onde'), { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.8);
@@ -267,9 +268,7 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
     tl.to(conteudo, { opacity: 0, y: -10, duration: 0.25, ease: 'power1.in', stagger: 0.02 }, 0)
       .to(dialogo, { '--ficha-fundo': 0, duration: 0.45, ease: 'power1.in' }, 0.1);
     if (voltaPraArea) {
-      const e = elipseDaOrigem();
-      const cheia = { ...e, ...elipseCheia(e) };
-      tl.fromTo(imagem, { clipPath: elipse(cheia) }, { clipPath: elipse(e), duration: 0.75, ease: 'power3.inOut' }, 0.05)
+      tl.fromTo(imagem, { clipPath: cartao(CHEIO) }, { clipPath: cartao(cartaoDaOrigem()), duration: 0.7, ease: 'expo.inOut' }, 0.05)
         .to(imagem, { opacity: 0, duration: 0.2 }, 0.62);
     } else {
       tl.to(imagem, { opacity: 0, duration: 0.45, ease: 'power1.in' }, 0.1);
@@ -342,7 +341,7 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
   dialogo.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       if (e.target.closest('input, textarea')) return;
-      const n = AREAS_INFO[areaAtual].renders.length;
+      const n = rendersAtuais.length;
       mostrarImagem((imagemAtual + (e.key === 'ArrowRight' ? 1 : n - 1)) % n);
       e.preventDefault();
     }
@@ -362,7 +361,7 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
     if (x0 === null || e.pointerId !== dedo) return;
     const dx = e.clientX - x0;
     x0 = null;
-    const n = AREAS_INFO[areaAtual].renders.length;
+    const n = rendersAtuais.length;
     if (Math.abs(dx) > 48 && n > 1) mostrarImagem((imagemAtual + (dx < 0 ? 1 : n - 1)) % n);
   });
   // O "Agende sua visita" fecha a ficha antes de descer.

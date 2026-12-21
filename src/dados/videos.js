@@ -20,7 +20,7 @@
 const pasta = `${import.meta.env.BASE_URL}video`;
 // Versão dos vídeos e dos quadros: os nomes não mudam e o servidor deixa o navegador guardar as mídias por 30 dias,
 // então, ao gerar de novo qualquer trecho, subir VERSAO (senão quem já abriu o site vê o vídeo velho com as marcas novas).
-const VERSAO = 1;
+const VERSAO = 2; // 2: GTC mais perto e a Villa Aloe fora (21/12/2026)
 const formato = (id, tipo, w, h) => ({
   src: `${pasta}/${id}-${tipo}.mp4?v=${VERSAO}`,
   w,
@@ -69,29 +69,19 @@ export const TRECHOS = [
       lado: { computador: 'direita', celular: 'direita' },
     },
   ]),
-  trecho('saida-2', 'VT 4:32,51 a 4:43,98 e 5:11,81 a 5:19,62: sobre o shopping, e o GTC (quadras de saibro)', 6.2, [
+  trecho('saida-2', 'VT 4:32,51 a 4:43,98 e 5:11,81 a 5:12,90: sobre o shopping, e o GTC com as quadras de saibro enchendo o quadro', 2.567, [
     {
       id: 'gtc',
       nome: 'GTC',
-      computador: [0.576, 0.5667],
-      celular: [0.4611, 0.568],
+      computador: [0.5663, 0.4975],
+      celular: [0.4382, 0.4975],
       pino: true,
       nomeNoVideo: true,
       lado: { computador: 'acima', celular: 'direita' },
     },
   ], { textoNoAlto: { celular: true } }),
-  trecho('saida-3', 'VT 5:19,62 a 5:46,01 e 6:15,01 a 6:20,92: a rua que segue para o mar e a Villa Aloe', 6.6, [
-    {
-      id: 'villa-aloe',
-      nome: 'Villa Aloe',
-      computador: [0.4771, 0.3509],
-      celular: [0.5222, 0.3531],
-      pino: true,
-      nomeNoVideo: true,
-      detalheNoVideo: true,
-    },
-  ]),
-  trecho('saida-4', 'VT 6:20,92 a 6:49,51 (1,5x, 5x, 8x, 1x): a rua que termina na praia, a orla e o mar', 6.067, [
+  // A Villa Aloe saiu em 21/12/2026: do GTC o drone recua e funde direto na rua que termina na praia.
+  trecho('saida-3', 'VT 5:12,90 a 5:15,50 e, com fusão, 6:21,85 a 6:49,51: o GTC ficando para trás, a rua que termina na praia, a orla e o mar', 6.567, [
     {
       id: 'praia',
       nome: 'Praia de Guaratiba',

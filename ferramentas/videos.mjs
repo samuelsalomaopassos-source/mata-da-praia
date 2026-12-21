@@ -13,20 +13,21 @@
 //   saida-1  3:54,00 a 4:32,51   1,5x → 8x → 1x. Da portaria pela estrada até o Shopping Guaratiba, com o
 //            pino da La Vera logo atrás. Uma tomada só, sem corte.
 //   saida-2  4:32,51 a 4:43,98   1,5x → 8x → 5x, passando sobre o shopping; corte para
-//            5:11,81 a 5:19,62   3x → 1x, o GTC (quadras de saibro), com o drone recuando devagar.
-//   saida-3  5:19,62 a 5:46,01   1,5x → 8x: a fusão do próprio VT do GTC para a rua (5:19,7 a 5:20,3) e a
-//            rua seguindo para o mar, com o pino da Villa Aloe à frente; corte para
-//            6:15,01 a 6:20,92   4x → 1x, a volta do drone em torno da Villa Aloe.
-//   saida-4  6:20,92 a 6:49,51   1,5x → 5x → 8x → 1x: as fusões do VT da Villa Aloe para a rua que termina
-//            na praia (6:21,3) e dela para a orla (6:29,4); o drone sobe e mostra a praia, o mar e o céu,
+//            5:11,81 a 5:12,90   2,5x → 1x, o GTC parado logo no começo da tomada, quando as quadras de
+//            saibro enchem o quadro (pedido do Samuel em 21/12; antes ia até 5:19,6, com metade de mata).
+//   saida-3  5:12,90 a 5:15,50   1x → 3x: o drone começa a recuar do GTC; fusão de 0,6 s para
+//            6:21,85 a 6:49,51   3x → 5x → 8x → 1x: a rua que termina na praia (depois da fusão do VT, que
+//            vinha da Villa Aloe) e dela para a orla (6:29,4); o drone sobe e mostra a praia, o mar e o céu,
 //            onde entra o slogan.
-// Ficaram de fora: a estrada depois do shopping (4:44 a 4:55), as cortinas coloridas do VT (4:56, 5:09 e
-// 6:04), o shopping visto de cima (4:57 a 5:09), o letreiro do GTC se escrevendo (5:10 a 5:11), a rua de 5:46
-// a 6:04, o começo da volta na Villa Aloe (6:05 a 6:15) e o rio junto da areia (6:50 a 7:08).
+// A Villa Aloe saiu em 21/12/2026 (não existe mais): a rua de 5:20 a 5:46, onde o pino dela aparecia, e a
+// volta em torno dela (6:15 a 6:21). O trecho saida-4 deixou de existir; a praia agora é o fim do saida-3.
+// Ficaram de fora também: a estrada depois do shopping (4:44 a 4:55), as cortinas coloridas do VT (4:56,
+// 5:09 e 6:04), o shopping visto de cima (4:57 a 5:09), o letreiro do GTC se escrevendo (5:10 a 5:11) e o rio
+// junto da areia (6:50 a 7:08).
 //
 // Celular: recorte 9:16 (1216×2160) do 4K, reduzido para 720×1280. A posição x do recorte (em pixels do 4K,
 // de 0 a 2624) é marcada em cada tomada e, quando muda, desliza suave: chegada 560 (guarita e pino); saida-1
-// de 560 a 1990 (shopping e La Vera); GTC 1650; rua 1300; Villa Aloe 1200; praia 1850. Os rótulos gravados
+// de 560 a 1990 (shopping e La Vera); GTC 1650; rua 1300; praia 1850. Os rótulos gravados
 // cabem no recorte, menos o "MATA DA PRAIA" da chegada, mais largo que ele. A marca do grupo fica de fora.
 //
 // Saída em public/video/, para cada trecho:
@@ -84,6 +85,8 @@ const s = (mmss) => { const [m, r] = mmss.split(':'); return Number(m) * 60 + Nu
 //   de, ate: primeiro e último quadro da parte (tempo do VT; arredondado para o quadro mais próximo).
 //   vel: [tempo do VT, velocidade]; entre dois pontos a velocidade muda em rampa.
 //   x: [tempo do VT, x do recorte do celular no 4K]; entre dois pontos o recorte desliza suave.
+//   fundir: segundos de fusão (dissolve) com a parte anterior, no lugar do corte seco; o trecho fica mais
+//           curto nesse tanto.
 export const TRECHOS = [
   {
     id: 'chegada',
@@ -109,32 +112,24 @@ export const TRECHOS = [
         vel: [['4:32.506', 1.5], ['4:35.000', 8], ['4:41.500', 8], ['4:43.984', 5]],
         x: [['4:32.506', 1990]],
       },
-      { de: '5:11.812', ate: '5:19.619', vel: [['5:11.812', 3], ['5:19.619', 1]], x: [['5:11.812', 1650]] },
+      { de: '5:11.812', ate: '5:12.900', vel: [['5:11.812', 2.5], ['5:12.900', 1]], x: [['5:11.812', 1650]] },
     ],
   },
   {
     id: 'saida-3',
     partes: [
+      { de: '5:12.900', ate: '5:15.500', vel: [['5:12.900', 1], ['5:15.500', 3]], x: [['5:12.900', 1650]] },
       {
-        de: '5:19.619', ate: '5:46.013',
-        vel: [['5:19.619', 1.5], ['5:20.320', 2.5], ['5:23.100', 8], ['5:46.013', 8]],
-        x: [['5:19.619', 1650], ['5:21.000', 1300]],
-      },
-      { de: '6:15.008', ate: '6:20.916', vel: [['6:15.008', 4], ['6:20.916', 1]], x: [['6:15.008', 1200]] },
-    ],
-  },
-  {
-    id: 'saida-4',
-    partes: [
-      {
-        de: '6:20.916', ate: '6:49.509',
-        vel: [['6:20.916', 1.5], ['6:21.300', 2.5], ['6:21.820', 3], ['6:29.390', 5], ['6:30.100', 5],
-          ['6:34.000', 8], ['6:43.500', 8], ['6:49.509', 1]],
-        x: [['6:21.300', 1200], ['6:21.820', 1300], ['6:29.400', 1300], ['6:31.500', 1850]],
+        de: '6:21.850', ate: '6:49.509', fundir: 0.6,
+        vel: [['6:21.850', 3], ['6:29.390', 5], ['6:30.100', 5], ['6:34.000', 8], ['6:43.500', 8], ['6:49.509', 1]],
+        x: [['6:21.850', 1300], ['6:29.400', 1300], ['6:31.500', 1850]],
       },
     ],
   },
 ];
+
+// Quadros que a fusão de uma parte com a anterior sobrepõe (a primeira parte não funde).
+const sobreposicao = (parte, i = 1) => (i > 0 && parte.fundir ? Math.round(parte.fundir * FPS) : 0);
 
 const n6 = (v) => Number(v.toFixed(6)).toString(); // número sem notação científica
 
@@ -192,8 +187,9 @@ export function remapear(vel) {
 // Velocidade (em relação ao real) de cada quadro de saída do trecho, na ordem.
 export function velocidades(trecho) {
   const lista = [];
-  for (const p of trecho.partes.map(preparar)) {
+  for (const [i, p] of trecho.partes.map(preparar).entries()) {
     const r = remapear(p.vel);
+    const sobra = sobreposicao(trecho.partes[i], i);
     const v = (u) => {
       for (let i = 0; i < p.vel.length - 1; i++) {
         const [a, va] = p.vel[i]; const [b, vb] = p.vel[i + 1];
@@ -201,7 +197,7 @@ export function velocidades(trecho) {
       }
       return p.vel.at(-1)[1];
     };
-    for (let k = 0; k < r.quadros; k++) {
+    for (let k = sobra; k < r.quadros; k++) {
       // inverte f por bisseção: o tempo do VT que cai no quadro k
       let lo = 0; let hi = p.S;
       for (let it = 0; it < 50; it++) { const m = (lo + hi) / 2; if (r.f(m) < k / FPS) lo = m; else hi = m; }
@@ -274,18 +270,36 @@ function gerarEm(temp, trecho, { destino, crf, porDobro, preset }) {
     if (HWACCEL !== 'none') args.push('-hwaccel', HWACCEL);
     args.push('-ss', n6((p.q0 - 0.5) * QUADRO), '-t', n6((p.q1 - p.q0 + 1) * QUADRO), '-i', VT);
     const r = remapear(p.vel);
-    quadros += r.quadros;
+    quadros += r.quadros - sobreposicao(trecho.partes[i], i);
     fc += `[${i}:v]setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop=12,setpts='(${r.expr})/TB',fps=${FPS},`
       + `trim=end_frame=${r.quadros},split=2[c${i}][m${i}];`;
     fc += `[c${i}]scale=1920:1080:flags=lanczos,setsar=1,format=yuv420p,${COR}[cc${i}];`;
     fc += `[m${i}]crop=${RECORTE_L}:2160:x='${exprX(p.x, r.f)}':y=0,scale=720:1280:flags=lanczos,setsar=1,format=yuv420p,${COR}[mm${i}];`;
   });
   const n = partes.length;
-  const juntar = (pref) => (n > 1 ? `${partes.map((_, i) => `[${pref}${i}]`).join('')}concat=n=${n}:v=1:a=0,` : `[${pref}0]`);
+  // Emenda as partes: corte seco (concat) ou fusão (xfade) quando a parte pede "fundir".
+  const juntar = (pref) => {
+    let fio = '';
+    let atual = `[${pref}0]`;
+    let feitos = remapear(partes[0].vel).quadros;
+    for (let i = 1; i < n; i++) {
+      const q = remapear(partes[i].vel).quadros;
+      const so = sobreposicao(trecho.partes[i], i);
+      const saida = `[${pref}j${i}]`;
+      fio += so
+        ? `${atual}[${pref}${i}]xfade=transition=fade:duration=${n6(so / FPS)}:offset=${n6((feitos - so) / FPS)}${saida};`
+        : `${atual}[${pref}${i}]concat=n=2:v=1:a=0${saida};`;
+      atual = saida;
+      feitos += q - so;
+    }
+    return { fio, atual };
+  };
   // Para os WebP: o 1.º quadro e os últimos 3, numerados (regravar o mesmo arquivo falha no Windows quando o
   // antivírus o abre); depois vale o de número maior.
-  fc += `${juntar('cc')}split=3[c][ci][cf0];[cf0]select='gte(n,${quadros - 3})'[cf];`;
-  fc += `${juntar('mm')}split=3[m][mi][mf0];[mf0]select='gte(n,${quadros - 3})'[mf]`;
+  const jc = juntar('cc');
+  const jm = juntar('mm');
+  fc += `${jc.fio}${jc.atual}split=3[c][ci][cf0];[cf0]select='gte(n,${quadros - 3})'[cf];`;
+  fc += `${jm.fio}${jm.atual}split=3[m][mi][mf0];[mf0]select='gte(n,${quadros - 3})'[mf]`;
 
   const saidas = [
     { rotulo: 'c', nome: `${trecho.id}-1080`, crf: crf[0], zonas: zonas(trecho, { porDobro: porDobro[0] }) },
@@ -341,7 +355,7 @@ function main() {
     for (const t of lista) {
       const ps = t.partes.map(preparar);
       const rs = ps.map((p) => remapear(p.vel));
-      const total = rs.reduce((a, r) => a + r.quadros, 0);
+      const total = rs.reduce((a, r, k) => a + r.quadros - sobreposicao(t.partes[k], k), 0);
       console.log(`${t.id.padEnd(9)} ${total} quadros = ${(total / FPS).toFixed(2)} s  ` + ps.map((p, k) =>
         `[VT ${p.t0.toFixed(3)}-${(p.q1 * QUADRO).toFixed(3)} s (quadros ${p.q0}-${p.q1}), ${p.S.toFixed(2)} s → ${rs[k].duracao.toFixed(2)} s, média ${(p.S / rs[k].duracao).toFixed(1)}x]`).join(' + '));
     }

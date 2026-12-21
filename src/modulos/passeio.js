@@ -572,7 +572,9 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
       if (!reduzido) await voar(perto, { duracao: 0.95, ease: 'power2.inOut', rho: 0.5 });
       origem = retanguloNaTela(lista, centroDe(id, parte));
     } else {
-      // Num quadro do filme, a área é um ponto: o quadro se aproxima dele.
+      // Num quadro do filme, a área é um ponto: o quadro se aproxima dele. Sem contorno no filme, o escurecimento
+      // fica vazio (antes sobrava o desenho da última área aberta no mapa, torto por cima da praia).
+      tracoEscolha.setAttribute('d', '');
       const s = setasAtuais.find((x) => x.dados.area === id) || setasAtuais[0];
       const { l, a } = camera.tela;
       const p = (s && pontoDaSeta(passo, s.dados)) || [l / 2, a / 2];
@@ -590,7 +592,7 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
       }
       return;
     }
-    ficha.abrir(id, { origem, botao, ordem: ORDEM_AREAS });
+    ficha.abrir(id, { origem, botao, ordem: ORDEM_AREAS, parte });
   }
 
   function retanguloNaTela(lista, centro) {
@@ -659,7 +661,8 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
   }
 
   // ---------- o voo ----------
-  function voar(para, { duracao, ease = 'power2.inOut', rho = 1.1, arfagem = 0 } = {}) {
+  // quando: [fração do voo, função], para começar outra coisa antes de o voo terminar.
+  function voar(para, { duracao, ease = 'power2.inOut', rho = 1.1, arfagem = 0, quando = null } = {}) {
     const de = { ...camera.estado };
     const f = voo(de, para, { rho, referencia: Math.hypot(camera.tela.l, camera.tela.a) });
     const d = duracao ?? limitar(1.2 + f.esforco * 0.5, 1.4, 3);
@@ -673,6 +676,7 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
           const e = f(p.t);
           if (arfagem) e.t += arfagem * Math.sin(Math.PI * p.t);
           camera.aplicar(e);
+          if (quando && p.t >= quando[0]) { const fn = quando[1]; quando = null; fn(); }
         },
         onComplete: ok,
         onInterrupt: ok,
@@ -1043,18 +1047,25 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     await voar(enquadramento(B.camera), { arfagem: 6, rho: 1.2 });
   }
 
-  // A saída: o drone volta à rotatória, vira para a estrada e entra na filmagem de verdade.
+  // A saída: o drone volta à rotatória, vira para a estrada e entra na filmagem de verdade. A filmagem começa a
+  // aparecer antes de o voo terminar e o mapa não chega tão perto (antes ia a 1,4x e a imagem do mapa, de 1536 px,
+  // ficava borrada na tela grande bem quando o vídeo entrava: pedido do Samuel em 21/12).
   async function saida(B, vivo) {
     prepararFilme(B.trecho);
     const ponto = enquadramento('portaria');
-    await voar({ ...ponto, r: CAMERA.portaria?.rumoSaida ?? ponto.r + 180, s: ponto.s * 1.4 }, { arfagem: 6, rho: 1.3 });
+    let entrou = null;
+    const entrar = () => {
+      if (entrou || !vivo()) return;
+      atual = indiceDe(B.id);
+      mostrarFilme(true);
+      gsap.set(filme, { opacity: 0 });
+      const tocando = tocarFilme(B.trecho, vivo);
+      entrou = opacidade(filme, 1, 0.9).then(() => tocando);
+    };
+    await voar({ ...ponto, r: CAMERA.portaria?.rumoSaida ?? ponto.r + 180, s: ponto.s * 1.2 }, { arfagem: 6, rho: 1.3, quando: [0.7, entrar] });
     if (!vivo()) return;
-    atual = indiceDe(B.id);
-    mostrarFilme(true);
-    gsap.set(filme, { opacity: 0 });
-    const tocando = tocarFilme(B.trecho, vivo);
-    await opacidade(filme, 1, 0.9);
-    await tocando;
+    entrar();
+    await entrou;
   }
 
   // Voltando: o caminho mais curto e rápido.
@@ -1187,7 +1198,7 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
       // A barra entra quando a cortina sobe.
       gsap.from('.barra > *', {
         y: -12, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.05,
-        delay: Math.max(0.05, 1.3 - performance.now() / 1000), clearProps: 'opacity,transform',
+        delay: Math.max(0.05, 2.3 - performance.now() / 1000), clearProps: 'opacity,transform',
       });
     }
     await Promise.race([Promise.all([carregada(p1), carregada(sateliteImg)]), espera(4500)]);
@@ -1200,7 +1211,7 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     const px = (l - w * k) / 2 + PINO_COSTA[0] * w * k;
     const py = (a - h * k) / 2 + PINO_COSTA[1] * h * k;
     const aproximar = limitar(3.2 / (k * (devicePixelRatio || 1)), 1.6, 4);
-    const atraso = comAbertura ? Math.max(0.3, 2.3 - performance.now() / 1000) : 0.6;
+    const atraso = comAbertura ? Math.max(0.3, 3.3 - performance.now() / 1000) : 0.6; // a cortina sobe em 2,15 s (abertura.css)
     const tl = gsap.timeline({ delay: atraso });
     tl.set(sateliteImg, { transformOrigin: `${px.toFixed(1)}px ${py.toFixed(1)}px` })
       .to(sateliteImg, { scale: aproximar, duration: 2.6, ease: 'power2.in' }, 0)

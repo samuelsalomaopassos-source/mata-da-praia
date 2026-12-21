@@ -113,7 +113,7 @@ export const PARADAS = [
     menu: 'Tudo perto',
     // Sai pela portaria e segue o drone de verdade (VT, 3:57 a 7:07); cada marca entra quando o lugar aparece.
     titulo: 'O mar fica a 900 metros.',
-    fala: 'Mar morno o ano todo, numa praia tranquila e segura. No caminho, o Shopping Guaratiba, a La Vera, o GTC e a Villa Aloe.',
+    fala: 'Mar morno o ano todo, numa praia tranquila e segura. No caminho, o Shopping Guaratiba, a La Vera e o GTC.',
     setas: [],
     areas: [],
     // Na ordem em que aparecem no VT. Ideia [decisão do Samuel]: a setinha do shopping leva ao site dele.
@@ -121,12 +121,11 @@ export const PARADAS = [
       { id: 'shopping', rotulo: 'Shopping Guaratiba', detalhe: 'Lojas, serviços e restaurantes' },
       { id: 'la-vera', rotulo: 'La Vera', detalhe: 'Pizzaria com forno a lenha' },
       { id: 'gtc', rotulo: 'GTC', detalhe: 'Quadras de saibro' },
-      { id: 'villa-aloe', rotulo: 'Villa Aloe', detalhe: 'Hotel boutique' },
-      // A setinha da praia, no fim, abre a ficha da praia (com a P3 e a P4).
+      // A setinha da praia, no fim, abre a ficha da praia.
       { id: 'praia', rotulo: 'Praia de Guaratiba', detalhe: 'Costa das Baleias, sul da Bahia', area: 'praia' },
     ],
     filmagem: {
-      alt: 'Filmagem de drone do caminho da portaria até a praia: a estrada asfaltada, o Shopping Guaratiba, a La Vera, as quadras de saibro do GTC, a Villa Aloe e a orla, com o rio junto da areia',
+      alt: 'Filmagem de drone do caminho da portaria até a praia: a estrada asfaltada, o Shopping Guaratiba, a La Vera, as quadras de saibro do GTC e a orla',
     },
   },
 ];
@@ -238,6 +237,9 @@ export const AREAS_INFO = {
     titulo: 'Fim de tarde na beira d’água.',
     texto: 'São três lagos no meio do verde. Água para remar no fim da tarde e margem para reunir a família. Um bom lugar para não fazer nada.',
     fatos: ['3 lagos', 'Para remar no fim da tarde'],
+    // Cada setinha abre com a imagem que mais parece aquele lago (pedido do Samuel em 21/12): o canal sinuoso com a
+    // estrada passando entre a água, o lago do fundo, fechado pela mata, com o remo, e o comprido com o deck da família.
+    porParte: { canal: 'lago-estrada', alto: 'vivo-remo', baixo: 'lago-deck-familia' },
     // O remo primeiro: é o render vivo dos lagos (feito da foto aprovada pela Arianna em 20/12).
     renders: [
       {
@@ -323,12 +325,8 @@ export const AREAS_INFO = {
         alt: 'Praia de areia clara vista do alto, com um casal de mãos dadas na beira do mar, fileiras de guarda-sóis de palha e espreguiçadeiras, e coqueiros e mata atrás',
         legenda: 'A praia',
       },
-      {
-        previa: 4,
-        nome: 'costa-do-alto',
-        alt: 'Vista do alto de um canal escuro entre duas faixas de mata, ao lado de uma avenida asfaltada com ipês rosa e brancos e lotes marcados na grama, com casas e o mar ao fundo',
-        legenda: 'A costa vista do alto',
-      },
+      // A P4 (costa-do-alto, o canal com os ipês) saiu em 21/12/2026: não é praia (pedido do Samuel). A segunda
+      // imagem da praia será gerada [A CONFIRMAR: plano do Higgsfield].
     ],
     acao: 'Ver a praia',
   },
@@ -359,7 +357,7 @@ export const A_CONFIRMAR = [
   'Nenhum outro condomínio da Praia de Guaratiba tem avenida asfaltada, ladeada por ipês rosa e brancos, e ciclovia (o "único condomínio" da narração).',
   'O que já existe e o que é projeto: os textos falam de asfalto, ipês, ciclovia, lagos, trilha e redes elétrica e pluvial sem dizer se estão prontos; só a portaria aparece como pronta.',
   'Flats no lote: se o regulamento do condomínio permite (a narração fala em flats que geram renda; o site não fala em retorno).',
-  'As setinhas do caminho até a praia, pelos pinos do VT (arquivo de janeiro de 2025): Shopping Guaratiba, "lojas, serviços e restaurantes"; La Vera, "pizzaria com forno a lenha" (do Instagram da casa); GTC, "quadras de saibro" (o nome já está no pino); Villa Aloe, "hotel boutique".',
+  'As setinhas do caminho até a praia, pelos pinos do VT (arquivo de janeiro de 2025): Shopping Guaratiba, "lojas, serviços e restaurantes"; La Vera, "pizzaria com forno a lenha" (do Instagram da casa); GTC, "quadras de saibro" (o nome já está no pino). A Villa Aloe saiu em 21/12/2026 (não existe mais).',
   'A aprovação de todas as falas e fichas, reescritas da narração dela (mar morno, praia tranquila e segura, o tucano e o bicho-preguiça como vizinhos).',
 ];
 
