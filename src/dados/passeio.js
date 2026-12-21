@@ -238,11 +238,12 @@ export const AREAS_INFO = {
     titulo: 'Fim de tarde na beira d’água.',
     texto: 'São três lagos no meio do verde. Água para remar no fim da tarde e margem para reunir a família. Um bom lugar para não fazer nada.',
     fatos: ['3 lagos', 'Para remar no fim da tarde'],
-    // A P13 primeiro: é a que vira render vivo (docs/04).
+    // O remo primeiro: é o render vivo dos lagos (feito da foto aprovada pela Arianna em 20/12).
     renders: [
       {
-        nome: 'lago-remo',
-        alt: 'Pessoas remando no lago ao fim da tarde, com a margem gramada, um deck de madeira e um parquinho na beira d’água',
+        vivo: 'vivo-remo',
+        nome: 'vivo-remo',
+        alt: 'Vídeo: mulher de pé numa prancha no lago ao fim da tarde, a água ondulando de leve, com a mata de um lado e, do outro, a margem gramada com um deck de madeira e um parquinho',
         legenda: 'Remando no fim da tarde',
       },
       {

@@ -19,7 +19,6 @@ mkdirSync(vidDestino, { recursive: true });
 // As fotos já saem em 4:5 (1817×2272); o recorte só acerta o último pixel.
 const FOTOS = [
   { arquivo: '1-lago-estrada-v3.png', nome: 'lago-estrada' },
-  { arquivo: '2-lagos-remo-v2.png', nome: 'lago-remo' },
   { arquivo: '3-lagos-deck-familia.png', nome: 'lago-deck-familia' },
   { arquivo: '4-mata-corrego.png', nome: 'mata-corrego' },
   { arquivo: '5-mata-trilha.png', nome: 'mata-trilha' },
@@ -31,6 +30,7 @@ const FOTOS = [
 // Vivos: os loops já prontos (vivos/) e o tour externo da casa, com o som tirado.
 const VIVOS = [
   { arquivo: 'vivo-preguica-tucano-loop.mp4', nome: 'vivo-preguica-tucano' },
+  { arquivo: 'vivo-remo-3-loop.mp4', nome: 'vivo-remo' }, // ida e volta dos 3 primeiros segundos (job ecb93221)
   { arquivo: 'original-tour-casa.mp4', nome: 'tour-casa', crf: [32, 30] }, // 15 s em movimento: mais compressão
 ];
 
