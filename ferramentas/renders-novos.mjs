@@ -3,7 +3,7 @@
 // MP4 4:5 sem som, em 1080 e 720 px de largura, com o primeiro quadro em WebP como pôster.
 // O material em docs/ não é alterado. Precisa do ffmpeg no PATH.
 // Uso: node ferramentas/renders-novos.mjs            (tudo)
-//      node ferramentas/renders-novos.mjs fotos|vivos
+//      node ferramentas/renders-novos.mjs fotos|vivos|satelite
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +25,7 @@ const FOTOS = [
   { arquivo: '6-portaria-noite-mar.png', nome: 'portaria-noite' },
   { arquivo: '7-portaria-noite-perto.png', nome: 'portaria-noite-perto' },
   { arquivo: '8-lote-casa-do-projeto.png', nome: 'lote-casa' },
+  { arquivo: '9-praia-mar.png', nome: 'praia-mar' }, // 2ª imagem da praia, gerada em 21/12/2026 (Nano Banana 3)
 ];
 
 // Vivos: os loops já prontos (vivos/) e o tour externo da casa, com o som tirado.
@@ -62,5 +63,36 @@ if (!so || so === 'vivos') {
     const poster = resolve(vidDestino, `${v.nome}-poster.webp`);
     if (ff(['-i', entrada, '-frames:v', '1', '-vf', `${RECORTE},scale=800:1000:flags=lanczos`, '-c:v', 'libwebp', '-quality', '64', poster]))
       console.log(`${v.nome}-poster.webp  ${kb(poster)} KB`);
+  }
+}
+
+// Foto que o Samuel mandou em 21/12/2026 (docs/fotos-recebidas): a praia ao entardecer, 2000×848 com uma faixa
+// preta de 8 px embaixo. Recorte 6:5 (1008×840) a partir de x 640: a crista de areia indo ao horizonte, o laranja
+// do poente e o mar. A de 1200 px amplia um pouco o original (não há versão maior).
+if (!so || so === 'fotos') {
+  const foto = resolve(aqui, '../../docs/fotos-recebidas/praia-entardecer.jpg');
+  for (const [w, q] of [[1200, 66], [800, 68]]) {
+    const saida = resolve(imgDestino, `praia-entardecer-6x5-${w}.webp`);
+    if (!ff(['-i', foto, '-vf', `crop=1008:840:640:0,scale=${w}:${w * 5 / 6}:flags=lanczos`,
+      '-c:v', 'libwebp', '-quality', String(q), '-compression_level', '6', '-preset', 'photo', saida])) { process.exitCode = 1; continue; }
+    console.log(`praia-entardecer-6x5-${w}.webp  ${kb(saida)} KB`);
+  }
+}
+
+// O satélite do "Onde fica" (Prévia 2) ampliado no Higgsfield em 21/12/2026 (3840×2160 e 2160×3840, mesmo
+// enquadramento, então os pontos de src/modulos/onde.js continuam valendo). Nome próprio, para o imagens.mjs
+// não sobrescrever. No máximo 2048 px no lado maior.
+const SATELITE = [
+  { arquivo: 'onde-satelite-16x9-4k.png', nome: 'onde-satelite-16x9', larguras: [[2048, 58], [1536, 60], [1024, 62]] },
+  { arquivo: 'onde-satelite-9x16-4k.png', nome: 'onde-satelite-9x16', larguras: [[1152, 58], [1080, 60], [720, 62]] },
+];
+if (!so || so === 'satelite') {
+  for (const s of SATELITE) {
+    for (const [w, q] of s.larguras) {
+      const saida = resolve(imgDestino, `${s.nome}-${w}.webp`);
+      if (!ff(['-i', resolve(docs, 'satelite', s.arquivo), '-vf', `scale=${w}:-2:flags=lanczos`,
+        '-c:v', 'libwebp', '-quality', String(q), '-compression_level', '6', '-preset', 'photo', saida])) { process.exitCode = 1; continue; }
+      console.log(`${s.nome}-${w}.webp  ${kb(saida)} KB`);
+    }
   }
 }

@@ -76,8 +76,8 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
     img.alt = r.alt;
     img.decoding = 'async';
     img.sizes = '(min-width: 1024px) 62vw, 100vw';
-    img.srcset = `${fonte(r.nome, 800)} 800w, ${fonte(r.nome, 1200)} 1200w`;
-    img.src = fonte(r.nome, 800);
+    img.srcset = `${fonte(r.nome, 800, r.formato)} 800w, ${fonte(r.nome, 1200, r.formato)} 1200w`;
+    img.src = fonte(r.nome, 800, r.formato);
     img.width = 1200;
     img.height = 1500;
     if (i === 0) img.fetchPriority = 'high';
@@ -115,7 +115,7 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
       b.setAttribute('aria-label', `Imagem ${i + 1} de ${info.renders.length}: ${r.legenda}`);
       b.setAttribute('aria-pressed', String(i === 0));
       const m = document.createElement('img');
-      m.src = r.vivo ? fonteVivo(r.vivo, 'poster') : fonte(r.nome, 800);
+      m.src = r.vivo ? fonteVivo(r.vivo, 'poster') : fonte(r.nome, 800, r.formato);
       m.alt = '';
       m.loading = 'lazy';
       m.decoding = 'async';
@@ -155,7 +155,7 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
     legenda.replaceChildren(t, a);
     contador.textContent = `${String(imagemAtual + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
     // O fundo do painel: a mesma imagem, desfocada, dá a cor do lugar.
-    const src = r.vivo ? fonteVivo(r.vivo, 'poster') : fonte(r.nome, 800);
+    const src = r.vivo ? fonteVivo(r.vivo, 'poster') : fonte(r.nome, 800, r.formato);
     let f = fundo.querySelector('img');
     if (!f) { f = document.createElement('img'); f.alt = ''; f.decoding = 'async'; fundo.append(f); }
     if (f.getAttribute('src') !== src) f.src = src;

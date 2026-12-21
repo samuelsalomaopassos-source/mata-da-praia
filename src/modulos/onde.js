@@ -2,8 +2,8 @@
 // anel pulsa na ponta do pino e a linha até o mar se desenha, com "900 m". Pontos medidos nas próprias imagens
 // (fração da imagem): a ponta do pino e a beira do mar na mesma altura. Se trocar a imagem, medir de novo.
 const PONTOS = {
-  deitada: { pino: [0.4974, 0.5949], mar: [0.615, 0.5949] }, // satelite-costa-16x9
-  emPe: { pino: [0.4963, 0.4995], mar: [0.615, 0.4995] }, // satelite-costa-9x16
+  deitada: { pino: [0.4974, 0.5949], mar: [0.615, 0.5949] }, // onde-satelite-16x9 (a ampliação de 21/12 manteve o enquadramento)
+  emPe: { pino: [0.4963, 0.4995], mar: [0.615, 0.4995] }, // onde-satelite-9x16
 };
 const ZOOM = { ao_lado: 0.38, embaixo: 0.5 }; // quanto a costa cresce até a seção encher a tela
 // Quando o texto fica embaixo (celular e tablet em pé), a câmera também sobe o pino para o terço de cima, sem

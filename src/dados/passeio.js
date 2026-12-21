@@ -325,8 +325,21 @@ export const AREAS_INFO = {
         alt: 'Praia de areia clara vista do alto, com um casal de mãos dadas na beira do mar, fileiras de guarda-sóis de palha e espreguiçadeiras, e coqueiros e mata atrás',
         legenda: 'A praia',
       },
-      // A P4 (costa-do-alto, o canal com os ipês) saiu em 21/12/2026: não é praia (pedido do Samuel). A segunda
-      // imagem da praia será gerada [A CONFIRMAR: plano do Higgsfield].
+      // A P4 (costa-do-alto, o canal com os ipês) saiu em 21/12/2026: não é praia (pedido do Samuel). No lugar,
+      // uma praia gerada no Higgsfield (referências: a praia do VT e a P3) e a foto do entardecer que o Samuel mandou.
+      {
+        nome: 'praia-mar',
+        alt: 'Praia larga de areia dourada com ondas baixas, coqueiros e mata baixa ao longo da orla e duas pessoas pequenas caminhando ao longe, no fim da tarde',
+        legenda: 'A orla no fim da tarde',
+      },
+      {
+        // Foto larga (2000×840), recortada em 6:5: a ficha mostra a imagem com cover, então o formato não importa,
+        // e o 4:5 cortaria o mar. Se for a Praia de Guaratiba, o aviso pode virar "Imagem real" [A CONFIRMAR].
+        nome: 'praia-entardecer',
+        formato: '6x5',
+        alt: 'A praia ao anoitecer: areia com marcas de pneu e uma linha de algas seguindo até o horizonte, o mar com ondas baixas à direita e o céu passando do azul ao laranja sobre a vegetação baixa à esquerda',
+        legenda: 'A praia ao entardecer',
+      },
     ],
     acao: 'Ver a praia',
   },
@@ -347,7 +360,8 @@ export const AVISOS = { render: 'Imagem ilustrativa', filmagem: 'Imagem real' };
 
 // Endereço de um render (public/img/renders) com o ?v= das imagens: o navegador guarda por 30 dias. Ao trocar os
 // renders, subir o número aqui e no index.html. A ficha e o passeio montam o srcset por aqui, para pedirem o mesmo arquivo.
-export const fonteRender = (nome, largura) => `${import.meta.env.BASE_URL}img/renders/${nome}-4x5-${largura}.webp?v=1`;
+// formato: o do arquivo (renders[].formato), 4:5 quando não diz.
+export const fonteRender = (nome, largura, formato = '4x5') => `${import.meta.env.BASE_URL}img/renders/${nome}-${formato}-${largura}.webp?v=1`;
 // Renders vivos (public/video): largura 1080 ou 720, ou 'poster' para o primeiro quadro em WebP.
 export const fonteVivo = (nome, tipo) => (tipo === 'poster' ? `${import.meta.env.BASE_URL}video/${nome}-poster.webp?v=1` : `${import.meta.env.BASE_URL}video/${nome}-${tipo}.mp4?v=1`);
 
