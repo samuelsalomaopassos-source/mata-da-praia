@@ -4,7 +4,7 @@ export function iniciarInicio({ gsap, reduzido }) {
   const html = document.documentElement;
   if (reduzido || !html.classList.contains('com-abertura')) return;
   const decorrido = performance.now() / 1000;
-  const atraso = Math.max(0.05, 1.3 - decorrido);
+  const atraso = Math.max(0.05, 2.3 - decorrido); // a cortina sobe em 2,15 s (abertura.css)
   // clearProps devolve o controle ao CSS (o botão da barra aparece e some pela classe da barra).
   gsap.from('.barra > *', { y: -12, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.05, delay: atraso, clearProps: 'opacity,transform' });
   gsap.from(['.inicio-titulo span', '.inicio-frase', '.inicio-acoes'], {
