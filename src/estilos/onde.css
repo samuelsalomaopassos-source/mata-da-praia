@@ -1,53 +1,137 @@
-/* Onde fica: a costa vista de satélite, de ponta a ponta, e um cartão de areia por cima do mar com o
-   endereço e os botões dos mapas. */
-.onde { position: relative; background: var(--mare-900); }
-.onde-foto { position: relative; margin: 0; height: 72svh; min-height: 420px; overflow: hidden; }
+/* Onde fica (refeito em 21/12/2026): a costa em tela cheia, sem cartão. A câmera chega perto do pino com a
+   rolagem (onde.js), um anel pulsa na ponta do pino e uma linha desenha o caminho até o mar, com "900 m".
+   O texto fica direto sobre a imagem, numa sombra do lado da terra: embaixo no celular, à esquerda no computador. */
+.onde { position: relative; background: var(--mare-900); color: var(--espuma-50); }
+.onde-palco { position: relative; height: 100svh; min-height: 620px; overflow: hidden; isolation: isolate; }
+.onde-foto { position: absolute; inset: 0; margin: 0; will-change: transform; }
 .onde-foto picture, .onde-foto img { display: block; width: 100%; height: 100%; }
 .onde-foto img { object-fit: cover; }
-.onde-legenda { position: absolute; left: var(--margem); top: calc(var(--barra-altura) + var(--space-2)); color: var(--areia-100); opacity: 0.9; }
-
-.onde-cartao {
-  position: relative;
-  margin: calc(var(--space-7) * -1) var(--margem) 0;
-  padding: var(--space-5) var(--space-4) var(--space-5);
-  background: var(--areia-100);
-  color: var(--mare-800);
-}
-.onde-cartao .capitulo { color: var(--mare-700); }
-.onde-cartao > .titulo { margin-top: var(--space-2); color: var(--mare-800); }
-.onde-lista { margin: var(--space-4) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
-.onde-lista li { padding-left: 22px; position: relative; }
-.onde-lista li::before {
+/* A sombra que segura o texto: de baixo no celular, da esquerda no computador. */
+.onde-palco::after {
   content: '';
   position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(5 22 30 / 0.92) 0%, rgb(5 22 30 / 0.62) 34%, rgb(5 22 30 / 0) 62%);
+}
+
+/* O caminho até o mar e o anel no pino (posições pelo onde.js; sem JS, não aparecem). */
+.onde-rota { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.onde-rota-linha {
+  fill: none;
+  stroke: var(--espuma-50);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 8;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6));
+}
+.onde-anel {
+  position: absolute;
   left: 0;
-  top: 0.62em;
-  width: 10px;
-  height: 10px;
+  top: 0;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
   border-radius: 50%;
-  background: var(--mata-500);
+  background: var(--espuma-50);
+  box-shadow: 0 0 0 4px rgb(251 248 242 / 0.25), 0 2px 10px rgb(0 0 0 / 0.4);
+  opacity: 0;
+  transition: opacity 500ms var(--curva-saida);
+  pointer-events: none;
 }
-.onde-cartao .acoes { margin-top: var(--space-5); }
-.botao--escuro { background: var(--mata-900); color: var(--areia-100); }
-.onde-shopping { margin-top: var(--space-3); color: var(--mare-700); }
-.onde-cartao :focus-visible { outline-color: var(--mare-700); }
-.onde { padding-bottom: var(--space-7); }
-
-@media (max-width: 559px) {
-  .onde-cartao .acoes { flex-direction: column; align-items: stretch; }
+.onde-anel::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--espuma-50);
+  border-radius: 50%;
 }
+.onde.is-pronta .onde-anel { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .onde.is-pronta .onde-anel::after { animation: onde-pulso 2.4s var(--curva-saida) infinite; }
+}
+@keyframes onde-pulso { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.4); opacity: 0; } }
 
-@media (min-width: 1024px) {
-  .onde { padding-bottom: 0; }
-  .onde-foto { height: 100svh; min-height: 640px; }
-  .onde-legenda { top: auto; bottom: var(--space-4); }
-  .onde-cartao {
-    position: absolute;
-    right: var(--margem);
-    top: calc(50% + var(--barra-altura) / 2);
-    transform: translateY(-50%);
-    width: min(520px, 38vw);
-    margin: 0;
-    padding: var(--space-6);
+.onde-mar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  font: 500 13px/1.1 var(--font-text);
+  letter-spacing: 0.02em;
+  color: var(--espuma-50);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 2px 16px rgb(0 0 0 / 0.4);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 600ms var(--curva-saida);
+  pointer-events: none;
+}
+.onde-mar-num {
+  font: 400 34px/1 var(--font-display);
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  letter-spacing: -0.02em;
+}
+.onde.is-chegou .onde-mar { opacity: 1; }
+
+.onde-legenda { position: absolute; z-index: 3; left: var(--margem); bottom: var(--space-2); margin: 0; color: var(--areia-100); opacity: 0.75; }
+
+.onde-texto {
+  position: absolute;
+  z-index: 3;
+  left: var(--margem);
+  right: var(--margem);
+  bottom: max(var(--space-6), calc(env(safe-area-inset-bottom) + var(--space-5)));
+  display: grid;
+  justify-items: start;
+}
+.onde-kicker {
+  margin: 0;
+  font: 600 14px/1 var(--font-text);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mare-300);
+}
+.onde-titulo {
+  margin: var(--space-3) 0 0;
+  font: 400 min(15vw, 9svh)/0.92 var(--font-display);
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  letter-spacing: -0.025em;
+}
+.onde-frase { margin: var(--space-4) 0 0; max-width: 34ch; font: 400 17px/1.5 var(--font-text); color: rgb(251 248 242 / 0.86); text-wrap: pretty; }
+.onde-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-5); }
+.onde-waze {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--espuma-50);
+  font: 600 16px/1 var(--font-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+@media (hover: hover) { .onde-waze:hover { text-underline-offset: 8px; } }
+.onde-shopping { margin-top: var(--space-2); color: var(--mare-300); }
+.onde :focus-visible { outline-color: var(--espuma-50); }
+
+@media (min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {
+  .onde-palco { min-height: 560px; }
+  .onde-palco::after {
+    background: linear-gradient(to right, rgb(5 22 30 / 0.9) 0%, rgb(5 22 30 / 0.6) 28%, rgb(5 22 30 / 0) 50%);
   }
+  .onde-legenda { bottom: var(--space-4); left: auto; right: var(--margem); }
+  .onde-texto { right: auto; width: min(560px, 40vw); top: 50%; bottom: auto; transform: translateY(-42%); }
+  .onde-titulo { font-size: min(6.6vw, 112px, 14svh); }
+  .onde-frase { font-size: 19px; }
+  .onde-mar { font-size: 14px; }
+  .onde-mar-num { font-size: 44px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .onde-titulo { font-size: min(6vw, 56px); }
+  .onde-frase { font-size: 16px; margin-top: var(--space-3); }
+  .onde-acoes { margin-top: var(--space-3); }
 }

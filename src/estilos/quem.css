@@ -1,18 +1,119 @@
-/* Quem faz: a carta do Grupo Guaratiba na areia, assinada com o logo do grupo em cores, e as casas vistas do alto ao lado. */
-.quem { background: var(--areia-100); padding: var(--space-8) var(--margem); display: grid; gap: var(--space-7); }
-.quem-texto { margin-top: var(--space-5); display: grid; gap: var(--space-3); max-width: 52ch; }
-.quem-texto p { margin: 0; }
-.quem-assinatura { display: block; width: 168px; height: auto; margin-top: var(--space-6); }
-.quem-foto { margin: 0; }
-.quem-foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
-.quem-foto figcaption { margin-top: var(--space-2); color: var(--tinta-suave); }
+/* Quem faz (refeito em 21/12/2026): pouco texto. "Há mais de 30 anos em Guaratiba", a frase do catálogo do
+   grupo, as quatro frentes numa régua e a casa do projeto que a Arianna mandou, que passeia por fora em vídeo
+   quando aparece na tela (quem.js). */
+.quem { background: var(--areia-100); color: var(--mare-800); padding: var(--space-8) var(--margem); display: grid; gap: var(--space-7); }
+.quem-carta { display: grid; justify-items: start; }
+.quem-kicker {
+  margin: 0;
+  font: 600 14px/1 var(--font-text);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mata-700);
+}
+.quem-titulo {
+  margin: var(--space-3) 0 0;
+  max-width: 12ch;
+  font: 400 min(13vw, 8svh)/0.95 var(--font-display);
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  letter-spacing: -0.025em;
+  color: var(--mare-900);
+  text-wrap: balance;
+}
+.quem-30 { color: var(--mata-700); font-variant-numeric: tabular-nums; }
+.quem-frase { margin: var(--space-5) 0 0; padding-left: var(--space-4); border-left: 2px solid var(--tronco-500); max-width: 34ch; }
+.quem-frase p {
+  margin: 0;
+  font: 400 22px/1.3 var(--font-display);
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  letter-spacing: -0.01em;
+  color: var(--mare-800);
+  text-wrap: pretty;
+}
+
+/* As frentes: uma régua de quatro, com o número em dourado. */
+.quem-frentes {
+  counter-reset: frente;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 560px;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgb(11 47 69 / 0.18);
+}
+.quem-frentes li {
+  counter-increment: frente;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: var(--space-3) var(--space-3) var(--space-3) 0;
+  border-bottom: 1px solid rgb(11 47 69 / 0.18);
+  font: 500 16px/1.3 var(--font-text);
+  color: var(--mare-900);
+  transition: color 250ms var(--curva-saida);
+}
+.quem-frentes li:nth-child(odd) { border-right: 1px solid rgb(11 47 69 / 0.18); }
+.quem-frentes li:nth-child(even) { padding-left: var(--space-3); }
+.quem-frentes li::before {
+  content: counter(frente, decimal-leading-zero);
+  font: 400 15px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  color: var(--tronco-500);
+}
+.quem-passo { margin: var(--space-5) 0 0; font: 400 17px/1.5 var(--font-text); color: var(--tinta-suave); }
+.quem-assinatura { display: block; width: 148px; height: auto; margin-top: var(--space-5); }
+
+/* A casa: a foto, e por cima o vídeo, que entra quando começa a tocar. */
+.quem-casa { margin: 0; }
+.quem-casa-quadro { position: relative; overflow: hidden; border-radius: var(--radius-painel); background: var(--mata-900); }
+.quem-casa-quadro img,
+.quem-casa-video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.quem-casa-video { position: absolute; inset: 0; height: 100%; opacity: 0; transition: opacity 700ms var(--curva-saida); }
+.quem-casa.is-tocando .quem-casa-video { opacity: 1; }
+.quem-casa-botao {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border: 1px solid rgb(251 248 242 / 0.3);
+  border-radius: var(--radius-pill);
+  background: rgb(8 30 19 / 0.72);
+  color: var(--espuma-50);
+  font: 600 15px/1 var(--font-text);
+  cursor: pointer;
+  transition: background-color 250ms var(--curva-saida), transform var(--duracao-toque) var(--curva-saida);
+}
+.quem-casa-botao::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 1.8v10.4L12 7z' fill='%23000'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 1.8v10.4L12 7z' fill='%23000'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.quem-casa-botao[aria-pressed='true']::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 2h3v10H3zM8 2h3v10H8z' fill='%23000'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 2h3v10H3zM8 2h3v10H8z' fill='%23000'/%3E%3C/svg%3E");
+}
+@media (hover: hover) { .quem-casa-botao:hover { background: rgb(8 30 19 / 0.88); } }
+.quem-casa-botao:active { transform: scale(0.97); }
+.quem-casa-botao:focus-visible { outline: 2px solid var(--espuma-50); outline-offset: 3px; }
+.quem-casa figcaption { margin-top: var(--space-2); color: var(--tinta-suave); }
 
 @media (min-width: 1024px) {
   .quem {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
     align-items: center;
     column-gap: clamp(var(--space-6), 7vw, 140px);
     padding: var(--space-9) var(--margem);
   }
-  .quem-foto img { max-height: 82svh; }
+  .quem-titulo { font-size: min(5.4vw, 96px, 12svh); }
+  .quem-frase p { font-size: 26px; }
+  .quem-casa-quadro { max-height: calc(100svh - var(--barra-altura) - 120px); aspect-ratio: 4 / 5; }
+  .quem-casa-quadro img, .quem-casa-video { height: 100%; }
 }

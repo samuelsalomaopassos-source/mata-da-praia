@@ -8,6 +8,8 @@ import { iniciarMenu } from './modulos/menu.js';
 import { iniciarPasseio } from './modulos/passeio.js';
 import { iniciarMapa } from './modulos/mapa.js';
 import { iniciarVisita } from './modulos/visita.js';
+import { iniciarOnde } from './modulos/onde.js';
+import { iniciarQuem } from './modulos/quem.js';
 import { iniciarEntradas } from './modulos/entradas.js';
 import { iniciarCookies } from './modulos/cookies.js';
 
@@ -33,6 +35,8 @@ iniciarPasseio(ctx);
 iniciarBarra(ctx);
 iniciarMenu(ctx);
 iniciarMapa(ctx);
+iniciarOnde(ctx);
+iniciarQuem(ctx);
 iniciarVisita(ctx);
 iniciarEntradas(ctx);
 iniciarCookies();
