@@ -349,9 +349,9 @@ export const AVISOS = { render: 'Imagem ilustrativa', filmagem: 'Imagem real' };
 
 // Endereço de um render (public/img/renders) com o ?v= das imagens: o navegador guarda por 30 dias. Ao trocar os
 // renders, subir o número aqui e no index.html. A ficha e o passeio montam o srcset por aqui, para pedirem o mesmo arquivo.
-export const fonteRender = (nome, largura) => `/img/renders/${nome}-4x5-${largura}.webp?v=1`;
+export const fonteRender = (nome, largura) => `${import.meta.env.BASE_URL}img/renders/${nome}-4x5-${largura}.webp?v=1`;
 // Renders vivos (public/video): largura 1080 ou 720, ou 'poster' para o primeiro quadro em WebP.
-export const fonteVivo = (nome, tipo) => (tipo === 'poster' ? `/video/${nome}-poster.webp?v=1` : `/video/${nome}-${tipo}.mp4?v=1`);
+export const fonteVivo = (nome, tipo) => (tipo === 'poster' ? `${import.meta.env.BASE_URL}video/${nome}-poster.webp?v=1` : `${import.meta.env.BASE_URL}video/${nome}-${tipo}.mp4?v=1`);
 
 // O que os textos afirmam e a Arianna ainda precisa confirmar (vai junto com as mensagens de docs/04).
 export const A_CONFIRMAR = [

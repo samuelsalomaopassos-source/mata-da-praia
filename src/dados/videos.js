@@ -17,7 +17,7 @@
 // (por formato), para não cobri-lo.
 // Se algum trecho for gerado de novo com outros tempos, conferir as marcas nos novos -fim.webp.
 
-const pasta = '/video';
+const pasta = `${import.meta.env.BASE_URL}video`;
 // Versão dos vídeos e dos quadros: os nomes não mudam e o servidor deixa o navegador guardar as mídias por 30 dias,
 // então, ao gerar de novo qualquer trecho, subir VERSAO (senão quem já abriu o site vê o vídeo velho com as marcas novas).
 const VERSAO = 1;

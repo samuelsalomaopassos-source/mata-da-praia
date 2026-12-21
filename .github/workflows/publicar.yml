@@ -35,3 +35,32 @@ jobs:
           git add -A
           git commit -q -m "Publica ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" publicado
+
+  # Prévia no GitHub Pages (https://samuelsalomaopassos-source.github.io/mata-da-praia/) enquanto o domínio não sai.
+  # O site fica na subpasta /mata-da-praia/, por isso o build leva BASE e o endereço completo.
+  pages:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          BASE: /mata-da-praia/
+          SITE_URL: https://samuelsalomaopassos-source.github.io/mata-da-praia
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -3,12 +3,12 @@
   "short_name": "Mata da Praia",
   "description": "Condomínio em Guaratiba, Prado (BA). Lotes de 600 m² a 900 m da praia.",
   "lang": "pt-BR",
-  "start_url": "/",
+  "start_url": "./",
   "display": "browser",
   "background_color": "#0f3b25",
   "theme_color": "#0f3b25",
   "icons": [
-    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

@@ -86,7 +86,7 @@ function criarAviso() {
   recusar.textContent = 'Recusar';
   const politica = document.createElement('a');
   politica.className = 'cookies-link';
-  politica.href = '/privacidade/';
+  politica.href = `${import.meta.env.BASE_URL}privacidade/`;
   politica.textContent = 'Política de privacidade';
   acoes.append(aceitar, recusar);
   aviso.append(texto, acoes, politica);

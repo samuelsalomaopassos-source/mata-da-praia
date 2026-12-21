@@ -137,7 +137,9 @@ Os renders e o mapa do site são ilustrativos; os trechos de drone do passeio s�
 `;
 }
 
+// A pasta do site no endereço: '/' na Hostinger; no GitHub Pages, BASE=/mata-da-praia/ (o workflow passa).
 export default defineConfig({
+  base: process.env.BASE || '/',
   plugins: [site()],
   build: {
     target: 'es2020',
