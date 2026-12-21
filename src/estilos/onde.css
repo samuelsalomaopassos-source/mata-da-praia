@@ -104,18 +104,9 @@
 }
 .onde-frase { margin: var(--space-4) 0 0; max-width: 34ch; font: 400 17px/1.5 var(--font-text); color: rgb(251 248 242 / 0.86); text-wrap: pretty; }
 .onde-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-5); }
-.onde-waze {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  color: var(--espuma-50);
-  font: 600 16px/1 var(--font-text);
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 5px;
-}
-@media (hover: hover) { .onde-waze:hover { text-underline-offset: 8px; } }
-.onde-shopping { margin-top: var(--space-2); color: var(--mare-300); }
+/* O Waze e o site do shopping são links de texto com seta (interface.css, .link-seta), desde a noite de 21/12. */
+.onde-waze { color: var(--espuma-50); }
+.onde-shopping { justify-self: start; width: max-content; max-width: 100%; margin-top: var(--space-3); color: var(--mare-300); }
 .onde :focus-visible { outline-color: var(--espuma-50); }
 
 @media (min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {

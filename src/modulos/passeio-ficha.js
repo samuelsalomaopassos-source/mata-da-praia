@@ -346,7 +346,8 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
       entrada = tl;
       tl.to(imagem, { opacity: 1, duration: 0.2, ease: 'power1.out' }, 0)
         .to(jan, { p: 1, duration: 0.85, ease: 'power3.inOut', onUpdate: desenharJanela }, 0)
-        .fromTo(primeiro, { scale: 1.12 }, { scale: 1, duration: 1.1, ease: 'power2.out', clearProps: 'transform' }, 0)
+        // A foto entra mais perto (1,2) e assenta: continua o mergulho da câmera, no mesmo sentido.
+        .fromTo(primeiro, { scale: 1.2 }, { scale: 1, duration: 1.15, ease: 'power2.out', clearProps: 'transform' }, 0)
         .to([veu, fundo], { opacity: 1, duration: 0.55, ease: 'power1.out' }, 0.25)
         .to(conteudo, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.06, clearProps: 'opacity,transform' }, 0.45)
         .to(extras, { opacity: 1, duration: 0.45, ease: 'power1.out', clearProps: 'opacity' }, 0.7);

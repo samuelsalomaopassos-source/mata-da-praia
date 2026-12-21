@@ -75,7 +75,8 @@ html:not(.js) .passeio-mundo { width: 100%; height: 100%; }
 html:not(.js) .passeio-p1 { object-fit: cover; }
 
 
-/* A costa vista do satélite: a primeira imagem, que mergulha no alfinete até virar o condomínio. */
+/* A costa vista do satélite: a primeira imagem, que mergulha no alfinete e some nas nuvens (a abertura em código,
+   desde a noite de 21/12; o vídeo da abertura saiu). */
 .passeio-satelite {
   position: absolute;
   inset: 0;
@@ -93,16 +94,6 @@ html:not(.js) .passeio-p1 { object-fit: cover; }
   object-fit: cover;
   will-change: transform;
 }
-/* O vídeo da abertura (Higgsfield): entra por cima da imagem, no mesmo enquadramento, e desce pelas nuvens. */
-.passeio-satelite video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  opacity: 0;
-}
 .passeio-satelite[hidden], html:not(.js) .passeio-satelite { display: none; }
 
 /* O filme do drone de verdade e o quadro parado em que ele termina. */
@@ -116,13 +107,14 @@ html:not(.js) .passeio-p1 { object-fit: cover; }
 }
 .passeio-filme.is-visivel { visibility: visible; }
 .passeio-filme-camada { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
-/* A subida encolhendo no mapa (passeio.js, encolherNoMapa): as bordas se desfazem. A máscara começa bem maior que a
-   tela (nada some) e fecha até a elipse da própria camada. */
-.passeio-filme-camada.is-encolhendo {
-  --borda: 480%;
-  -webkit-mask: radial-gradient(closest-side, #000 62%, transparent 100%) center / var(--borda) var(--borda) no-repeat;
-  mask: radial-gradient(closest-side, #000 62%, transparent 100%) center / var(--borda) var(--borda) no-repeat;
+/* A placa da subida (passeio.js, subida): uma cópia do último quadro da portaria com a borda esfumada (30% do raio),
+   por baixo do quadro. Quando o quadro esmaece, só as bordas mudam: a máscara é fixa, nada repinta a cada quadro. */
+.passeio-filme .passeio-filme-placa {
+  opacity: 0;
+  -webkit-mask: radial-gradient(closest-side, #000 70%, transparent 100%) center / 100% 100% no-repeat;
+  mask: radial-gradient(closest-side, #000 70%, transparent 100%) center / 100% 100% no-repeat;
 }
+.passeio-filme-placa:not([src]) { display: none; }
 .passeio-filme video,
 .passeio-filme img {
   position: absolute;
@@ -135,6 +127,39 @@ html:not(.js) .passeio-p1 { object-fit: cover; }
 .passeio-filme video { opacity: 0; }
 .passeio-filme.is-tocando video { opacity: 1; }
 
+/* A saída (passeio.js, saida; "as ondas se abrem", do roteiro de 11/12, pedido do Samuel em 21/12 por uma passagem
+   mais criativa que a fusão do mapa no drone): a borda de cima do filme tem a forma da onda do logo (máscara fixa,
+   desenhada uma vez) e sobe pela tela; o quadro dentro dele desce na mesma medida, então o drone fica parado e só a
+   borda anda, revelando-o de baixo para cima. Três linhas de onda, nas cores das ondas do logo, vão na borda e se
+   abrem enquanto sobem. Só transform. --onda: a altura da faixa da onda. */
+.passeio-palco { --onda: 56px; }
+.passeio-filme.is-onda {
+  top: calc(-1 * var(--onda));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='56' viewBox='0 0 720 56'%3E%3Cfilter id='b' x='0' y='-1' width='1' height='3'%3E%3CfeGaussianBlur stdDeviation='1.2'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M0 28C120 10 240 10 360 28S600 46 720 28V60H0Z'/%3E%3C/svg%3E") 0 0 / 720px var(--onda) repeat-x, linear-gradient(#000 0 0) 0 calc(var(--onda) - 2px) / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='56' viewBox='0 0 720 56'%3E%3Cfilter id='b' x='0' y='-1' width='1' height='3'%3E%3CfeGaussianBlur stdDeviation='1.2'/%3E%3C/filter%3E%3Cpath filter='url(%23b)' d='M0 28C120 10 240 10 360 28S600 46 720 28V60H0Z'/%3E%3C/svg%3E") 0 0 / 720px var(--onda) repeat-x, linear-gradient(#000 0 0) 0 calc(var(--onda) - 2px) / 100% 100% no-repeat;
+}
+.passeio-filme.is-onda .passeio-filme-camada { top: var(--onda); }
+.passeio-onda {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+.passeio-onda.is-visivel { visibility: visible; }
+.passeio-onda i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--onda));
+  height: var(--onda);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='56' viewBox='0 0 720 56'%3E%3Cpath d='M0 28C120 10 240 10 360 28S600 46 720 28' fill='none' stroke='%23fbf8f2' stroke-width='2.2' stroke-opacity='0.95'/%3E%3C/svg%3E") 0 0 / 720px var(--onda) repeat-x;
+  will-change: transform;
+}
+.passeio-onda i:nth-child(2) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='56' viewBox='0 0 720 56'%3E%3Cpath d='M0 28C120 10 240 10 360 28S600 46 720 28' fill='none' stroke='%233ca8b4' stroke-width='2' stroke-opacity='0.9'/%3E%3C/svg%3E"); }
+.passeio-onda i:nth-child(3) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='56' viewBox='0 0 720 56'%3E%3Cpath d='M0 28C120 10 240 10 360 28S600 46 720 28' fill='none' stroke='%2324909c' stroke-width='1.6' stroke-opacity='0.85'/%3E%3C/svg%3E"); }
+
 .passeio-nuvens {
   position: absolute;
   left: 0;
@@ -143,16 +168,6 @@ html:not(.js) .passeio-p1 { object-fit: cover; }
   width: 100%;
   height: 100%;
   transform-origin: 50% 50%;
-  pointer-events: none;
-}
-
-/* A bruma da abertura: a costa vista do satélite some num branco macio e o condomínio aparece embaixo. */
-.passeio-bruma {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  background: radial-gradient(120% 90% at 50% 50%, #f6f4ee 40%, #dde3eb);
-  opacity: 0;
   pointer-events: none;
 }
 

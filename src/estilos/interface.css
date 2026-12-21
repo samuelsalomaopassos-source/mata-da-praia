@@ -3,8 +3,9 @@
    1. Nada de tom sólido chapado nos fundos: o menu, o mapa e a visita ganham o mesmo ambiente da ficha (que ele
       aprovou): a foto do lugar bem desfocada por trás, um véu escuro, um brilho quente e grão fino.
    2. Painéis e cartões translúcidos (vidro escuro com contorno de 1 px), sempre com cantos macios, nunca quadrados.
-   3. Botões: o de ação continua laranja e ganha a seta num círculo (ou a seta de "sai do site" nos links externos);
-      os secundários são todos a mesma pílula translúcida do "Voltar ao passeio". */
+   3. Botões (refeitos na noite de 21/12, "muita cara de IA"): o de ação é um retângulo chapado de cantos macios,
+      sem ícone nem sombra; os secundários de texto são links com seta (.link-seta); os controles (Menu, Fechar,
+      zoom do mapa) ficam na placa translúcida, com o mesmo canto de 6 px. */
 :root {
   --vidro-escuro: rgb(6 22 15 / 0.42);
   --vidro-linha: rgb(251 248 242 / 0.22);
@@ -20,85 +21,131 @@
   --icone-fechar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
-/* ================= Botão de ação ================= */
-.botao {
-  gap: 14px;
-  padding: 0 7px 0 26px;
-  letter-spacing: 0.005em;
-  box-shadow: 0 1px 2px rgb(90 52 0 / 0.16), 0 10px 24px -14px rgb(120 70 0 / 0.65);
-  transition:
-    transform var(--duracao-toque) var(--curva-saida),
-    background-color 220ms var(--curva-saida),
-    box-shadow 220ms var(--curva-saida);
+/* ================= Botão de ação (refeito em 21/12/2026, noite: "muita cara de IA") ================= */
+/* Como nos sites de alto padrão medidos na pesquisa (Aman, JHSF, Apple, Saint Laurent): um retângulo chapado de
+   cantos levemente macios (6 px, porque o Samuel não quer quina viva), sem ícone, sem sombra e sem pulinho. O texto
+   vai em caixa alta pequena e espaçada, a voz das marcas de luxo. No hover só a cor escurece; ao apertar, encolhe 2%.
+   A cor fica nestas variáveis para trocar a direção num lugar só: B (laranja chapado, a de agora) ou A (creme com
+   texto verde-mata: --botao-fundo: var(--areia-100); --botao-fundo-hover: #e6dccb). */
+:root {
+  --botao-fundo: var(--acao);
+  --botao-fundo-hover: #c9912d; /* o laranja 7% mais escuro */
+  --botao-tinta: var(--acao-tinta);
+  --radius-botao: 6px;
+  /* Seta de traço longo dos links (28 x 10): fina, como a do "Saiba mais" da JHSF. */
+  --seta-longa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 10'%3E%3Cpath d='M0 5h26.5M22.5 1l4 4-4 4' fill='none' stroke='%23000' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --seta-fora-fina: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 10'%3E%3Cpath d='M1.5 9l9-8M4 1h6.5v6.5' fill='none' stroke='%23000' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-/* A seta num círculo verde-mata, dentro do botão, na ponta direita (nos links que saem do site, a seta inclinada). */
-.botao::after {
+.botao {
+  gap: 0;
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: var(--radius-botao);
+  background: var(--botao-fundo);
+  color: var(--botao-tinta);
+  font: 600 14px/1 var(--font-text);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: none;
+  filter: none;
+  transition: background-color 200ms var(--curva-saida), transform var(--duracao-toque) var(--curva-saida);
+}
+@media (min-width: 1024px) { .botao { min-height: 48px; padding: 0 28px; } }
+@media (hover: hover) { .botao:hover { transform: none; filter: none; background-color: var(--botao-fundo-hover); } }
+.botao:active { transform: scale(0.98); }
+.botao:focus-visible { outline: 2px solid var(--areia-100); outline-offset: 3px; }
+/* A ficha trazia uma seta desenhada no botão: sai, como em todos. */
+.ficha-botao .ficha-icone { display: none; }
+/* Na barra: mais baixo e um corpo menor, para caber ao lado do Menu no celular (medido de 320 a 430 px). */
+.botao--barra { min-height: 44px; padding: 0 20px; font-size: 13px; }
+@media (max-width: 599px) { .botao--barra { padding: 0 14px; font-size: 12px; letter-spacing: 0.08em; } }
+
+/* ================= Link com seta: o secundário (Ver a praia, Ver de perto, ou abra no Waze) ================= */
+/* Sem pílula e sem vidro: texto em caixa alta pequena, um sublinhado de 1 px que se completa da esquerda para a
+   direita no hover e uma seta de traço longo que avança 6 px. Só transform e opacity se movem. O texto fica num
+   span (.link-seta-texto), para o sublinhado ter a largura das letras e a seta ficar fora dele. */
+.link-seta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 13px/1 var(--font-text);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+/* No celular de 320 px, "Conheça o Shopping Guaratiba" passava 30 px da coluna e a seta saía da tela. */
+@media (max-width: 359px) { .link-seta { font-size: 12px; letter-spacing: 0.08em; gap: 10px; } }
+.link-seta-texto { position: relative; padding: 6px 0; }
+.link-seta-texto::before,
+.link-seta-texto::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+}
+.link-seta-texto::before { opacity: 0.4; }
+.link-seta-texto::after { transform: scaleX(0); transform-origin: left; transition: transform 420ms var(--curva-saida); }
+.link-seta::after {
   content: '';
   flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--mata-900) var(--chip-seta) center / 16px 16px no-repeat;
+  width: 28px;
+  height: 10px;
+  background: currentColor;
+  -webkit-mask: var(--seta-longa) center / contain no-repeat;
+  mask: var(--seta-longa) center / contain no-repeat;
   transition: transform 320ms var(--curva-saida);
 }
-.botao { --chip-seta: var(--seta-clara); }
-.botao[target='_blank'] { --chip-seta: var(--fora-clara); }
-.botao--escuro { --chip-seta: var(--seta-escura); }
-.botao--escuro[target='_blank'] { --chip-seta: var(--fora-escura); }
-.botao--escuro::after { background-color: var(--areia-100); }
+.link-seta[target='_blank']::after { -webkit-mask-image: var(--seta-fora-fina); mask-image: var(--seta-fora-fina); }
 @media (hover: hover) {
-  .botao:hover {
-    filter: none;
-    background-color: #e3aa40;
-    transform: translateY(-1px);
-    box-shadow: 0 1px 2px rgb(90 52 0 / 0.16), 0 16px 30px -16px rgb(120 70 0 / 0.8);
-  }
-  .botao--escuro:hover { background-color: #164d31; }
-  .botao:hover::after { transform: translateX(2px); }
-  .botao[target='_blank']:hover::after { transform: translate(1px, -1px); }
+  .link-seta:hover .link-seta-texto::after { transform: scaleX(1); }
+  .link-seta:hover::after { transform: translateX(6px); }
 }
-.botao:active { transform: translateY(0) scale(0.985); box-shadow: 0 1px 2px rgb(90 52 0 / 0.2); }
-.botao:focus-visible { outline: 2px solid var(--areia-100); outline-offset: 3px; }
-@media (min-width: 1024px) { .botao { padding: 0 6px 0 26px; } .botao::after { width: 40px; height: 40px; } }
-/* A ficha já trazia a seta desenhada; fica a do círculo. */
-.ficha-botao { padding: 0 7px 0 26px; }
-.ficha-botao .ficha-icone { display: none; }
-/* Na barra: círculo menor; no celular, sem círculo (a barra é curta). */
-.botao--barra { padding: 0 5px 0 22px; gap: 12px; }
-.botao--barra::after { width: 38px; height: 38px; }
-@media (max-width: 599px) {
-  .botao--barra { padding: 0 16px; font-size: 16px; }
-  .botao--barra::after { display: none; }
+.link-seta:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.link-seta:focus-visible .link-seta-texto::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) {
+  .link-seta-texto::after, .link-seta::after { transition-duration: 1ms; }
 }
 
-/* ================= Botões secundários: a pílula translúcida do "Voltar ao passeio" ================= */
-.barra-menu, .menu-fechar, .passeio-acoes .passeio-ver, .mapa-botao {
+/* ================= Controles: a placa translúcida do "Voltar ao passeio" (Menu, Fechar, zoom do mapa) ================= */
+/* Desde a noite de 21/12, com o canto de 6 px do botão de ação e o rótulo na mesma caixa alta pequena. */
+.barra-menu, .menu-fechar, .mapa-botao {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   min-height: 44px;
   border: 1px solid rgb(251 248 242 / 0.3);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-botao);
   background: var(--vidro-escuro);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
   color: var(--espuma-50);
-  font: 600 16px/1 var(--font-text);
+  font: 600 13px/1 var(--font-text);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   text-decoration: none;
   text-shadow: none;
   cursor: pointer;
   transition: background-color 250ms var(--curva-saida), border-color 250ms var(--curva-saida), color 250ms var(--curva-saida), transform var(--duracao-toque) var(--curva-saida);
 }
 @media (hover: hover) {
-  .barra-menu:hover, .menu-fechar:hover, .passeio-acoes .passeio-ver:hover, .mapa-botao:hover {
+  .barra-menu:hover, .menu-fechar:hover, .mapa-botao:hover {
     background: rgb(6 22 15 / 0.62);
     border-color: rgb(251 248 242 / 0.6);
   }
 }
-.barra-menu:active, .menu-fechar:active, .passeio-acoes .passeio-ver:active, .mapa-botao:active { transform: scale(0.97); }
+.barra-menu:active, .menu-fechar:active, .mapa-botao:active { transform: scale(0.98); }
 
-.barra-menu { padding: 0 18px 0 16px; font-size: 17px; }
+.barra-menu { padding: 0 18px 0 16px; }
 .barra-menu::before {
   content: '';
   width: 16px;
@@ -107,7 +154,7 @@
     linear-gradient(currentColor, currentColor) top / 100% 1.8px no-repeat,
     linear-gradient(currentColor, currentColor) bottom / 100% 1.8px no-repeat;
 }
-.menu-fechar { padding: 0 18px 0 14px; font-size: 17px; }
+.menu-fechar { padding: 0 18px 0 14px; }
 .menu-fechar::before {
   content: '';
   width: 16px;
@@ -117,28 +164,17 @@
   mask: var(--icone-fechar) center / contain no-repeat;
 }
 /* Celular: a pílula do Menu fica só com a palavra, e a barra aperta para o "Agende sua visita" caber (medido de 320 a 430 px). */
-@media (max-width: 599px) { .barra-menu { padding: 0 14px; font-size: 16px; } .barra-menu::before { display: none; } }
-@media (max-width: 399px) { .barra { gap: 8px; } .botao--barra { padding: 0 14px; font-size: 15px; } }
-@media (max-width: 339px) { .barra-menu { padding: 0 10px; } .botao--barra { padding: 0 12px; font-size: 14px; } }
+@media (max-width: 599px) { .barra-menu { padding: 0 14px; font-size: 12px; letter-spacing: 0.08em; } .barra-menu::before { display: none; } }
+@media (max-width: 399px) { .barra { gap: 8px; } .botao--barra { padding: 0 12px; letter-spacing: 0.06em; } .barra-menu { padding: 0 12px; letter-spacing: 0.06em; } }
+@media (max-width: 339px) { .barra-menu { padding: 0 10px; } .botao--barra { padding: 0 10px; font-size: 11px; letter-spacing: 0.04em; } }
 @media (min-width: 1024px) { .barra-menu { display: none; } }
 
-.passeio-acoes .passeio-ver { min-height: 48px; padding: 0 18px 0 22px; }
-.passeio-acoes .passeio-ver::after {
-  content: '';
-  width: 15px;
-  height: 15px;
-  background: currentColor;
-  -webkit-mask: var(--icone-seta) center / contain no-repeat;
-  mask: var(--icone-seta) center / contain no-repeat;
-  transition: transform 300ms var(--curva-saida);
-}
-@media (hover: hover) { .passeio-acoes .passeio-ver:hover::after { transform: translateX(3px); } }
-@media (orientation: landscape) and (min-width: 560px) and (max-height: 560px) and (max-width: 1023px) {
-  .passeio-acoes .passeio-ver { min-height: 44px; }
-}
+/* O botão da área ("Ver a portaria", "Ver a praia") é um .link-seta sobre a imagem: uma sombra parada em volta de
+   letras, linha e seta (a máscara da seta apagaria uma sombra própria), para continuar legível onde o véu é fraco. */
+.passeio-acoes .passeio-ver { color: var(--espuma-50); filter: drop-shadow(0 1px 2px rgb(7 24 16 / 0.7)) drop-shadow(0 0 10px rgb(7 24 16 / 0.45)); }
 
-.mapa-botao { min-width: 48px; min-height: 48px; padding: 0 16px; font: 500 22px/1 var(--font-text); }
-.mapa-botao--texto { font-size: 16px; font-weight: 600; }
+.mapa-botao { min-width: 48px; min-height: 48px; padding: 0 16px; font: 500 22px/1 var(--font-text); letter-spacing: 0; }
+.mapa-botao--texto { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; }
 
 /* ================= Barra ================= */
 /* Sólida, ela vira vidro na cor da parte em que se está. */
@@ -209,7 +245,10 @@
   pointer-events: none;
 }
 /* Mapa: a costa vista de cima, mar e mata, desfocada atrás do mapa. */
-.mapa { background: #0a2b3d; overflow-x: clip; } /* o fundo desfocado passa da borda; sem isto a página ficava mais larga que a tela no celular */
+/* O fundo desfocado passa da borda (inset -10% e blur). Sem o clip, a página ficava mais larga que a tela no celular;
+   e no tablet em pé (mapa aberto direto, sem overflow hidden) ele subia uns 150 px por cima do fim do passeio e
+   apagava o botão "Agende sua visita" da última parada (achado em 21/12). clip, e não hidden: não quebra o sticky. */
+.mapa { background: #0a2b3d; overflow: clip; }
 .mapa-cena { isolation: isolate; }
 .mapa-cena::before { background-image: url('/img/renders/satelite-costa-4x5-800.webp?v=1'); }
 .mapa-cena::after {
@@ -352,28 +391,22 @@
 @media (min-width: 700px) { .cookies { border-radius: var(--radius-painel); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .botao, .chave, .opcao span, .menu-lista a, .botao::after { transition-duration: 1ms; }
+  .botao, .chave, .opcao span, .menu-lista a { transition-duration: 1ms; }
   .botao:hover, .menu-lista a:hover { transform: none; }
 }
 
 /* ================= Ajustes do vídeo do Samuel (21/12/2026) ================= */
-/* O "Ver a portaria" entra por cima do vídeo: com o desfoque do vidro, o navegador desenhava o fundo atrasado
-   (aparecia um pedaço de outro quadro dentro da pílula). Sobre o filme, a pílula fica escura e sem desfoque. */
-.passeio-acoes .passeio-ver {
-  background: rgb(8 30 19 / 0.72);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: 0 6px 22px rgb(0 0 0 / 0.22);
-}
-@media (hover: hover) { .passeio-acoes .passeio-ver:hover { background: rgb(8 30 19 / 0.86); } }
+/* O "Ver a portaria" entrava por cima do vídeo numa pílula de vidro (o desfoque mostrava outro quadro dentro dela);
+   desde a noite de 21/12 ele é um link de texto com seta, sem fundo nenhum. */
 
-/* As setinhas que abrem uma ficha: placa escura legível sobre o mapa claro, ponto e anel na cor de ação e o
-   "Ver de perto" como um botãozinho laranja que pulsa, chamando o toque. */
+/* As setinhas que abrem uma ficha: placa escura legível sobre o mapa claro (pedido do 21/12), ponto e anel na cor de
+   ação. O "Ver de perto" deixou de ser o botãozinho laranja que pulsava sem parar (noite de 21/12, "cara de IA"):
+   é o link de texto com seta, na cor de ação, e o anel do ponto já chama o toque. */
 .seta.seta--botao {
   gap: 3px;
   padding: 10px 14px 12px;
   border: 1px solid rgb(251 248 242 / 0.22);
-  border-radius: var(--radius-campo);
+  border-radius: var(--radius-botao);
   background: linear-gradient(160deg, rgb(9 34 22 / 0.78), rgb(5 22 14 / 0.7));
   box-shadow: 0 10px 28px rgb(0 0 0 / 0.28);
   text-shadow: none;
@@ -381,30 +414,25 @@
 .seta.seta--botao .seta-detalhe { color: rgb(251 248 242 / 0.82); }
 .seta.seta--botao .seta-ver {
   justify-self: inherit;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  width: max-content;
-  margin-top: 8px;
-  padding: 7px 12px 7px 14px;
-  border-radius: var(--radius-pill);
-  background: var(--acao);
-  color: var(--mata-900);
-  font: 700 13px/1 var(--font-text);
-  text-decoration: none;
+  gap: 10px;
+  min-height: 0;
+  margin-top: 6px;
+  color: var(--botao-fundo);
+  font-size: 12px;
+  white-space: nowrap; /* "Ver de perto" quebrava em duas linhas na placa estreita do celular de 360 px */
 }
+.seta.seta--botao .seta-ver::after { width: 24px; }
+.seta-ver.link-seta[data-fora]::after { -webkit-mask-image: var(--seta-fora-fina); mask-image: var(--seta-fora-fina); }
 .seta--centro .seta-ver { justify-self: center; }
-@media (prefers-reduced-motion: no-preference) {
-  .seta.seta--botao.is-visivel:not(.is-escolhida) .seta-ver { animation: chama 2.2s ease-in-out 0.8s infinite; }
-}
-@keyframes chama {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(216 156 48 / 0.65); }
-  55% { box-shadow: 0 0 0 10px rgb(216 156 48 / 0); }
-}
 @media (hover: hover) {
   .seta.seta--botao:hover { border-color: rgb(251 248 242 / 0.5); }
-  .seta.seta--botao:hover .seta-ver { background: #e3aa40; }
+  .seta.seta--botao:hover .link-seta-texto::after { transform: scaleX(1); }
+  .seta.seta--botao:hover .seta-ver::after { transform: translateX(6px); }
 }
+.seta.seta--botao:focus-visible .link-seta-texto::after { transform: scaleX(1); }
+/* No fim do passeio, sobre o mar filmado, a praia é um alfinete com texto, sem placa (como as marcas do caminho). */
+.seta.seta--botao.seta--livre { padding: 6px 2px; border: 0; background: none; box-shadow: none; text-shadow: 0 1px 2px rgb(7 24 16 / 0.6), 0 2px 18px rgb(7 24 16 / 0.55); }
+.seta.seta--botao.seta--livre .seta-ver { color: var(--espuma-50); filter: drop-shadow(0 1px 2px rgb(7 24 16 / 0.75)) drop-shadow(0 0 8px rgb(7 24 16 / 0.4)); }
 .seta.is-realce { border-color: rgb(251 248 242 / 0.5); }
 .traco-seta:not(.traco-seta--pino) circle.ponto { fill: var(--acao); }
 .traco-seta:not(.traco-seta--pino) circle.anel { stroke: var(--acao); stroke-width: 2; }

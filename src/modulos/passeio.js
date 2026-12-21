@@ -15,8 +15,8 @@ import { criarCamera, voo } from './passeio-camera.js';
 import { criarNuvens } from './passeio-nuvens.js';
 import { criarFicha } from './passeio-ficha.js';
 import { criarVida } from './passeio-vida.js';
-import { P1, AREAS, CAMERA } from '../dados/geometria.js';
-import { TRECHOS, SUBIDA } from '../dados/videos.js';
+import { P1, AREAS, CAMERA, ROTA } from '../dados/geometria.js';
+import { TRECHOS } from '../dados/videos.js';
 import { PARADAS, AREAS_INFO, FIM, AVISOS, fonteRender, fonteVivo } from '../dados/passeio.js';
 
 const DIVIDIDO = '(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)';
@@ -62,10 +62,12 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
   const sateliteImg = satelite?.querySelector('img');
   const filme = $('[data-filme]');
   const filmeCamada = filme.querySelector('.passeio-filme-camada');
-  const quadro = filme.querySelector('img');
+  const quadro = filme.querySelector('.passeio-filme-quadro');
+  const placa = filme.querySelector('.passeio-filme-placa');
+  const onda = $('.passeio-onda'); // as linhas de onda da saída // a cópia de borda esfumada do último quadro (a subida)
   const video = filme.querySelector('video');
   const nuvensCanvas = $('.passeio-nuvens');
-  const bruma = $('.passeio-bruma');
+  const veu = $('.passeio-veu');
   const tracos = $('.passeio-tracos');
   const tracoEscolha = tracos.querySelector('.traco-escolha');
   const tracosAreas = tracos.querySelector('[data-tracos-areas]');
@@ -132,6 +134,7 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
   let escolhida = null; // a área aberta na ficha
   let nevoa = 0; // nuvens: 0 paradas no alto; nuvens.pico cobrem a tela; 1 abertas (descemos)
   let nevoaDesenhada = -1;
+  let veuCoberto = 0;
   let base = null; // a câmera na parada, sem o balanço do drone
   let pairarDesde = 0;
   let filmeZoom = 1;
@@ -314,7 +317,8 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
       // A que leva a outro site (o do shopping) é um link, que abre numa aba nova.
       const leva = !abre && Boolean(s.link);
       const el = document.createElement(abre ? 'button' : leva ? 'a' : 'p');
-      el.className = `seta${abre || leva ? ' seta--botao' : ''}${deLado ? '' : ' seta--centro'}${marca?.nomeNoVideo ? ' seta--legenda' : ''}`;
+      // No fim (o mar filmado), a setinha da praia vai sem placa: alfinete com texto (interface.css, .seta--livre).
+      el.className = `seta${abre || leva ? ' seta--botao' : ''}${deLado ? '' : ' seta--centro'}${marca?.nomeNoVideo ? ' seta--legenda' : ''}${passo.id === 'fim' ? ' seta--livre' : ''}`;
       if (leva) {
         el.href = s.link;
         el.target = '_blank';
@@ -340,9 +344,12 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
         el.append(d);
       }
       if (abre || leva) {
+        // O "Ver de perto" é o mesmo link de texto com seta do resto do site (a seta vem do CSS; inclinada no link
+        // que sai do site).
         const v = document.createElement('span');
-        v.className = 'seta-ver';
-        v.textContent = leva ? `${s.textoLink || 'Ver o site'} ↗` : 'Ver de perto →';
+        v.className = 'seta-ver link-seta';
+        if (leva) v.dataset.fora = '';
+        v.append(textoDoLink(leva ? s.textoLink || 'Ver o site' : 'Ver de perto'));
         el.append(v);
         if (leva) {
           const aviso = document.createElement('span');
@@ -566,24 +573,39 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
       desenharEscolha();
       const linha = tracosDeArea[id].querySelector('.traco-area-linha');
       const comprimento = linha.getTotalLength?.() || 0;
+      let tracado = Promise.resolve();
       if (!reduzido && comprimento) {
         const tracejado = { v: comprimento };
         linha.style.strokeDasharray = `${comprimento}`;
-        await new Promise((ok) => gsap.to(tracejado, {
-          v: 0, duration: 0.6, ease: 'power2.inOut', onUpdate: () => { linha.style.strokeDashoffset = `${tracejado.v}`; }, onComplete: ok,
-        }));
-        linha.style.strokeDasharray = '';
-        linha.style.strokeDashoffset = '';
+        tracado = new Promise((ok) => gsap.to(tracejado, {
+          v: 0, duration: 0.55, ease: 'power2.inOut', onUpdate: () => { linha.style.strokeDashoffset = `${tracejado.v}`; }, onComplete: ok, onInterrupt: ok,
+        })).then(() => { linha.style.strokeDasharray = ''; linha.style.strokeDashoffset = ''; });
       }
-      // A descida: a câmera vai até a área (ou a parte tocada) e inclina um pouco mais.
+      // A descida (pedido do Samuel na noite de 21/12: "dar um zoom antes de abrir o quadradinho", "parece que você
+      // está indo para perto"). Antes era tudo em fila, com pausas: o traço (0,6 s), um voo que só deslizava (a área
+      // ficava com 62% da tela) e depois a ficha. Agora é um gesto só: o traço começa, a câmera mergulha na área
+      // acelerando, e o cartão da ficha nasce no meio do mergulho, sobre a área, enquanto a câmera ainda desce. O
+      // alvo é o centro da área (ou da parte) no meio da tela, pelo menos 2,2 vezes mais perto do que a parada: uma
+      // área comprida, como a avenida, já enche a tela e quase não aproximava. O teto é o mesmo das paradas (2,4 px
+      // do aparelho por px do mapa): mais perto que isso, a camada do mapa fica grande demais para a memória de vídeo
+      // de um tablet (foi o que derrubou o Safari do iPad no site do shopping).
       const lista = contornosDe(id, parte);
-      const { l, a } = camera.tela;
+      const { l, a, dpr } = camera.tela;
       const perto = camera.enquadrar(
         { caixa: caixaDe(lista), rumo: camera.estado.r, inclinacao: Math.min(camera.estado.t + 12, 26) },
         { x: 0, y: 0, l, a },
-        { preencher: 0.62 },
+        { preencher: 1.3 },
       );
-      if (!reduzido) await voar(perto, { duracao: 0.95, ease: 'power2.inOut', rho: 0.5 });
+      const centro = centroDe(id, parte);
+      if (centro) { perto.cx = centro[0] * P1.largura; perto.cy = centro[1] * P1.altura; }
+      perto.s = Math.max(camera.estado.s, Math.min(Math.max(perto.s, camera.estado.s * 2.2), 2.4 / (dpr || 1)));
+      if (!reduzido) {
+        await Promise.race([tracado, new Promise((ok) => gsap.delayedCall(0.08, ok))]);
+        let noMeio;
+        const meio = new Promise((ok) => { noMeio = ok; });
+        const mergulho = voar(perto, { duracao: 0.9, ease: 'power2.in', rho: 0.5, quando: [0.5, () => noMeio()] });
+        await Promise.race([meio, mergulho]);
+      }
       origem = retanguloNaTela(lista, centroDe(id, parte));
     } else {
       // Num quadro do filme, a área é um ponto: o quadro se aproxima dele. Sem contorno no filme, o escurecimento
@@ -592,7 +614,11 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
       const s = setasAtuais.find((x) => x.dados.area === id) || setasAtuais[0];
       const { l, a } = camera.tela;
       const p = (s && pontoDaSeta(passo, s.dados)) || [l / 2, a / 2];
-      if (!reduzido) await zoomFilmeAte(1.45, p, 0.85, 'power2.inOut');
+      // O mesmo mergulho no filme: o quadro se aproxima do ponto acelerando (até 2,2x) e a ficha nasce no meio dele.
+      if (!reduzido) {
+        const mergulho = zoomFilmeAte(2.2, p, 0.9, 'power2.in');
+        await Promise.race([mergulho, new Promise((ok) => gsap.delayedCall(0.45, ok))]);
+      }
       origem = { x: p[0] - 90, y: p[1] - 90, l: 180, a: 180, cx: p[0], cy: p[1] };
     }
     // A página saiu do passeio durante a descida (um link da barra, do menu ou o Pular, ou a rolagem tirou o palco da
@@ -676,7 +702,8 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
 
   // ---------- o voo ----------
   // quando: [fração do voo, função], para começar outra coisa antes de o voo terminar.
-  function voar(para, { duracao, ease = 'power2.inOut', rho = 1.1, arfagem = 0, quando = null } = {}) {
+  // aCada(estado, progresso): chamada a cada quadro, logo depois da câmera (o que vai preso no chão não fica um quadro atrás).
+  function voar(para, { duracao, ease = 'power2.inOut', rho = 1.1, arfagem = 0, quando = null, aCada = null } = {}) {
     const de = { ...camera.estado };
     const f = voo(de, para, { rho, referencia: Math.hypot(camera.tela.l, camera.tela.a) });
     const d = duracao ?? limitar(1.2 + f.esforco * 0.5, 1.4, 3);
@@ -690,12 +717,96 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
           const e = f(p.t);
           if (arfagem) e.t += arfagem * Math.sin(Math.PI * p.t);
           camera.aplicar(e);
+          aCada?.(camera.estado, p.t);
           if (quando && p.t >= quando[0]) { const fn = quando[1]; quando = null; fn(); }
         },
         onComplete: ok,
         onInterrupt: ok,
       });
       animacoes.push(tw);
+    });
+  }
+
+  // ---------- o voo pela rota do drone (ROTA, geometria.js) ----------
+  // Pedido do Samuel em 21/12: da avenida para os lotes o mapa só deslizava, e dos lagos para a mata girava quase meia
+  // volta parado (173° em 1,4 s). Nesses dois trechos o drone voa baixo e inclinado pelo caminho de verdade: sobe a
+  // avenida e abre para as quadras; contorna o lago do alto pelo norte e desce o córrego até a mata. O giro acontece
+  // onde o caminho faz a curva (não no tempo), então ele vira junto com a água; numa tela em que as duas paradas têm o
+  // mesmo rumo, não gira nada. Um pouco de altura e de inclinação no meio do voo (o arco), e assenta na parada.
+  // indices: o trecho da ROTA entre as duas paradas; inclinacao: a do meio do voo; subida: quanto ele sobe no meio.
+  const CAMINHOS = {
+    'avenida>lotes': { indices: [3, 4], duracao: 2, inclinacao: 30, subida: 0.16 },
+    'lagos>mata': { indices: [12, 34], duracao: 2.6, inclinacao: 40, subida: 0.24 },
+  };
+  function voarPelaRota(para, { indices, duracao, inclinacao, subida }) {
+    const de = { ...camera.estado };
+    // Os pontos da rota que ficam para trás da largada ou depois da chegada (cada tela enquadra a parada num lugar)
+    // saem: o drone nunca volta para pegar o caminho.
+    const [vx, vy] = [para.cx - de.cx, para.cy - de.cy];
+    const vv = vx * vx + vy * vy || 1;
+    const rota = ROTA.slice(indices[0], indices[1] + 1).map(([x, y]) => [x * P1.largura, y * P1.altura]);
+    const pts = [[de.cx, de.cy], ...rota.filter(([x, y], i) => {
+      if (rota.length > 6) return i > 0 || ((x - de.cx) * vx + (y - de.cy) * vy) / vv > 0; // a volta do lago: só a largada
+      const k = ((x - de.cx) * vx + (y - de.cy) * vy) / vv;
+      return k > 0.1 && k < 0.9;
+    }), [para.cx, para.cy]];
+    // A curva (Catmull-Rom) pelos pontos, em 240 amostras: o comprimento até cada uma e quanto a direção já virou.
+    const cr = (a, b, c, d, u) => [0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u * u * u));
+    const N = 240;
+    const am = [];
+    for (let i = 0; i <= N; i += 1) {
+      const u = (i / N) * (pts.length - 1);
+      const k = Math.min(Math.floor(u), pts.length - 2);
+      am.push(cr(pts[Math.max(0, k - 1)], pts[k], pts[k + 1], pts[Math.min(pts.length - 1, k + 2)], u - k));
+    }
+    const comp = [0];
+    const giro = [0];
+    let antes = null;
+    for (let i = 1; i <= N; i += 1) {
+      const [dx, dy] = [am[i][0] - am[i - 1][0], am[i][1] - am[i - 1][1]];
+      comp.push(comp[i - 1] + Math.hypot(dx, dy));
+      const ang = Math.atan2(dy, dx);
+      let d = antes === null ? 0 : ang - antes;
+      d = ((d + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+      giro.push(giro[i - 1] + Math.abs(d));
+      antes = ang;
+    }
+    const total = comp[N] || 1;
+    const curva = giro[N];
+    const noCaminho = (q) => {
+      const alvoL = q * total;
+      let i = 1;
+      while (i < N && comp[i] < alvoL) i += 1;
+      const f = (alvoL - comp[i - 1]) / ((comp[i] - comp[i - 1]) || 1);
+      return { x: am[i - 1][0] + (am[i][0] - am[i - 1][0]) * f, y: am[i - 1][1] + (am[i][1] - am[i - 1][1]) * f, g: curva ? (giro[i - 1] + (giro[i] - giro[i - 1]) * f) / curva : q };
+    };
+    const dr = ((((para.r - de.r) % 360) + 540) % 360) - 180;
+    const meio = (de.t + para.t) / 2;
+    const p = { t: 0 };
+    return new Promise((ok) => {
+      animacoes.push(gsap.to(p, {
+        t: 1,
+        duration: duracao,
+        ease: 'sine.inOut',
+        onUpdate: () => {
+          const q = p.t;
+          const c = noCaminho(q);
+          const arco = Math.sin(Math.PI * q);
+          // O giro segue a curva, com um quarto pelo tempo (num trecho reto não fica parado até a curva chegar).
+          const g = curva > 0.35 ? 0.75 * c.g + 0.25 * q : q;
+          camera.aplicar({
+            cx: c.x,
+            cy: c.y,
+            s: Math.exp(Math.log(de.s) + (Math.log(para.s) - Math.log(de.s)) * q) * (1 - subida * arco),
+            r: de.r + dr * g,
+            t: de.t + (para.t - de.t) * q + Math.max(0, inclinacao - meio) * arco,
+            fx: de.fx + (para.fx - de.fx) * q,
+            fy: de.fy + (para.fy - de.fy) * q,
+          });
+        },
+        onComplete: ok,
+        onInterrupt: ok,
+      }));
     });
   }
 
@@ -879,8 +990,9 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
       const id = passo.areas[0];
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'link passeio-ver';
-      b.textContent = AREAS_INFO[id].acao;
+      // Link de texto com seta (interface.css, .link-seta), não mais pílula: um botão principal só por parada.
+      b.className = 'link-seta passeio-ver';
+      b.append(textoDoLink(AREAS_INFO[id].acao));
       b.setAttribute('aria-haspopup', 'dialog');
       b.addEventListener('click', () => abrirArea(id, null, b));
       acoesEl.append(b);
@@ -969,8 +1081,7 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     vida.entrar(passo.tipo === 'mapa' ? passo.id : null);
     palco.classList.add('is-parada');
     baixarFotos(passo);
-    // Da parada filmada para o mapa, o próximo vídeo é a subida.
-    const proximo = !reduzido && passo.tipo === 'filme' && PASSOS[i + 1]?.tipo === 'mapa' ? SUBIDA : PASSOS.slice(i + 1).find((p) => p.trecho)?.trecho;
+    const proximo = PASSOS.slice(i + 1).find((p) => p.trecho)?.trecho;
     if (proximo && !filme.classList.contains('is-tocando')) prepararFilme(proximo);
   }
 
@@ -1033,9 +1144,11 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     const A = PASSOS[de];
     const B = PASSOS[para];
     if (A.tipo === 'alto') return mergulho(B, vivo);
-    if (A.tipo === 'filme' && B.tipo === 'mapa') return subida(B, vivo);
+    if (A.tipo === 'filme' && B.tipo === 'mapa') return subida(A, B, vivo);
     if (A.tipo === 'mapa' && B.tipo === 'mapa') {
       atual = para;
+      const caminho = CAMINHOS[`${A.id}>${B.id}`];
+      if (caminho && !reduzido) return voarPelaRota(enquadramento(B.camera), caminho);
       return voar(enquadramento(B.camera), { arfagem: 5 });
     }
     if (A.tipo === 'mapa' && B.tipo === 'filme') return saida(B, vivo);
@@ -1050,99 +1163,103 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
   async function mergulho(B, vivo) {
     if (B.trecho) prepararFilme(B.trecho);
     atual = indiceDe(B.id);
-    await nevoaAte(nuvens.pico, 2.6, 'sine.in', { guiar: true });
+    // A descida pelas nuvens (pedido do Samuel em 21/12: "transição horrível"). Antes eram 2,6 s descendo e quase
+    // 2 s abrindo, com uns 3 s de tela branca suja de cinza (o véu escuro do texto ficava por cima). Agora é um voo
+    // só, acelerando: o branco fecha em 1,2 s, segura no máximo 0,4 s esperando o drone, e abre do meio para fora
+    // em 1,2 s, já com a portaria voando. O véu sai com a cobertura (no ticker), então o branco fica branco.
+    await nevoaAte(nuvens.pico, 1.2, 'power2.in', { guiar: true });
     if (!vivo()) return;
     if (B.tipo === 'filme') {
       mostrarFilme(true);
       zoomFilme(1);
       const tocando = tocarFilme(B.trecho, vivo);
-      // Espera o primeiro quadro no branco (até 0,7 s) para as nuvens abrirem já com o drone voando.
-      await Promise.race([new Promise((ok) => video.addEventListener('playing', ok, { once: true })), espera(700)]);
+      // Espera o primeiro quadro no branco (até 0,4 s) para as nuvens abrirem já com o drone voando.
+      await Promise.race([new Promise((ok) => video.addEventListener('playing', ok, { once: true })), espera(400)]);
       if (!vivo()) return;
-      await nevoaAte(1, 1.8, 'power2.out');
+      await nevoaAte(1, 1.3, 'sine.out');
       await tocando;
     } else {
       camera.aplicar(enquadramento(B.camera));
-      await nevoaAte(1, 1.6, 'power2.out');
+      await nevoaAte(1, 1.3, 'sine.out');
     }
   }
 
-  // Da portaria filmada para a vista de cima: o drone sobe e olha para baixo até a estrada (vídeo gerado no
-  // Higgsfield), e o vídeo dissolve no mapa, que assenta na avenida. Sem a subida (movimento reduzido), o quadro do
-  // drone encolhe e esmaece, e o drone segue a avenida.
-  // A subida termina dentro do mapa (pedido do Samuel em 21/12: o vídeo, ainda perto da estrada, dissolvia no mapa
-  // inteiro e parecia um corte). No fim do vídeo o mapa já está no enquadramento da avenida, por baixo, e o vídeo
-  // encolhe até o pedaço da avenida que ele mostra, logo acima da portaria, na escala do mapa (o asfalto do vídeo do
-  // tamanho do asfalto do mapa), com as bordas se desfazendo e esmaecendo: a câmera sobe e a filmagem vira o mapa.
-  // ESTRADA: onde o asfalto fica no último quadro (centro x e largura, em frações do quadro de cada formato).
-  const ESTRADA = { computador: { x: 0.578, largura: 140 / 1920 }, celular: { x: 0.556, largura: 166 / 720 } };
-  const PONTO_DA_SUBIDA = [0.6895, 0.813]; // a avenida um pouco acima da portaria (no eixo dela, geometria.js)
-  function encolherNoMapa(fim) {
-    camera.aplicar(fim);
-    const f = formatoDe(SUBIDA);
-    const e = celular() ? ESTRADA.celular : ESTRADA.computador;
-    const { l, a } = camera.tela;
-    const cobre = Math.max(l / f.w, a / f.h);
-    const V = [l / 2 + (e.x - 0.5) * f.w * cobre, a / 2];
-    const naTela = ([x, y]) => camera.paraTela(x * P1.largura, y * P1.altura);
-    const Q = naTela(PONTO_DA_SUBIDA);
-    const [e1, e2] = [AREAS.avenida.eixo[3], AREAS.avenida.eixo[5]];
-    const [t1, t2] = [naTela(e1), naTela(e2)];
-    const porPx = Math.hypot(t2[0] - t1[0], t2[1] - t1[1]) / Math.hypot((e2[0] - e1[0]) * P1.largura, (e2[1] - e1[1]) * P1.altura);
-    const asfalto = AREAS.avenida.largura * P1.largura * porPx;
-    const z = Math.min(0.85, Math.max(0.06, asfalto / (e.largura * f.w * cobre)));
-    // A estrada do vídeo é vertical; a avenida na tela pode estar um pouco torta (no celular, o mapa gira diferente):
-    // a camada gira junto até ficar no ângulo dela. O ponto fixo O resolve Q = O + z·R·(V − O).
-    const giro = -Math.atan2(t2[0] - t1[0], t2[1] - t1[1]) * (180 / Math.PI);
-    const g = (giro * Math.PI) / 180;
-    const [c, sn] = [Math.cos(g), Math.sin(g)];
-    const bx = Q[0] - z * (c * V[0] - sn * V[1]);
-    const by = Q[1] - z * (sn * V[0] + c * V[1]);
-    const [m11, m12, m21, m22] = [1 - z * c, z * sn, -z * sn, 1 - z * c];
-    const det = m11 * m22 - m12 * m21;
-    const origem = [(m22 * bx - m12 * by) / det, (m11 * by - m21 * bx) / det];
-    // As bordas se desfazem antes (0,3 s, com o vídeo ainda na tela toda): assim a borda reta da camada nunca aparece
-    // sobre o mapa quando ela começa a encolher.
-    filmeCamada.classList.add('is-encolhendo');
-    const borda = new Promise((ok) => animacoes.push(gsap.timeline({ onComplete: ok, onInterrupt: ok })
-      .fromTo(filmeCamada, { '--borda': '480%' }, { '--borda': '125%', duration: 0.3, ease: 'power1.out' })
-      .to(filmeCamada, { '--borda': '100%', duration: 0.9, ease: 'power1.inOut' })));
-    const p = { z: 1, r: 0 };
-    const ponto = `${origem[0]}px ${origem[1]}px`;
-    const zoom = new Promise((ok) => animacoes.push(gsap.to(p, {
-      z, r: giro, delay: 0.22, duration: 1.5, ease: 'power2.inOut',
-      onUpdate: () => gsap.set(filmeCamada, { scale: p.z, rotation: p.r, transformOrigin: ponto }),
-      onComplete: ok, onInterrupt: ok,
-    })));
-    const some = new Promise((ok) => animacoes.push(gsap.to(filme, { opacity: 0, duration: 0.75, delay: 0.92, ease: 'power1.in', onComplete: ok, onInterrupt: ok })));
-    return Promise.all([zoom, borda, some]);
-  }
-  function soltarEncolhido() {
-    filmeCamada.classList.remove('is-encolhendo');
-    gsap.set(filmeCamada, { clearProps: '--borda', rotation: 0 });
-    zoomFilme(1);
-  }
-  async function subida(B, vivo) {
-    if (!reduzido) {
-      atual = indiceDe(B.id);
-      const fim = enquadramento(B.camera);
-      let encolhendo = null;
-      await tocarFilme(SUBIDA, vivo, { antesDoFim: [0.5, () => { if (vivo()) encolhendo = encolherNoMapa(fim); }] });
-      if (!vivo()) { soltarEncolhido(); return; }
-      await (encolhendo || encolherNoMapa(fim));
-      soltarEncolhido();
+  // Da portaria filmada para a vista de cima (pedido do Samuel em 21/12). Antes tocava uma subida gerada no
+  // Higgsfield, que terminava numa estrada de terra com uma lagoa que não existe ali. Agora não há vídeo: o último
+  // quadro de verdade da portaria vira uma placa, e o mapa entra por baixo já no mesmo lugar: o prédio da portaria
+  // embaixo do pino do vídeo, o drone inclinado como no quadro e um pouco virado. As bordas da placa se desfazem (uma
+  // cópia de borda esfumada, por baixo do quadro, aparece quando ele esmaece) e o drone sobe, endireita e gira só um
+  // pouco até o rumo da avenida (casar a entrada do quadro com a avenida pedia meia volta na tela deitada, e a placa
+  // girando tanto parecia uma foto rodando). A placa vai presa no chão (no prédio da portaria), encolhe até a escala do
+  // mapa e some entre 30% e 80% do voo. Só transform e opacidade, nada de máscara animada.
+  // ASFALTO_NO_PINO: a largura do asfalto na altura do pino, no -fim.webp da chegada, em fração da largura do quadro.
+  const ASFALTO_NO_PINO = { computador: 90 / 1920, celular: 105 / 720 };
+  const entre = (a, b, x) => suave(limitar((x - a) / (b - a), 0, 1)); // de 0 a 1, suave, enquanto x vai de a a b
+  async function subida(A, B, vivo) {
+    atual = indiceDe(B.id);
+    const fim = enquadramento(B.camera);
+    const t = A.trecho;
+    const marca = t?.marcas?.find((m) => m.id === 'portaria');
+    if (reduzido || !marca || !AREAS.portaria?.ancora) {
+      // Movimento reduzido: o quadro do drone encolhe e esmaece, e o drone segue a avenida.
+      const ponto = enquadramento('portaria');
+      camera.aplicar({ ...ponto, s: ponto.s * 1.3 });
+      await Promise.all([opacidade(filme, 0, 1.1), zoomFilmeAte(0.88, null, 1.1, 'power1.out')]);
       if (!vivo()) return;
       mostrarFilme(false);
+      zoomFilme(1);
+      await voar(fim, { arfagem: 6, rho: 1.2 });
       return;
     }
-    const ponto = enquadramento('portaria');
-    camera.aplicar({ ...ponto, s: ponto.s * 1.3 });
-    atual = indiceDe(B.id);
-    await Promise.all([opacidade(filme, 0, 1.1), zoomFilmeAte(0.88, null, 1.1, 'power1.out')]);
+    const f = formatoDe(t);
+    const { l, a, dpr } = camera.tela;
+    const pino = pontoDoFilme(celular() ? marca.celular : marca.computador, f);
+    const ancora = [AREAS.portaria.ancora[0] * P1.largura, AREAS.portaria.ancora[1] * P1.altura];
+    // A escala em que o asfalto do mapa (27 px da Prévia 1) fica da largura do asfalto do quadro, com o mesmo teto
+    // de densidade das paradas (camada maior estourava a memória do Safari do iPad no site do shopping).
+    const cobre = Math.max(l / f.w, a / f.h);
+    const asfaltoTela = (celular() ? ASFALTO_NO_PINO.celular : ASFALTO_NO_PINO.computador) * f.w * cobre;
+    const asfaltoMundo = AREAS.avenida.largura * P1.largura;
+    const inicio = camera.ajustar({
+      cx: ancora[0], cy: ancora[1], fx: pino[0], fy: pino[1], r: fim.r - 22, t: 34,
+      s: Math.min(asfaltoTela / asfaltoMundo, 2.4 / (dpr || 1)),
+    });
+    camera.aplicar(inicio);
+    // Quanto 1 px do mundo vale na tela, em volta da âncora (com a inclinação, cada ponto da tela tem a sua escala).
+    const local = (e) => {
+      const p = camera.paraTela(ancora[0], ancora[1], e);
+      const q = camera.paraTela(ancora[0] + 40, ancora[1], e);
+      const w = camera.paraTela(ancora[0], ancora[1] + 40, e);
+      return { p, escala: (Math.hypot(q[0] - p[0], q[1] - p[1]) + Math.hypot(w[0] - p[0], w[1] - p[1])) / 80, giro: Math.atan2(q[1] - p[1], q[0] - p[0]) * (180 / Math.PI) };
+    };
+    const de = local(camera.estado);
+    const sobra = asfaltoTela / (asfaltoMundo * de.escala); // quanto o quadro está mais perto que o mapa
+    placa.src = quadro.currentSrc || quadro.src;
+    gsap.set(placa, { opacity: 1 });
+    const origem = `${pino[0].toFixed(1)}px ${pino[1].toFixed(1)}px`;
+    const borda = opacidade(quadro, 0, 0.45, 'power1.out');
+    await voar(fim, {
+      duracao: 1.8,
+      ease: 'power2.inOut',
+      rho: 0.45,
+      aCada: (e, p) => {
+        const agora = local(e);
+        const encolhe = (agora.escala / de.escala) / (1 + (sobra - 1) * entre(0.05, 0.85, p));
+        gsap.set(filmeCamada, {
+          x: agora.p[0] - de.p[0], y: agora.p[1] - de.p[1], rotation: agora.giro - de.giro, scale: encolhe, transformOrigin: origem,
+        });
+        filme.style.opacity = (1 - entre(0.3, 0.8, p)).toFixed(3);
+        // O aviso troca quando a placa (filmagem) começa a sumir e o mapa (ilustrativo) passa a ocupar a tela.
+        if (p >= 0.3 && aviso.textContent !== AVISOS.render) aviso.textContent = AVISOS.render;
+      },
+    });
+    await borda;
+    gsap.set(filmeCamada, { clearProps: 'x,y,rotation' });
+    gsap.set([quadro, placa], { clearProps: 'opacity' });
+    placa.removeAttribute('src');
+    zoomFilme(1);
     if (!vivo()) return;
     mostrarFilme(false);
-    zoomFilme(1);
-    await voar(enquadramento(B.camera), { arfagem: 6, rho: 1.2 });
   }
 
   // A saída: o drone volta à rotatória, vira para a estrada e entra na filmagem de verdade. A filmagem começa a
@@ -1156,14 +1273,55 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
       if (entrou || !vivo()) return;
       atual = indiceDe(B.id);
       mostrarFilme(true);
-      gsap.set(filme, { opacity: 0 });
       const tocando = tocarFilme(B.trecho, vivo);
-      entrou = opacidade(filme, 1, 0.9).then(() => tocando);
+      if (reduzido || !onda) {
+        gsap.set(filme, { opacity: 0 });
+        entrou = opacidade(filme, 1, 0.9).then(() => tocando);
+        return;
+      }
+      entrou = ondasSeAbrem().then(() => tocando);
     };
     await voar({ ...ponto, r: CAMERA.portaria?.rumoSaida ?? ponto.r + 180, s: ponto.s * 1.2 }, { arfagem: 6, rho: 1.3, quando: [0.7, entrar] });
     if (!vivo()) return;
     entrar();
     await entrou;
+  }
+
+  // As ondas sobem pela tela e o drone aparece atrás delas (a máscara e as linhas estão no passeio.css, .is-onda).
+  // y: onde a borda do filme está (de logo abaixo da tela até logo acima); o quadro anda o contrário e fica parado.
+  // As linhas saem juntas da borda e se abrem (a de baixo fica até 30 px para trás) enquanto sobem.
+  function ondasSeAbrem() {
+    const { a } = camera.tela;
+    const h = parseFloat(getComputedStyle(palco).getPropertyValue('--onda')) || 56;
+    const linhas = [...onda.children];
+    filme.classList.add('is-onda');
+    onda.classList.add('is-visivel');
+    aviso.textContent = AVISOS.render; // o mapa ainda ocupa a tela; vira "Imagem real" quando a onda passa do meio
+    const p = { v: 0 };
+    const pintar = () => {
+      if (p.v >= 0.5 && aviso.textContent !== AVISOS.filmagem) aviso.textContent = AVISOS.filmagem;
+      const y = (a + h) * (1 - p.v);
+      gsap.set(filme, { y });
+      gsap.set(filmeCamada, { y: -y });
+      linhas.forEach((el, i) => gsap.set(el, { y: y + i * 15 * Math.sin(Math.PI * Math.min(1, p.v * 1.15)) }));
+    };
+    pintar();
+    return new Promise((ok) => {
+      animacoes.push(gsap.to(p, {
+        v: 1,
+        duration: 1.15,
+        ease: 'power2.inOut',
+        onUpdate: pintar,
+        onComplete: fim,
+        onInterrupt: fim,
+      }));
+      function fim() {
+        filme.classList.remove('is-onda');
+        onda.classList.remove('is-visivel');
+        gsap.set([filme, filmeCamada, ...linhas], { clearProps: 'y' });
+        ok();
+      }
+    });
   }
 
   // Voltando: o caminho mais curto e rápido.
@@ -1274,6 +1432,10 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     if (nevoa < 0.999 || nevoa !== nevoaDesenhada) {
       nuvens.desenhar(nevoa, agora / 1000);
       nevoaDesenhada = nevoa;
+      // O véu escuro do texto (que fica por cima das nuvens) sai na mesma medida em que o branco cobre a tela:
+      // antes, no meio das nuvens, a faixa escura de baixo sujava o branco e a tela parecia cinza (pedido de 21/12).
+      const cob = nuvens.cobertura(nevoa);
+      if (veu && cob !== veuCoberto) { veu.style.opacity = cob > 0.001 ? (1 - cob).toFixed(3) : ''; veuCoberto = cob; }
     }
     pairar(agora);
     if (marcasSujas) desenharMarcas();
@@ -1299,8 +1461,6 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
         delay: Math.max(0.05, 2.3 - performance.now() / 1000), clearProps: 'opacity,transform',
       });
     }
-    const filmeAbertura = prepararVideoAbertura();
-    const escorvado = filmeAbertura ? escorvar(videoAbertura, 6000) : Promise.resolve(false);
     await Promise.race([Promise.all([carregada(p1), carregada(sateliteImg)]), espera(4500)]);
     if (!introducao) return;
     // O alfinete na tela (a imagem cobre a tela com object-fit: cover) e até onde aproximar sem borrar demais.
@@ -1312,124 +1472,51 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     const py = (a - h * k) / 2 + PINO_COSTA[1] * h * k;
     const aproximar = limitar(3.2 / (k * (devicePixelRatio || 1)), 1.6, 4);
     const atraso = comAbertura ? Math.max(0.3, 3.3 - performance.now() / 1000) : 0.6; // a cortina sobe em 2,15 s (abertura.css)
-    const inicio = performance.now();
-    // O vídeo precisa ter começado a carregar até a cortina subir (com 1,5 s de folga); senão, a abertura em imagem.
-    const comVideo = await Promise.race([escorvado, espera((atraso + 1.5) * 1000).then(() => false)]);
-    await espera(Math.max(0, atraso * 1000 - (performance.now() - inicio)));
-    const foi = comVideo && await aberturaComVideo({ l, a, k, h, ...filmeAbertura });
-    if (!foi) {
-      soltarVideoAbertura();
-      await aberturaEmImagem(px, py, aproximar);
-    }
+    await espera(atraso * 1000);
+    if (!introducao) return;
+    await aberturaPelasNuvens(px, py, aproximar);
     satelite.hidden = true;
-    soltarVideoAbertura();
-    gsap.set([satelite, videoAbertura], { clearProps: 'opacity' });
+    gsap.set(satelite, { clearProps: 'opacity' });
     gsap.set(sateliteImg, { clearProps: 'transform,transformOrigin' });
-    gsap.set([navegacao, dica, nuvensCanvas, bruma], { clearProps: 'opacity' });
+    gsap.set([navegacao, dica, nuvensCanvas], { clearProps: 'opacity' });
     animacoes = [];
     introducao = false;
     // Se a tela mudou de tamanho (ou girou) durante a abertura, a chegada é enquadrada de novo no tamanho novo.
     if (remontarDepois) { remontarDepois = false; montarParada(0); }
     chegar(0, { textoNaTela: true });
   }
-  // A abertura em imagem (a de antes do vídeo, e a reserva dele): a costa aproxima no alfinete, some numa bruma
-  // branca e o condomínio aparece embaixo.
-  function aberturaEmImagem(px, py, aproximar) {
-    const escala = Math.max(aproximar, (Number(gsap.getProperty(sateliteImg, 'scale')) || 1) * 1.3);
+  // A abertura, da costa ao condomínio, toda em código (pedido do Samuel em 21/12: "transição horrível"). Antes era um
+  // vídeo do Higgsfield de 5 MB que ficava cinza perto dos 3 s e pulava para uma fazenda, e a dissolução de 0,8 s no
+  // mapa mostrava as duas grades ao mesmo tempo. Agora é um "Powers of Ten" de uns 3,6 s, com as nuvens do próprio
+  // site (passeio-nuvens.js):
+  //   1. a costa aproxima no alfinete, acelerando, e o alfinete vai para o meio da tela (0 a 2 s);
+  //   2. as nuvens passam em camadas e fecham o branco (o mesmo voo da descida até a portaria, do 0 ao pico);
+  //   3. debaixo do branco inteiro a costa sai e o condomínio já está lá, sem fusão (nada de grade dupla);
+  //   4. as nuvens abrem do meio para fora (pico a 1) e a câmera assenta na vista de cima (de 1,12 para 1);
+  //   5. as nuvens paradas do alto voltam devagar e o texto entra.
+  // O véu escuro do texto sai com a cobertura (no ticker), então o branco fica branco.
+  function aberturaPelasNuvens(px, py, aproximar) {
+    const { l, a } = camera.tela;
+    const alto = camera.ajustar(enquadramento('alto'));
+    const escala = Math.max(aproximar * 1.35, (Number(gsap.getProperty(sateliteImg, 'scale')) || 1) * 1.5);
+    const n = { v: 0 };
+    const passa = () => { nevoa = n.v; };
     const tl = gsap.timeline();
     tl.set(sateliteImg, { transformOrigin: `${px.toFixed(1)}px ${py.toFixed(1)}px` })
-      .to(sateliteImg, { scale: escala, duration: 2.6, ease: 'power2.in' }, 0)
-      .to(bruma, { opacity: 1, duration: 1.2, ease: 'power1.in' }, 1.35)
-      .add(() => { satelite.hidden = true; gsap.set(nuvensCanvas, { opacity: 1 }); }, 2.6)
-      .to(bruma, { opacity: 0, duration: 1.2, ease: 'power2.out' }, 2.65)
-      .fromTo(filhosTexto(), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, ease: 'power4.out', stagger: 0.09 }, 3.05)
-      .to([navegacao, dica], { opacity: 1, duration: 0.6, ease: 'power1.out' }, 3.4);
+      .to(sateliteImg, { scale: escala, x: l / 2 - px, y: a / 2 - py, duration: 2, ease: 'power2.in' }, 0)
+      .to(nuvensCanvas, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 0.55)
+      .to(n, { v: nuvens.pico, duration: 1.4, ease: 'power1.in', onUpdate: passa }, 0.6)
+      .add(() => { satelite.hidden = true; camera.aplicar({ ...alto, s: alto.s * 1.12 }); }, 2)
+      .to(n, { v: 1, duration: 1.3, ease: 'sine.out', onUpdate: passa }, 2.05)
+      .add(() => { voar(alto, { duracao: 1.6, ease: 'power2.out', rho: 0.5 }); }, 2.05)
+      .fromTo(filhosTexto(), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, ease: 'power4.out', stagger: 0.09 }, 2.7)
+      .to([navegacao, dica], { opacity: 1, duration: 0.6, ease: 'power1.out' }, 3)
+      // As nuvens abertas somem de vez e as paradas do alto (o progresso 0) voltam, sem salto.
+      .set(nuvensCanvas, { opacity: 0 }, 3.36)
+      .add(() => { n.v = 0; nevoa = 0; }, 3.36)
+      .to(nuvensCanvas, { opacity: 1, duration: 0.9, ease: 'power1.inOut' }, 3.4);
     animacoes.push(tl);
     return new Promise((ok) => tl.eventCallback('onComplete', ok));
-  }
-
-  // O vídeo da abertura (ferramentas/transicoes.mjs, gerado no Higgsfield): a costa do satélite, a descida pelas
-  // nuvens e a vista de cima do condomínio. Fica de fora com economia de dados ou rede 2G, e quando não começa a
-  // tempo: aí vale a abertura em imagem.
-  const videoAbertura = satelite?.querySelector('video');
-  function prepararVideoAbertura() {
-    const c = navigator.connection;
-    if (!videoAbertura || c?.saveData || /2g/.test(c?.effectiveType || '')) return null;
-    // [largura, altura]: o quadro do vídeo mostra 864 px de altura da Prévia 2, centrado no alfinete.
-    const [vw, vh, tipo] = celular() ? [720, 1280, '720x1280'] : [1920, 1080, '1080'];
-    videoAbertura.src = `${import.meta.env.BASE_URL}video/abertura-${tipo}.mp4?v=1`;
-    videoAbertura.preload = 'auto';
-    videoAbertura.load();
-    return { vw, vh };
-  }
-  function soltarVideoAbertura() {
-    if (!videoAbertura?.getAttribute('src')) return;
-    try { videoAbertura.pause(); } catch (erro) { /* segue */ }
-    videoAbertura.removeAttribute('src');
-    videoAbertura.load();
-  }
-  // Toca o vídeo um instante, escondido, e volta ao começo: o Safari só carrega de verdade depois de um play().
-  function escorvar(v, prazo) {
-    return new Promise((ok) => {
-      let feito = false;
-      const fim = (sim) => {
-        if (feito) return;
-        feito = true;
-        clearTimeout(relogio);
-        v.removeEventListener('playing', tocou);
-        ok(sim);
-      };
-      const tocou = () => {
-        try { v.pause(); v.currentTime = 0; } catch (erro) { /* segue */ }
-        fim(true);
-      };
-      const relogio = setTimeout(() => fim(false), prazo);
-      v.addEventListener('playing', tocou);
-      v.addEventListener('error', () => fim(false), { once: true });
-      try { v.play()?.catch?.(() => fim(false)); } catch (erro) { fim(false); }
-    });
-  }
-  // No celular a imagem da costa mostra mais que o vídeo: ela aproxima até o enquadramento dele e só então o vídeo
-  // entra, por cima, no mesmo ponto. No computador os dois já coincidem. Perto do fim, o vídeo dissolve no mapa.
-  async function aberturaComVideo({ l, a, k, h, vw, vh }) {
-    const v = videoAbertura;
-    const z = (Math.max(l / vw, a / vh) * (vh / 864)) / k;
-    const oy = a / 2 + (1375 - h / 2) * k; // o centro do vídeo: a linha 1375 da Prévia 2
-    gsap.set(sateliteImg, { transformOrigin: `${(l / 2).toFixed(1)}px ${oy.toFixed(1)}px` });
-    if (z > 1.04) {
-      await new Promise((ok) => animacoes.push(gsap.to(sateliteImg, {
-        scale: z, duration: 0.6 + 0.5 * Math.log2(z), ease: 'power1.in', onComplete: ok, onInterrupt: ok,
-      })));
-    }
-    const comecou = await new Promise((ok) => {
-      const relogio = setTimeout(() => ok(false), 1500);
-      v.addEventListener('playing', () => { clearTimeout(relogio); ok(true); }, { once: true });
-      try { v.currentTime = 0; } catch (erro) { /* segue */ }
-      v.playbackRate = 1;
-      try { v.play()?.catch?.(() => { clearTimeout(relogio); ok(false); }); } catch (erro) { ok(false); }
-    });
-    if (!comecou) return false;
-    animacoes.push(gsap.to(v, { opacity: 1, duration: 0.25, ease: 'none' }));
-    // Até faltar 0,75 s (ou o vídeo travar por 1,5 s).
-    await new Promise((ok) => {
-      let ultimo = -1;
-      let parado = 0;
-      const vigia = setInterval(() => {
-        const t = v.currentTime;
-        if (v.ended || t >= (v.duration || 5) - 0.75) { clearInterval(vigia); ok(); return; }
-        if (t > ultimo || document.hidden) { ultimo = t; parado = 0; return; }
-        parado += 100;
-        if (parado >= 1500) { clearInterval(vigia); ok(); }
-      }, 100);
-    });
-    const tl = gsap.timeline();
-    tl.to(satelite, { opacity: 0, duration: 0.8, ease: 'power1.inOut' }, 0)
-      .to(nuvensCanvas, { opacity: 1, duration: 0.8, ease: 'power1.inOut' }, 0)
-      .fromTo(filhosTexto(), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, ease: 'power4.out', stagger: 0.09 }, 0.5)
-      .to([navegacao, dica], { opacity: 1, duration: 0.6, ease: 'power1.out' }, 0.85);
-    animacoes.push(tl);
-    await new Promise((ok) => tl.eventCallback('onComplete', ok));
-    return true;
   }
   function carregada(img) {
     if (!img || (img.complete && img.naturalWidth)) return Promise.resolve();
@@ -1493,7 +1580,6 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     if (introducao) {
       if (direcao > 0) {
         animacoes.forEach((x) => x.timeScale(3));
-        if (videoAbertura && !videoAbertura.paused) videoAbertura.playbackRate = 2;
       }
       return;
     }
@@ -1798,4 +1884,12 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     get parada() { return PASSOS[atual].id; },
     get passos() { return PASSOS.map((p) => p.id); },
   };
+}
+
+// O texto de um .link-seta fica num span, para o sublinhado ter a largura das letras e a seta ficar fora dele.
+function textoDoLink(texto) {
+  const t = document.createElement('span');
+  t.className = 'link-seta-texto';
+  t.textContent = texto;
+  return t;
 }

@@ -95,12 +95,14 @@ html.com-zoom .ficha-imagem { touch-action: pan-x pan-y pinch-zoom; }
   min-height: 44px;
   padding: 0 20px 0 14px;
   border: 1px solid rgb(251 248 242 / 0.28);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-botao, 6px); /* o canto e o rótulo dos botões desde a noite de 21/12 */
   background: rgb(6 22 15 / 0.42);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
   color: var(--espuma-50);
-  font: 600 15px/1 var(--font-text);
+  font: 600 13px/1 var(--font-text);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
   transition: background-color 250ms var(--curva-saida), border-color 250ms var(--curva-saida), transform 150ms var(--curva-saida);
 }

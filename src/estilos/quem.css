@@ -81,10 +81,12 @@
   min-height: 44px;
   padding: 0 18px 0 14px;
   border: 1px solid rgb(251 248 242 / 0.3);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-botao, 6px); /* o canto dos botões desde a noite de 21/12 */
   background: rgb(8 30 19 / 0.72);
   color: var(--espuma-50);
-  font: 600 15px/1 var(--font-text);
+  font: 600 13px/1 var(--font-text);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
   transition: background-color 250ms var(--curva-saida), transform var(--duracao-toque) var(--curva-saida);
 }
@@ -117,3 +119,14 @@
   .quem-casa-quadro { max-height: calc(100svh - var(--barra-altura) - 120px); aspect-ratio: 4 / 5; }
   .quem-casa-quadro img, .quem-casa-video { height: 100%; }
 }
+
+/* O "30" em rolo (quem.js, contarComoRolo): cada coluna tem a largura do algarismo final (a reserva, invisível) e a
+   fita de algarismos corre por cima dela, recortada um pouco dentro da linha (os algarismos da Fraunces vão de
+   0,1 a 0,9 da linha; assim o que passa não encosta nas linhas de cima e de baixo). O recorte deixa sobrar para os lados (os
+   algarismos que passam podem ser mais largos que o final) e é fixo: só a fita se move, com transform. */
+.quem-30.is-rolo { white-space: nowrap; }
+.quem-rolo-col { position: relative; display: inline-block; clip-path: inset(0.08em -0.45em 0.06em); }
+.quem-rolo-reserva { visibility: hidden; }
+.quem-rolo-fita { position: absolute; top: 0; left: -0.5em; right: -0.5em; text-align: center; will-change: transform; }
+.quem-rolo-fita > span { display: block; line-height: 1.12; }
+.quem-rolo { user-select: none; }

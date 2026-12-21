@@ -84,7 +84,8 @@
 .mapa-so-aberto, .is-aberto .mapa-so-voo { display: none; }
 .is-aberto .mapa-so-aberto { display: inline; }
 .mapa-controles { display: flex; gap: 6px; }
-/* O botão que mostra os nomes das ruas: na cor de ação, como o "Ver de perto" do passeio, e pulsando até ser usado. */
+/* O botão que mostra os nomes das ruas: o botão de ação do site (chapado, canto de 6 px, caixa alta pequena). Desde
+   a noite de 21/12 ele chama o toque duas vezes quando o mapa abre e para (o pulso sem fim era "cara de IA"). */
 .mapa-ruas-botao {
   display: inline-flex;
   align-items: center;
@@ -92,26 +93,27 @@
   min-height: 48px;
   padding: 0 20px 0 16px;
   border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--acao);
-  color: var(--mata-900);
-  font: 700 16px/1 var(--font-text);
+  border-radius: var(--radius-botao, 6px);
+  background: var(--botao-fundo, var(--acao));
+  color: var(--botao-tinta, var(--mata-900));
+  font: 600 13px/1 var(--font-text);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 8px 22px rgb(0 0 0 / 0.22);
   transition: background-color 200ms var(--curva-saida), transform 150ms var(--curva-saida);
 }
 .mapa-ruas-botao svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .mapa-ruas-botao[aria-pressed='true'] { background: var(--areia-100); }
 @media (prefers-reduced-motion: no-preference) {
-  .mapa-cena.is-aberto .mapa-ruas-botao[aria-pressed='false'] { animation: ruas-chama 2.4s ease-in-out 1.2s infinite; }
+  .mapa-cena.is-aberto .mapa-ruas-botao[aria-pressed='false'] { animation: ruas-chama 1.8s ease-in-out 1.2s 2; }
 }
 @keyframes ruas-chama {
-  0%, 100% { box-shadow: 0 8px 22px rgb(0 0 0 / 0.22), 0 0 0 0 rgb(216 156 48 / 0.6); }
-  55% { box-shadow: 0 8px 22px rgb(0 0 0 / 0.22), 0 0 0 12px rgb(216 156 48 / 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgb(216 156 48 / 0.6); }
+  55% { box-shadow: 0 0 0 12px rgb(216 156 48 / 0); }
 }
-@media (hover: hover) { .mapa-ruas-botao:hover { background: #e3aa40; } .mapa-ruas-botao[aria-pressed='true']:hover { background: #fff; } }
-.mapa-ruas-botao:active { transform: scale(0.97); }
+@media (hover: hover) { .mapa-ruas-botao:hover { background: var(--botao-fundo-hover, #c9912d); } .mapa-ruas-botao[aria-pressed='true']:hover { background: #e6dccb; } }
+.mapa-ruas-botao:active { transform: scale(0.98); }
 .mapa-ruas-botao:focus-visible { outline-color: var(--tronco-500); }
 .mapa-botao {
   min-width: 48px;
