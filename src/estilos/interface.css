@@ -6,9 +6,6 @@
    3. Botões: o de ação continua laranja e ganha a seta num círculo (ou a seta de "sai do site" nos links externos);
       os secundários são todos a mesma pílula translúcida do "Voltar ao passeio". */
 :root {
-  --raio-campo: 14px;
-  --raio-cartao: 20px;
-  --raio-painel: 28px;
   --vidro-escuro: rgb(6 22 15 / 0.42);
   --vidro-linha: rgb(251 248 242 / 0.22);
   --vidro-desfoque: blur(18px) saturate(1.4);
@@ -243,7 +240,7 @@
 /* ================= Painéis e cartões translúcidos, de cantos macios ================= */
 .mapa-intro, .mapa-cartao, .formulario {
   border: 1px solid var(--vidro-linha);
-  border-radius: var(--raio-painel);
+  border-radius: var(--radius-painel);
   background: linear-gradient(150deg, rgb(244 237 225 / 0.1), rgb(244 237 225 / 0.03)), rgb(7 30 44 / 0.42);
   -webkit-backdrop-filter: var(--vidro-desfoque);
   backdrop-filter: var(--vidro-desfoque);
@@ -259,7 +256,7 @@
 .mapa-voo.is-direto .mapa-intro { left: auto; right: auto; margin: 0 var(--margem); }
 .mapa-legenda {
   border: 1px solid var(--vidro-linha);
-  border-radius: var(--raio-cartao);
+  border-radius: var(--radius-cartao);
   background: rgb(7 30 44 / 0.5);
   -webkit-backdrop-filter: var(--vidro-desfoque);
   backdrop-filter: var(--vidro-desfoque);
@@ -285,7 +282,7 @@
   .mapa-intro { left: var(--margem); right: auto; bottom: var(--space-6); }
   .mapa-painel {
     border: 1px solid var(--vidro-linha);
-    border-radius: var(--raio-painel);
+    border-radius: var(--radius-painel);
     background: linear-gradient(150deg, rgb(244 237 225 / 0.1), rgb(244 237 225 / 0.03)), rgb(7 30 44 / 0.42);
     -webkit-backdrop-filter: var(--vidro-desfoque);
     backdrop-filter: var(--vidro-desfoque);
@@ -295,7 +292,7 @@
   .mapa-legenda { border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
-  .mapa-intro, .mapa-painel { padding: var(--space-3); border-radius: var(--raio-cartao); }
+  .mapa-intro, .mapa-painel { padding: var(--space-3); border-radius: var(--radius-cartao); }
 }
 
 /* Visita: o formulário num cartão de vidro sobre os ipês. */
@@ -305,13 +302,13 @@
 }
 @media (max-width: 559px) { .formulario { padding: var(--space-4); } }
 .campo-entrada {
-  border-radius: var(--raio-campo);
+  border-radius: var(--radius-campo);
   box-shadow: inset 0 0 0 1px rgb(15 59 37 / 0.08);
   transition: box-shadow 220ms var(--curva-saida);
 }
 .campo-entrada::placeholder { color: rgb(15 59 37 / 0.42); }
 .campo-entrada:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--tronco-500); }
-.previa { border-radius: var(--raio-cartao); background: rgb(4 16 10 / 0.4); box-shadow: inset 0 0 0 1px rgb(244 237 225 / 0.1); }
+.previa { border-radius: var(--radius-cartao); background: rgb(4 16 10 / 0.4); box-shadow: inset 0 0 0 1px rgb(244 237 225 / 0.1); }
 
 /* Chaves e opções: contorno fino e a marca de escolhido. */
 .chave, .opcao span {
@@ -344,15 +341,15 @@
 }
 
 /* Ficha: os cartões (convite, anterior e próxima) e as miniaturas sem quina viva. */
-.ficha-convite { border-radius: var(--raio-painel); padding: var(--space-5); }
-.ficha-nav-botao { border-radius: var(--raio-cartao); }
+.ficha-convite { border-radius: var(--radius-painel); padding: var(--space-5); }
+.ficha-nav-botao { border-radius: var(--radius-cartao); }
 .ficha-miniatura, .ficha-miniatura img { border-radius: 10px; }
 .ficha-onde-mapa { border-radius: 8px; overflow: hidden; }
 
 /* Aviso de cookies. */
-.cookies { border-radius: var(--raio-painel) var(--raio-painel) 0 0; }
+.cookies { border-radius: var(--radius-painel) var(--radius-painel) 0 0; }
 .cookies-botao { box-shadow: 0 6px 16px -10px rgb(7 28 43 / 0.6); }
-@media (min-width: 700px) { .cookies { border-radius: var(--raio-painel); } }
+@media (min-width: 700px) { .cookies { border-radius: var(--radius-painel); } }
 
 @media (prefers-reduced-motion: reduce) {
   .botao, .chave, .opcao span, .menu-lista a, .botao::after { transition-duration: 1ms; }

@@ -493,3 +493,13 @@ html.js:not(.passeio-pronto) .passeio-texto > *,
 html.js:not(.passeio-pronto) .passeio-paradas,
 html.js:not(.passeio-pronto) .passeio-dica { opacity: 0; animation: passeio-sem-script 0s linear 5s forwards; }
 @keyframes passeio-sem-script { to { opacity: 1; } }
+
+/* Tela grande em pé (iPad Pro 1024×1366 e maiores): mantém o layout do computador, mas o texto acompanha a altura,
+   que é o dobro da de um notebook (antes o título ficava com 47 px e a fala com 18). */
+@media (min-width: 1024px) and (orientation: portrait) and (min-height: 1200px) {
+  .passeio-texto { width: min(46rem, 54vw); bottom: calc(var(--space-7) + 8px); gap: var(--space-4); }
+  .passeio-numero { font-size: 16px; }
+  .passeio-titulo { font-size: min(6vw, 84px); }
+  .passeio-texto[data-parada='chegada'] .passeio-titulo { font-size: min(8.4vw, 116px); }
+  .passeio-fala { font-size: 21px; max-width: 36ch; }
+}

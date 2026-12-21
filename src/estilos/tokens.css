@@ -37,8 +37,11 @@
   --space-8: 120px; /* Entre capítulos no celular. */
   --space-9: 200px; /* Entre capítulos no computador. */
   --margem-celular: 20px; /* As duas margens laterais no celular. As mesmas em toda a página. */
-  --radius-0: 0; /* Renders, maquete, campos e painéis: tudo quadrado. */
-  --radius-pill: 999px; /* Só botões e chaves (dia/noite, som). Uma forma de botão no site inteiro. */
+  --radius-0: 0; /* Renders e maquete: a foto fica com a quina reta. */
+  --radius-campo: 14px; /* Campos do formulário. */
+  --radius-cartao: 20px; /* Cartões menores: prévia da mensagem, legenda do mapa, placas anterior e próxima da ficha. */
+  --radius-painel: 28px; /* Painéis de vidro: texto do mapa, cartão da rua, formulário, convite da ficha, aviso de cookies. */
+  --radius-pill: 999px; /* Botões e chaves. */
   --duracao-toque: 160ms; /* Resposta a toque e hover em botões. */
   --duracao-entrada: 700ms; /* Entrada de título, texto e imagem de cada capítulo, com 80ms entre eles. */
   --duracao-render: 900ms; /* Troca de render no palco dividido (fusão lenta). */
