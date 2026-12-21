@@ -32,7 +32,10 @@ h1, h2, h3, p { margin: 0; }
 ::selection { background: var(--tronco-500); color: var(--mata-900); }
 
 /* Os cinco tamanhos do site: display (o nome), capitulo, titulo (e os números), corpo e nota.
-   Instrument Serif (par da Instrument Sans dos textos), caixa normal e espaço quase natural: a serifa já é estreita. */
+   Fraunces na versão macia (SOFT 100) e com as letras soltas (WONK 1): pontas arredondadas como as do letreiro
+   do logo e curvas de folha e de onda. O tamanho óptico se ajusta sozinho (opsz). Caixa normal. */
+.display, .capitulo, .titulo, .menu-lista a, .passeio-titulo, .ficha-titulo, .ficha-kicker-num, .ficha-contador,
+.ficha-convite-titulo, .ficha-nav-nome { font-variation-settings: 'SOFT' 100, 'WONK' 1; font-optical-sizing: auto; }
 .display {
   font: 400 min(16vw, 10svh)/0.92 var(--font-display);
   letter-spacing: -0.02em;
@@ -42,8 +45,8 @@ h1, h2, h3, p { margin: 0; }
   letter-spacing: -0.015em;
 }
 .titulo {
-  font: 400 30px/1.1 var(--font-display);
-  letter-spacing: -0.005em;
+  font: 400 28px/1.12 var(--font-display);
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 .corpo {

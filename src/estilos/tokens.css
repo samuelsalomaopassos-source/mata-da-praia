@@ -45,7 +45,7 @@
   --duracao-abertura: 1600ms; /* Abertura com o logo se montando. Só na primeira visita. */
   --curva-saida: cubic-bezier(0.22, 1, 0.36, 1); /* Entradas e respostas: começa rápido e pousa devagar. */
   --curva-mare: cubic-bezier(0.65, 0, 0.35, 1); /* Movimentos de ida e volta: ondas, troca de capítulo, câmera. */
-  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-display: "Fraunces", Georgia, serif;
   --font-text: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --text-gigante: 300 240px/0.84 var(--font-display); /* Só MATA e PRAIA no início, em caixa alta. No celular, 22vw; no computador, 17vw até 240px. */
   --tracking-gigante: -0.03em;
@@ -62,17 +62,10 @@
 }
 
 @font-face {
-  font-family: "Instrument Serif";
-  src: url("/fonts/InstrumentSerif-Regular.woff2") format("woff2");
-  font-weight: 400;
+  font-family: "Fraunces";
+  src: url("/fonts/Fraunces-Variable.woff2") format("woff2");
+  font-weight: 100 900;
   font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("/fonts/InstrumentSerif-Italic.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
   font-display: swap;
 }
 @font-face {

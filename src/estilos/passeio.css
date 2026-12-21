@@ -286,8 +286,8 @@ button.seta { cursor: pointer; font: inherit; }
 .passeio-menu { display: inline-flex; align-items: center; gap: 10px; }
 .passeio-menu::before { content: ''; width: 36px; height: 1px; background: currentColor; opacity: 0.7; }
 .passeio-titulo {
-  font: 400 min(11vw, 48px, 7.5svh)/1.02 var(--font-display);
-  letter-spacing: -0.01em;
+  font: 400 min(10vw, 44px, 7svh)/1.04 var(--font-display);
+  letter-spacing: -0.018em;
   text-wrap: balance;
 }
 .passeio-fala {
@@ -302,14 +302,14 @@ button.seta { cursor: pointer; font: inherit; }
 .passeio-titulo,
 .passeio-fala { text-shadow: 0 1px 2px rgb(7 24 16 / 0.6), 0 2px 18px rgb(7 24 16 / 0.55); }
 .passeio-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 4px; }
-.passeio-texto[data-parada='chegada'] .passeio-titulo { font-size: min(15vw, 72px, 10svh); }
+.passeio-texto[data-parada='chegada'] .passeio-titulo { font-size: min(13.5vw, 62px, 9svh); }
 /* Texto no alto, logo abaixo da barra (paradas filmadas com o nome gravado embaixo). */
 .passeio-palco[data-texto-em='alto'] .passeio-texto { top: calc(72px + var(--space-3)); bottom: auto; }
 @media (min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {
   .passeio-texto { right: auto; bottom: calc(var(--space-6) + 8px); width: min(40rem, 44vw); }
   .passeio-palco[data-texto-em='alto'] .passeio-texto { top: calc(88px + var(--space-4)); bottom: auto; }
-  .passeio-titulo { font-size: min(5vw, 80px, 11svh); }
-  .passeio-texto[data-parada='chegada'] .passeio-titulo { font-size: min(7.2vw, 120px, 14.5svh); }
+  .passeio-titulo { font-size: min(4.6vw, 72px, 10svh); }
+  .passeio-texto[data-parada='chegada'] .passeio-titulo { font-size: min(6.6vw, 108px, 13svh); }
   .passeio-fala { font-size: 18px; }
 }
 @media (min-width: 1600px) and (min-height: 860px) {
