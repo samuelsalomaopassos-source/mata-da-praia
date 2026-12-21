@@ -21,6 +21,9 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
   const textoEl = dialogo.querySelector('[data-ficha-texto]');
   const fatos = dialogo.querySelector('[data-ficha-fatos]');
   const galeria = dialogo.querySelector('[data-ficha-galeria]');
+  const galeriaBloco = dialogo.querySelector('[data-ficha-galeria-bloco]');
+  const contador = dialogo.querySelector('[data-ficha-contador]');
+  const fundo = dialogo.querySelector('.ficha-fundo');
   const anterior = dialogo.querySelector('[data-ficha-anterior]');
   const proxima = dialogo.querySelector('[data-ficha-proxima]');
   const fechar = dialogo.querySelector('[data-ficha-fechar]');
@@ -86,7 +89,14 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
     areaAtual = id;
     imagemAtual = 0;
     dialogo.dataset.area = id;
-    kicker.textContent = info.kicker;
+    // "04 · Lagos": o número em destaque e o nome da área.
+    const [num, nome] = info.kicker.split(/\s*·\s*/);
+    const kNum = document.createElement('span');
+    kNum.className = 'ficha-kicker-num';
+    kNum.textContent = num;
+    const kNome = document.createElement('span');
+    kNome.textContent = nome ?? '';
+    kicker.replaceChildren(kNum, kNome);
     titulo.textContent = info.titulo;
     textoEl.textContent = info.texto;
     if (info.confirmar) textoEl.dataset.aConfirmar = info.confirmar; else delete textoEl.dataset.aConfirmar;
@@ -105,10 +115,12 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
       m.loading = 'lazy';
       m.decoding = 'async';
       b.append(m);
+      if (r.vivo) b.classList.add('ficha-miniatura--vivo');
       b.addEventListener('click', () => mostrarImagem(i));
       return b;
     }));
-    galeria.hidden = info.renders.length < 2;
+    galeriaBloco.hidden = info.renders.length < 2;
+    galeria.style.setProperty('--n', String(Math.max(4, info.renders.length)));
     escreverLegenda();
     tocarAtual();
     // Onde fica: o contorno da área na vista de cima pequena.
@@ -121,15 +133,27 @@ export function criarFicha({ gsap, lenis, reduzido, aoFechar, aoTrocar }) {
     const prox = ordem[(i + 1) % ordem.length];
     anterior.dataset.area = ant;
     proxima.dataset.area = prox;
-    // O nome vai no span sem aria-hidden: o outro é a seta (← ou →), que fica.
-    anterior.querySelector('span:not([aria-hidden])').textContent = nomeCurto(ant);
-    proxima.querySelector('span:not([aria-hidden])').textContent = nomeCurto(prox);
+    anterior.querySelector('[data-nome]').textContent = nomeCurto(ant);
+    proxima.querySelector('[data-nome]').textContent = nomeCurto(prox);
   }
   const nomeCurto = (id) => AREAS_INFO[id].kicker.replace(/^\d+\s*·\s*/, '');
 
   function escreverLegenda() {
     const r = AREAS_INFO[areaAtual].renders[imagemAtual];
-    legenda.textContent = `${r.legenda} · ${AVISOS.render}`;
+    const n = AREAS_INFO[areaAtual].renders.length;
+    const t = document.createElement('span');
+    t.className = 'ficha-legenda-titulo';
+    t.textContent = r.legenda;
+    const a = document.createElement('span');
+    a.className = 'ficha-legenda-aviso';
+    a.textContent = AVISOS.render;
+    legenda.replaceChildren(t, a);
+    contador.textContent = `${String(imagemAtual + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+    // O fundo do painel: a mesma imagem, desfocada, dá a cor do lugar.
+    const src = r.vivo ? fonteVivo(r.vivo, 'poster') : fonte(r.nome, 800);
+    let f = fundo.querySelector('img');
+    if (!f) { f = document.createElement('img'); f.alt = ''; f.decoding = 'async'; fundo.append(f); }
+    if (f.getAttribute('src') !== src) f.src = src;
   }
 
   // Só o vídeo da imagem da vez toca, e só com a ficha aberta; os outros param.

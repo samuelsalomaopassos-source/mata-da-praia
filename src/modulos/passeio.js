@@ -17,7 +17,7 @@ import { criarFicha } from './passeio-ficha.js';
 import { criarVida } from './passeio-vida.js';
 import { P1, AREAS, CAMERA } from '../dados/geometria.js';
 import { TRECHOS } from '../dados/videos.js';
-import { PARADAS, AREAS_INFO, FIM, AVISOS, fonteRender } from '../dados/passeio.js';
+import { PARADAS, AREAS_INFO, FIM, AVISOS, fonteRender, fonteVivo } from '../dados/passeio.js';
 
 const DIVIDIDO = '(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)';
 const PINO_COSTA = [0.498, 0.4996]; // a ponta do alfinete na Prévia 2 (a costa vista do satélite)
@@ -947,6 +947,8 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
         if (!r) return;
         const img = new Image();
         img.decoding = 'async';
+        // Render vivo: a ficha abre no pôster do vídeo.
+        if (r.vivo) { img.src = fonteVivo(r.vivo, 'poster'); return; }
         img.sizes = '(min-width: 1024px) 62vw, 100vw';
         img.srcset = `${fonteRender(r.nome, 800)} 800w, ${fonteRender(r.nome, 1200)} 1200w`; // igual ao da ficha
       });
