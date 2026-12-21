@@ -12,8 +12,8 @@
 //            a rotatória e as placas de venda.
 //   saida-1  3:54,00 a 4:32,51   1,5x → 8x → 1x. Da portaria pela estrada até o Shopping Guaratiba, com o
 //            pino da La Vera logo atrás. Uma tomada só, sem corte.
-//   saida-2  4:32,51 a 4:43,98   1,5x → 8x → 3x, passando sobre o shopping; fusão de 0,5 s para
-//            5:11,81 a 5:12,90   1,3x → 1x, o GTC parado logo no começo da tomada, quando as quadras de
+//   saida-2  4:32,51 a 4:43,98   1,5x → 8x, passando sobre o shopping; corte no movimento para
+//            5:11,40 a 5:12,90   3x → 1x, o GTC parado logo no começo da tomada, quando as quadras de
 //            saibro enchem o quadro (pedido do Samuel em 21/12; antes ia até 5:19,6, com metade de mata).
 //   saida-3  gtc-mar.mp4 (Higgsfield, 21/12/2026), 0 a 6,54 s, 1x → 2,2x → 1,4x: do último quadro do GTC, o drone sobe e
 //            voa sobre a restinga e as casas até a rua que termina na praia (o quadro final é o 6:21,85 do VT,
@@ -117,12 +117,16 @@ export const TRECHOS = [
     partes: [
       {
         de: '4:32.506', ate: '4:43.984',
-        vel: [['4:32.506', 1.5], ['4:35.000', 8], ['4:41.000', 8], ['4:43.984', 3]],
+        vel: [['4:32.506', 1.5], ['4:35.000', 8], ['4:43.984', 8]],
         x: [['4:32.506', 1990]],
       },
-      // Do shopping para o GTC (pedido do Samuel em 21/12: era corte seco): o shopping se dissolve no GTC
-      // (fusão de 0,5 s; o zoomin do xfade pixelava no meio).
-      { de: '5:11.812', ate: '5:12.900', fundir: 0.5, vel: [['5:11.812', 1.3], ['5:12.900', 1]], x: [['5:11.812', 1650]] },
+      // Do shopping para o GTC: corte no movimento (pedido do Samuel em 21/12, "mais natural"). Antes era um corte
+      // seco e depois uma fusão de 0,5 s, que deixava os pinos SHOPPING, LA VERA e GTC duplicados por meio segundo.
+      // O shopping termina no pico (8x, o drone avançando) e o GTC entra já andando no mesmo sentido (no VT ele
+      // empurra devagar para a frente: o chão desce na tela), a 3x, e desacelera até 1x no quadro em que a parada
+      // fica. Começa em 5:11,40, com o letreiro do GTC já escrito (ele se escreve até 5:11,3). O fim (5:12,90) não
+      // muda: é o quadro em que começa a passagem do GTC ao mar (saida-3) e o das marcas do GTC.
+      { de: '5:11.400', ate: '5:12.900', vel: [['5:11.400', 3], ['5:12.900', 1]], x: [['5:11.400', 1650]] },
     ],
   },
   {
