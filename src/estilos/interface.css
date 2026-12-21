@@ -369,7 +369,7 @@
 
 /* As setinhas que abrem uma ficha: placa escura legível sobre o mapa claro, ponto e anel na cor de ação e o
    "Ver de perto" como um botãozinho laranja que pulsa, chamando o toque. */
-button.seta {
+.seta.seta--botao {
   gap: 3px;
   padding: 10px 14px 12px;
   border: 1px solid rgb(251 248 242 / 0.22);
@@ -378,8 +378,8 @@ button.seta {
   box-shadow: 0 10px 28px rgb(0 0 0 / 0.28);
   text-shadow: none;
 }
-button.seta .seta-detalhe { color: rgb(251 248 242 / 0.82); }
-button.seta .seta-ver {
+.seta.seta--botao .seta-detalhe { color: rgb(251 248 242 / 0.82); }
+.seta.seta--botao .seta-ver {
   justify-self: inherit;
   display: inline-flex;
   align-items: center;
@@ -395,15 +395,15 @@ button.seta .seta-ver {
 }
 .seta--centro .seta-ver { justify-self: center; }
 @media (prefers-reduced-motion: no-preference) {
-  button.seta.is-visivel:not(.is-escolhida) .seta-ver { animation: chama 2.2s ease-in-out 0.8s infinite; }
+  .seta.seta--botao.is-visivel:not(.is-escolhida) .seta-ver { animation: chama 2.2s ease-in-out 0.8s infinite; }
 }
 @keyframes chama {
   0%, 100% { box-shadow: 0 0 0 0 rgb(216 156 48 / 0.65); }
   55% { box-shadow: 0 0 0 10px rgb(216 156 48 / 0); }
 }
 @media (hover: hover) {
-  button.seta:hover { border-color: rgb(251 248 242 / 0.5); }
-  button.seta:hover .seta-ver { background: #e3aa40; }
+  .seta.seta--botao:hover { border-color: rgb(251 248 242 / 0.5); }
+  .seta.seta--botao:hover .seta-ver { background: #e3aa40; }
 }
 .seta.is-realce { border-color: rgb(251 248 242 / 0.5); }
 .traco-seta:not(.traco-seta--pino) circle.ponto { fill: var(--acao); }

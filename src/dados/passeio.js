@@ -116,9 +116,9 @@ export const PARADAS = [
     fala: 'Mar morno o ano todo, numa praia tranquila e segura. No caminho, o Shopping Guaratiba, a La Vera e o GTC.',
     setas: [],
     areas: [],
-    // Na ordem em que aparecem no VT. Ideia [decisão do Samuel]: a setinha do shopping leva ao site dele.
+    // Na ordem em que aparecem no VT. A setinha do shopping leva ao site dele (pedido do Samuel em 21/12).
     marcas: [
-      { id: 'shopping', rotulo: 'Shopping Guaratiba', detalhe: 'Lojas, serviços e restaurantes' },
+      { id: 'shopping', rotulo: 'Shopping Guaratiba', detalhe: 'Lojas, serviços e restaurantes', link: 'https://shoppingguaratiba.com/', textoLink: 'Ver o site' },
       { id: 'la-vera', rotulo: 'La Vera', detalhe: 'Pizzaria com forno a lenha' },
       { id: 'gtc', rotulo: 'GTC', detalhe: 'Quadras de saibro' },
       // A setinha da praia, no fim, abre a ficha da praia.
@@ -198,14 +198,9 @@ export const AREAS_INFO = {
     texto: 'São mais de 1.300 lotes de 600 m², com 20 por 30 metros. Dá para construir a casa da família ou flats que gerem renda. O projeto tem rede elétrica e rede pluvial.',
     fatos: ['Mais de 1.300 lotes', '600 m², 20 x 30 m', 'Rede elétrica e pluvial'],
     confirmar: 'flats no regulamento e se as redes elétrica e pluvial já existem',
-    // No filme, a P11 entra com "casa da família" e a P12 com "flats que geram renda".
+    // No filme, a P11 entra com "casa da família" e a P12 com "flats que geram renda". A casa abre a ficha e o
+    // casal escolhendo o lote fica por último (pedido do Samuel em 21/12).
     renders: [
-      {
-        previa: 9,
-        nome: 'lotes',
-        alt: 'Casal caminhando numa rua de terra vermelha, ele apontando para um terreno de grama marcado com estacas e fita, com ipês rosa e brancos ao fundo',
-        legenda: 'Escolhendo o lote',
-      },
       {
         nome: 'lote-casa',
         alt: 'Casa térrea de telhado de barro com empena de vidro e pergolado de madeira num lote gramado, com piscina no jardim da frente',
@@ -228,6 +223,12 @@ export const AREAS_INFO = {
         nome: 'casas-do-alto',
         alt: 'Conjunto de casas brancas em volta de uma piscina, num lote murado visto do alto, com carros na frente, entre terrenos vazios e uma rua com ipês ao fundo',
         legenda: 'Flats para gerar renda',
+      },
+      {
+        previa: 9,
+        nome: 'lotes',
+        alt: 'Casal caminhando numa rua de terra vermelha, ele apontando para um terreno de grama marcado com estacas e fita, com ipês rosa e brancos ao fundo',
+        legenda: 'Escolhendo o lote',
       },
     ],
     acao: 'Ver os lotes',

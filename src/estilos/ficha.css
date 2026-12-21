@@ -4,7 +4,6 @@
    O fundo do painel é a própria imagem da vez, desfocada e escurecida, com um granulado fino: cada área
    ganha a cor do lugar (o azul-esverdeado dos lagos, o verde fundo da mata, o dourado do fim de tarde). */
 .ficha {
-  --ficha-fundo: 1;
   --ficha-linha: rgb(244 237 225 / 0.14);
   --ficha-suave: rgb(244 237 225 / 0.78);
   position: fixed;
@@ -18,8 +17,16 @@
   border: 0;
   overflow: hidden;
   color: var(--areia-100);
-  background: rgb(6 22 15 / calc(var(--ficha-fundo) * 0.9));
+  background: transparent;
   overscroll-behavior: contain;
+}
+/* O véu escuro sobre o passeio: uma camada só, que esmaece pela opacidade (o fundo do próprio diálogo, animado,
+   repintava a tela inteira a cada quadro). */
+.ficha-veu {
+  position: absolute;
+  inset: 0;
+  background: rgb(6 22 15 / 0.9);
+  pointer-events: none;
 }
 .ficha:not([open]) { display: none; }
 .ficha[open] {
@@ -153,19 +160,17 @@ html.com-zoom .ficha-imagem { touch-action: pan-x pan-y pinch-zoom; }
   position: relative;
   overflow: hidden;
   background: #0b2a1b;
-  opacity: var(--ficha-fundo);
   pointer-events: none;
 }
-.ficha-fundo img {
+/* A imagem da vez, reduzida a 32 x 40 px num canvas (passeio-ficha.js, pintarFundo) e ampliada: a ampliação suave
+   desfoca sem filtro, que travava a abertura. */
+.ficha-fundo canvas {
   position: absolute;
   inset: -12%;
   width: 124%;
   height: 124%;
   max-width: none;
-  object-fit: cover;
-  filter: blur(42px) saturate(1.35);
   opacity: 0.62;
-  transform: translateZ(0);
 }
 .ficha-fundo::before {
   content: '';

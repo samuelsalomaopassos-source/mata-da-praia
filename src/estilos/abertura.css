@@ -1,7 +1,10 @@
 /* Abertura (só na primeira visita da sessão): o logo em cores se forma sobre a areia, como o próprio lugar (o mar
    chega em três ondas, os troncos nascem da água, a copa cresce de baixo para cima e o nome se escreve), e a
-   cortina sobe, mostrando a costa vista do alto. Pura CSS, sem esperar o JS; enquanto isso a costa carrega.
-   Tempo: o logo fica pronto em ~1,9 s e a cortina sobe em 2,15 s (o passeio.js e o inicio.js contam com isso). */
+   cortina se desfaz, mostrando a costa vista do alto. Pura CSS, sem esperar o JS; enquanto isso a costa carrega.
+   Tempo: o logo fica pronto em ~1,9 s e a cortina começa a sair em 2,15 s (o passeio.js e o inicio.js contam com isso).
+   A saída é um esmaecimento de 1 s (pedido do Samuel em 21/12: ela "cortava seco"). Antes a cortina subia por um
+   recorte (clip-path), que o navegador anima na linha principal; com o passeio carregando ao mesmo tempo, os quadros
+   travavam e ela sumia de uma vez. A opacidade é animada à parte (no compositor) e fica lisa mesmo assim. */
 .abertura { display: none; }
 html.com-abertura .abertura,
 html.com-abertura-curta .abertura {
@@ -11,13 +14,14 @@ html.com-abertura-curta .abertura {
   display: grid;
   place-items: center;
   background: var(--areia-100);
-  animation: abertura-sobe 760ms var(--curva-mare) 2150ms forwards;
+  will-change: opacity;
+  animation: abertura-sai 1000ms cubic-bezier(0.45, 0, 0.25, 1) 2150ms forwards;
 }
 html.com-abertura-curta .abertura { animation: abertura-some 200ms linear 350ms forwards; }
 html.com-abertura-fim .abertura { animation: abertura-some 200ms linear forwards; }
 
 .abertura-logo { width: min(320px, 64vw); height: auto; }
-html.com-abertura .abertura-logo { animation: logo-sai 500ms var(--curva-mare) 2150ms forwards; }
+html.com-abertura .abertura-logo { animation: logo-sai 700ms var(--curva-mare) 2050ms forwards; }
 html.com-abertura .abertura-logo path { transform-box: fill-box; }
 /* O mar: cada onda entra pelo lado oposto da anterior, como a maré. */
 html.com-abertura .al-onda { animation: al-onda 950ms var(--curva-saida) both; }
@@ -50,7 +54,7 @@ html.com-abertura .al-texto { animation: al-texto 900ms var(--curva-mare) 1150ms
 }
 .abertura-pular:focus-visible { outline-color: var(--mare-800); }
 
-@keyframes abertura-sobe { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
+@keyframes abertura-sai { to { opacity: 0; visibility: hidden; } }
 @keyframes abertura-some { to { opacity: 0; visibility: hidden; } }
 @keyframes al-onda {
   from { clip-path: var(--de); transform: translateX(var(--x)); opacity: 0; }
@@ -60,4 +64,4 @@ html.com-abertura .al-texto { animation: al-texto 900ms var(--curva-mare) 1150ms
 @keyframes al-tronco { from { transform: scaleY(0); } }
 @keyframes al-copa { from { opacity: 0; transform: translateY(22px) scale(0.9); } 40% { opacity: 1; } }
 @keyframes al-texto { from { clip-path: inset(-10% 100% -10% 0); opacity: 0.4; } to { clip-path: inset(-10% 0 -10% 0); opacity: 1; } }
-@keyframes logo-sai { to { opacity: 0; transform: translateY(-24px); } }
+@keyframes logo-sai { to { opacity: 0; transform: translateY(-18px) scale(1.04); } }

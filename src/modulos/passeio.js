@@ -87,7 +87,7 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
   // O vídeo já traz pinos com os nomes gravados: só ganham setinha as marcas em que ela acrescenta algo. A marca
   // com área (a praia) vira botão e abre a ficha dela.
   const setasDoTrecho = (t) => (t.marcas || []).filter((m) => marcaPerto[m.id] && !m.detalheNoVideo)
-    .map((m) => ({ marca: m.id, rotulo: marcaPerto[m.id].rotulo, detalhe: marcaPerto[m.id].detalhe, area: marcaPerto[m.id].area }));
+    .map((m) => ({ marca: m.id, rotulo: marcaPerto[m.id].rotulo, detalhe: marcaPerto[m.id].detalhe, area: marcaPerto[m.id].area, link: marcaPerto[m.id].link, textoLink: marcaPerto[m.id].textoLink }));
   const chegadaFilmada = trecho('chegada');
   const PASSOS = [
     { id: 'chegada', tipo: 'alto', texto: por.chegada },
@@ -311,8 +311,15 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
       const marca = marcaDaSeta(passo, s);
       const lado = marca?.lado?.[celular() ? 'celular' : 'computador'] || 'acima';
       const deLado = lado === 'esquerda' || lado === 'direita';
-      const el = document.createElement(abre ? 'button' : 'p');
-      el.className = `seta${deLado ? '' : ' seta--centro'}${marca?.nomeNoVideo ? ' seta--legenda' : ''}`;
+      // A que leva a outro site (o do shopping) é um link, que abre numa aba nova.
+      const leva = !abre && Boolean(s.link);
+      const el = document.createElement(abre ? 'button' : leva ? 'a' : 'p');
+      el.className = `seta${abre || leva ? ' seta--botao' : ''}${deLado ? '' : ' seta--centro'}${marca?.nomeNoVideo ? ' seta--legenda' : ''}`;
+      if (leva) {
+        el.href = s.link;
+        el.target = '_blank';
+        el.rel = 'noopener noreferrer';
+      }
       if (deLado) el.dataset.lado = lado;
       if (abre) {
         el.type = 'button';
@@ -332,11 +339,17 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
         if (s.confirmar) d.dataset.aConfirmar = s.confirmar;
         el.append(d);
       }
-      if (abre) {
+      if (abre || leva) {
         const v = document.createElement('span');
         v.className = 'seta-ver';
-        v.textContent = 'Ver de perto →';
+        v.textContent = leva ? `${s.textoLink || 'Ver o site'} ↗` : 'Ver de perto →';
         el.append(v);
+        if (leva) {
+          const aviso = document.createElement('span');
+          aviso.className = 'so-leitor';
+          aviso.textContent = ' (abre em outra aba)';
+          el.append(aviso);
+        }
       }
       camadaSetas.append(el);
       // No pino do vídeo, a linha sai do alto da cabeça dele, sem a bolinha da setinha por cima.
@@ -545,6 +558,7 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     escolhida = { id, parte, botao };
     palco.classList.add('tem-escolha');
     setasAtuais.forEach((s) => s.el.classList.toggle('is-escolhida', s.dados.area === id && (!parte || s.dados.parte === parte)));
+    ficha.preparar(id, parte); // a primeira imagem baixa enquanto a câmera desce
     let origem;
     if (passo.tipo === 'mapa' && AREAS[id]) {
       acender(id, parte);
@@ -746,7 +760,9 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     });
   }
   // Toca um trecho do começo ao fim. Se não começar em 3 s ou travar, pula para o quadro final.
-  function tocarFilme(t, vivo) {
+  // antesDoFim: [segundos, função] chama a função uma vez, quando faltar esse tanto para o vídeo acabar (a subida
+  // começa a encolher no mapa com o drone ainda subindo, sem parar no último quadro).
+  function tocarFilme(t, vivo, { antesDoFim = null } = {}) {
     prepararFilme(t);
     if (reduzido) return mostrarQuadroFinal(t);
     const f = formatoDe(t);
@@ -800,6 +816,15 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
         try { video.currentTime = Math.min((video.duration || tempo + 1) - 0.1, tempo + 0.04); } catch (e) { /* segue */ }
         video.play()?.catch?.(() => fim());
       }, 250);
+      if (antesDoFim) {
+        const [falta, avisar] = antesDoFim;
+        const olhar = () => {
+          if (acabou || geracao !== geracaoFilme) return;
+          if (video.duration && video.currentTime >= video.duration - falta) { avisar(); return; }
+          requestAnimationFrame(olhar);
+        };
+        requestAnimationFrame(olhar);
+      }
       const tentativa = video.play();
       if (tentativa?.catch) tentativa.catch(() => fim());
     });
@@ -1045,14 +1070,67 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
   // Da portaria filmada para a vista de cima: o drone sobe e olha para baixo até a estrada (vídeo gerado no
   // Higgsfield), e o vídeo dissolve no mapa, que assenta na avenida. Sem a subida (movimento reduzido), o quadro do
   // drone encolhe e esmaece, e o drone segue a avenida.
+  // A subida termina dentro do mapa (pedido do Samuel em 21/12: o vídeo, ainda perto da estrada, dissolvia no mapa
+  // inteiro e parecia um corte). No fim do vídeo o mapa já está no enquadramento da avenida, por baixo, e o vídeo
+  // encolhe até o pedaço da avenida que ele mostra, logo acima da portaria, na escala do mapa (o asfalto do vídeo do
+  // tamanho do asfalto do mapa), com as bordas se desfazendo e esmaecendo: a câmera sobe e a filmagem vira o mapa.
+  // ESTRADA: onde o asfalto fica no último quadro (centro x e largura, em frações do quadro de cada formato).
+  const ESTRADA = { computador: { x: 0.578, largura: 140 / 1920 }, celular: { x: 0.556, largura: 166 / 720 } };
+  const PONTO_DA_SUBIDA = [0.6895, 0.813]; // a avenida um pouco acima da portaria (no eixo dela, geometria.js)
+  function encolherNoMapa(fim) {
+    camera.aplicar(fim);
+    const f = formatoDe(SUBIDA);
+    const e = celular() ? ESTRADA.celular : ESTRADA.computador;
+    const { l, a } = camera.tela;
+    const cobre = Math.max(l / f.w, a / f.h);
+    const V = [l / 2 + (e.x - 0.5) * f.w * cobre, a / 2];
+    const naTela = ([x, y]) => camera.paraTela(x * P1.largura, y * P1.altura);
+    const Q = naTela(PONTO_DA_SUBIDA);
+    const [e1, e2] = [AREAS.avenida.eixo[3], AREAS.avenida.eixo[5]];
+    const [t1, t2] = [naTela(e1), naTela(e2)];
+    const porPx = Math.hypot(t2[0] - t1[0], t2[1] - t1[1]) / Math.hypot((e2[0] - e1[0]) * P1.largura, (e2[1] - e1[1]) * P1.altura);
+    const asfalto = AREAS.avenida.largura * P1.largura * porPx;
+    const z = Math.min(0.85, Math.max(0.06, asfalto / (e.largura * f.w * cobre)));
+    // A estrada do vídeo é vertical; a avenida na tela pode estar um pouco torta (no celular, o mapa gira diferente):
+    // a camada gira junto até ficar no ângulo dela. O ponto fixo O resolve Q = O + z·R·(V − O).
+    const giro = -Math.atan2(t2[0] - t1[0], t2[1] - t1[1]) * (180 / Math.PI);
+    const g = (giro * Math.PI) / 180;
+    const [c, sn] = [Math.cos(g), Math.sin(g)];
+    const bx = Q[0] - z * (c * V[0] - sn * V[1]);
+    const by = Q[1] - z * (sn * V[0] + c * V[1]);
+    const [m11, m12, m21, m22] = [1 - z * c, z * sn, -z * sn, 1 - z * c];
+    const det = m11 * m22 - m12 * m21;
+    const origem = [(m22 * bx - m12 * by) / det, (m11 * by - m21 * bx) / det];
+    // As bordas se desfazem antes (0,3 s, com o vídeo ainda na tela toda): assim a borda reta da camada nunca aparece
+    // sobre o mapa quando ela começa a encolher.
+    filmeCamada.classList.add('is-encolhendo');
+    const borda = new Promise((ok) => animacoes.push(gsap.timeline({ onComplete: ok, onInterrupt: ok })
+      .fromTo(filmeCamada, { '--borda': '480%' }, { '--borda': '125%', duration: 0.3, ease: 'power1.out' })
+      .to(filmeCamada, { '--borda': '100%', duration: 0.9, ease: 'power1.inOut' })));
+    const p = { z: 1, r: 0 };
+    const ponto = `${origem[0]}px ${origem[1]}px`;
+    const zoom = new Promise((ok) => animacoes.push(gsap.to(p, {
+      z, r: giro, delay: 0.22, duration: 1.5, ease: 'power2.inOut',
+      onUpdate: () => gsap.set(filmeCamada, { scale: p.z, rotation: p.r, transformOrigin: ponto }),
+      onComplete: ok, onInterrupt: ok,
+    })));
+    const some = new Promise((ok) => animacoes.push(gsap.to(filme, { opacity: 0, duration: 0.75, delay: 0.92, ease: 'power1.in', onComplete: ok, onInterrupt: ok })));
+    return Promise.all([zoom, borda, some]);
+  }
+  function soltarEncolhido() {
+    filmeCamada.classList.remove('is-encolhendo');
+    gsap.set(filmeCamada, { clearProps: '--borda', rotation: 0 });
+    zoomFilme(1);
+  }
   async function subida(B, vivo) {
     if (!reduzido) {
       atual = indiceDe(B.id);
-      await tocarFilme(SUBIDA, vivo);
-      if (!vivo()) return;
       const fim = enquadramento(B.camera);
-      camera.aplicar({ ...fim, s: fim.s * 1.12 });
-      await Promise.all([opacidade(filme, 0, 0.9), voar(fim, { duracao: 1.6, ease: 'power2.out' })]);
+      let encolhendo = null;
+      await tocarFilme(SUBIDA, vivo, { antesDoFim: [0.5, () => { if (vivo()) encolhendo = encolherNoMapa(fim); }] });
+      if (!vivo()) { soltarEncolhido(); return; }
+      await (encolhendo || encolherNoMapa(fim));
+      soltarEncolhido();
       if (!vivo()) return;
       mostrarFilme(false);
       return;

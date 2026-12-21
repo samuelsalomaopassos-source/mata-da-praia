@@ -192,13 +192,14 @@
 
     <!-- A ficha de uma área (src/modulos/passeio-ficha.js): abre de dentro da área tocada no passeio. -->
     <dialog class="ficha" data-ficha aria-labelledby="ficha-titulo" data-lenis-prevent>
+      <div class="ficha-veu" aria-hidden="true"></div>
       <div class="ficha-imagem">
         <div class="ficha-quadros" data-ficha-quadros></div>
         <button class="ficha-fechar" type="button" data-ficha-fechar><svg class="ficha-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>Voltar ao passeio</span></button>
         <p class="ficha-legenda" data-ficha-legenda></p>
         <figure class="ficha-onde">
           <div class="ficha-onde-mapa">
-            <img src="/img/passeio/satelite-loteamento-480.webp?v=1" width="480" height="860" alt="" loading="lazy" decoding="async">
+            <img src="/img/passeio/satelite-loteamento-480.webp?v=1" width="480" height="860" alt="" decoding="async">
             <svg viewBox="0 0 1536 2752" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path data-ficha-onde d=""></path></svg>
           </div>
           <figcaption class="nota">Onde fica</figcaption>
@@ -266,6 +267,7 @@
               <li><span class="mapa-cor mapa-cor--lotes"></span>Lotes de 600&nbsp;m²</li>
             </ul>
             <p class="nota mapa-dica">Aproxime e toque numa rua para saber de onde vem o nome.</p>
+            <button class="mapa-ruas-botao" type="button" data-mapa-ruas aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h10M4 17h13"/></svg><span data-mapa-ruas-texto>Ver o nome das ruas</span></button>
             <div class="mapa-controles">
               <button class="mapa-botao" type="button" data-mapa-zoom="1" aria-label="Aproximar">+</button>
               <button class="mapa-botao" type="button" data-mapa-zoom="-1" aria-label="Afastar">−</button>
@@ -295,10 +297,11 @@
       <div class="onde-palco">
         <figure class="onde-foto" data-onde-foto>
         <picture>
-          <source media="(min-width: 1024px)" type="image/webp" sizes="100vw"
-            srcset="/img/renders/onde-satelite-16x9-1024.webp?v=1 1024w, /img/renders/onde-satelite-16x9-1536.webp?v=1 1536w, /img/renders/onde-satelite-16x9-2048.webp?v=1 2048w">
-          <img src="/img/renders/onde-satelite-9x16-720.webp?v=1" sizes="100vw"
-            srcset="/img/renders/onde-satelite-9x16-720.webp?v=1 720w, /img/renders/onde-satelite-9x16-1080.webp?v=1 1080w, /img/renders/onde-satelite-9x16-1152.webp?v=1 1152w"
+          <!-- sizes maior que a tela: o zoom do scroll (onde.js) amplia a foto até 1,38x no computador e 1,5x em pé. -->
+          <source media="(min-width: 1024px)" type="image/webp" sizes="138vw"
+            srcset="/img/renders/onde-satelite-16x9-1024.webp?v=2 1024w, /img/renders/onde-satelite-16x9-1536.webp?v=2 1536w, /img/renders/onde-satelite-16x9-2048.webp?v=2 2048w, /img/renders/onde-satelite-16x9-2880.webp?v=2 2880w">
+          <img src="/img/renders/onde-satelite-9x16-720.webp?v=2" sizes="150vw"
+            srcset="/img/renders/onde-satelite-9x16-720.webp?v=2 720w, /img/renders/onde-satelite-9x16-1080.webp?v=2 1080w, /img/renders/onde-satelite-9x16-1152.webp?v=2 1152w, /img/renders/onde-satelite-9x16-1620.webp?v=2 1620w"
             width="1080" height="1920" loading="lazy" decoding="async"
             alt="Vista de satélite da costa com um marcador vermelho sobre Guaratiba, ao lado do mar">
         </picture>
@@ -410,9 +413,19 @@
     </section>
   </main>
 
+  <!-- O rodapé (refeito em 21/12/2026, pedido do Samuel: algo diferente e o logo da OFFSET, não só o nome). O passeio
+       termina no mar, e o site também: as três ondas do logo correm no alto do rodapé e a maré sobe dentro do nome. -->
   <footer class="rodape">
+    <div class="rodape-ondas" aria-hidden="true">
+      <svg viewBox="0 0 3840 56" width="3840" height="56" focusable="false">
+        <path class="rodape-onda rodape-onda--1" d="M0 16c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12"/>
+        <path class="rodape-onda rodape-onda--2" d="M0 30c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12"/>
+        <path class="rodape-onda rodape-onda--3" d="M0 44c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12"/>
+      </svg>
+    </div>
     <div class="rodape-topo">
       <a class="barra-marca rodape-marca" href="#passeio" aria-label="Mata da Praia, voltar ao início"><span class="marca-clara" aria-hidden="true"></span></a>
+      <p class="rodape-slogan">O paraíso é acessível.</p>
       <p class="assinatura">
         <span class="nota">Um empreendimento</span>
         <img src="/img/logo-grupo-guaratiba-empilhado-escuro.svg?v=1" width="915" height="352" alt="Grupo Guaratiba" loading="lazy">
@@ -427,13 +440,18 @@
         <li><a href="#visita">Agende sua visita</a></li>
       </ul>
     </nav>
+    <p class="rodape-gigante" aria-hidden="true">Mata da Praia</p>
     <div class="rodape-legal">
       <p class="nota rodape-aviso" data-a-confirmar="aviso legal com a cliente (por exemplo, o registro do loteamento)">Os renders, o mapa e as passagens entre as filmagens são ilustrativos; as filmagens de drone são reais. Informações sujeitas a alteração.</p>
       <ul class="nota rodape-links">
         <li><a href="%BASE_URL%privacidade/">Política de privacidade</a></li>
         <li><button class="botao-link" type="button" data-cookies-abrir hidden>Preferências de cookies</button></li>
-        <li><a href="https://offsetstudio.com.br" target="_blank" rel="noopener">Site: OFFSET studio</a></li>
       </ul>
+      <a class="rodape-offset" href="https://offsetstudio.com.br" target="_blank" rel="noopener noreferrer">
+        <span class="nota">Site por</span>
+        <img src="/img/marcas/offset-studio-claro.webp?v=1" width="209" height="34" alt="OFFSET studio" loading="lazy" decoding="async">
+        <span class="so-leitor">(abre em outra aba)</span>
+      </a>
     </div>
   </footer>
 </body>

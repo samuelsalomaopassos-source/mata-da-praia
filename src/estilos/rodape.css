@@ -1,16 +1,49 @@
-/* Rodapé: um passo de tom abaixo do verde dos capítulos, o logo, quem faz, o menu e o aviso. */
+/* Rodapé (refeito em 21/12/2026): o passeio termina no mar, e o site também. As três ondas do logo chegam por cima,
+   o slogan fecha a conversa e o nome do condomínio, gigante, fica no fundo com a maré subindo dentro das letras.
+   Embaixo, o aviso legal e a assinatura da OFFSET com o logo dela. Só as fontes do site (Fraunces e Instrument Sans);
+   o logo da OFFSET é uma imagem (ferramentas/logo-offset/). */
 .rodape {
   position: relative;
   z-index: 3;
   display: grid;
   gap: var(--space-6);
-  padding: var(--space-7) var(--margem) max(var(--space-6), env(safe-area-inset-bottom));
+  padding: var(--space-8) var(--margem) max(var(--space-5), env(safe-area-inset-bottom));
+  overflow: hidden;
   background: #0b2d1c;
   color: var(--areia-100);
 }
-.rodape-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-5); }
+
+/* As ondas: as três linhas de onda do logo, nas cores dele, correndo devagar no alto do rodapé, cada uma num ritmo e
+   num sentido (a maré chegando). Linhas, não faixas: não cobrem nada da seção de cima. */
+.rodape-ondas {
+  position: absolute;
+  top: var(--space-4);
+  left: 0;
+  width: 3840px;
+  height: 56px;
+  pointer-events: none;
+}
+.rodape-ondas svg { display: block; overflow: visible; }
+.rodape-onda { fill: none; stroke-width: 2.5; stroke-linecap: round; transform-box: view-box; }
+.rodape-onda--1 { stroke: var(--mare-700); }
+.rodape-onda--2 { stroke: var(--mare-500); }
+.rodape-onda--3 { stroke: var(--mare-300); }
+@media (prefers-reduced-motion: no-preference) {
+  .rodape-onda--1 { animation: rodape-mare 26s linear infinite; }
+  .rodape-onda--2 { animation: rodape-mare 19s linear infinite reverse; }
+  .rodape-onda--3 { animation: rodape-mare 14s linear infinite; }
+}
+@keyframes rodape-mare { to { transform: translateX(-240px); } }
+
+.rodape-topo { display: grid; gap: var(--space-5); justify-items: start; }
 .rodape .rodape-marca { width: 120px; height: 64px; }
-.rodape-nav ul { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); margin: 0; padding: 0; list-style: none; }
+.rodape-slogan {
+  margin: 0;
+  font: 300 clamp(38px, 9vw, 72px)/1 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--areia-100);
+}
+.rodape-nav ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; padding: 0; list-style: none; }
 .rodape-nav a {
   display: inline-flex;
   align-items: center;
@@ -20,15 +53,61 @@
   text-decoration: none;
 }
 @media (hover: hover) { .rodape-nav a:hover { text-decoration: underline; text-underline-offset: 6px; } }
-.rodape-legal { display: grid; gap: var(--space-2); }
-.rodape-aviso { color: var(--musgo-200); }
+
+/* O nome gigante: areia bem apagada em cima e, por baixo de uma linha de onda, o mar subindo e descendo. */
+.rodape-gigante {
+  margin: 0 calc(var(--margem) * -0.4);
+  font: 300 clamp(64px, 17.5vw, 340px)/0.86 var(--font-display);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: rgb(244 237 225 / 0.1);
+  user-select: none;
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  /* A água: uma faixa de onda da altura das letras (a crista a 60%), repetida na horizontal e deslizando. */
+  .rodape-gigante {
+    color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='100' viewBox='0 0 240 100' preserveAspectRatio='none'%3E%3Cpath d='M0 60c60 0 60-9 120-9s60 9 120 9v40H0z' fill='%2324909c' fill-opacity='.6'/%3E%3C/svg%3E"), linear-gradient(rgb(244 237 225 / 0.1), rgb(244 237 225 / 0.1));
+    background-size: 240px 100%, 100% 100%;
+    background-repeat: repeat-x, no-repeat;
+    background-position: 0 0, 0 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rodape-gigante { animation: rodape-nome-mare 9s linear infinite; }
+  }
+}
+@keyframes rodape-nome-mare { to { background-position: -240px 0, 0 0; } }
+
+.rodape-legal { display: grid; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid rgb(244 237 225 / 0.14); }
+.rodape-aviso { margin: 0; color: var(--musgo-200); }
 .rodape-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin: 0; padding: 0; list-style: none; }
 .rodape-links a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 5px; }
+.rodape-offset {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
+  min-height: 48px;
+  color: var(--musgo-200);
+  text-decoration: none;
+}
+.rodape-offset img { width: auto; height: 30px; transition: opacity 250ms var(--curva-saida); }
+@media (hover: hover) { .rodape-offset:hover img { opacity: 0.8; } }
+
 @media (min-width: 1024px) {
-  .rodape { padding-top: var(--space-9); grid-template-columns: 1fr auto; align-items: end; }
-  .rodape-topo { grid-column: 1 / -1; }
+  .rodape { padding-top: 136px; grid-template-columns: 1fr auto; column-gap: var(--space-7); align-items: end; }
+  .rodape-topo { grid-column: 1 / -1; grid-template-columns: auto 1fr auto; align-items: end; column-gap: var(--space-7); }
+  .rodape-slogan { justify-self: start; }
+  .rodape-nav { grid-column: 1 / -1; }
+  .rodape-gigante { grid-column: 1 / -1; margin-top: var(--space-4); }
+  .rodape-legal { grid-column: 1 / -1; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--space-6); }
+  .rodape-aviso { grid-column: 1; }
+  .rodape-links { grid-column: 1; }
+  .rodape-offset { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
 }
 
 /* Quem assina o empreendimento: o logo do Grupo Guaratiba ao lado de "Um empreendimento". */
-.assinatura { display: flex; align-items: center; gap: var(--space-3); color: var(--musgo-200); }
+.assinatura { display: flex; align-items: center; gap: var(--space-3); margin: 0; color: var(--musgo-200); }
 .assinatura img { width: auto; height: 44px; }

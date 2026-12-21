@@ -116,6 +116,13 @@ html:not(.js) .passeio-p1 { object-fit: cover; }
 }
 .passeio-filme.is-visivel { visibility: visible; }
 .passeio-filme-camada { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+/* A subida encolhendo no mapa (passeio.js, encolherNoMapa): as bordas se desfazem. A máscara começa bem maior que a
+   tela (nada some) e fecha até a elipse da própria camada. */
+.passeio-filme-camada.is-encolhendo {
+  --borda: 480%;
+  -webkit-mask: radial-gradient(closest-side, #000 62%, transparent 100%) center / var(--borda) var(--borda) no-repeat;
+  mask: radial-gradient(closest-side, #000 62%, transparent 100%) center / var(--borda) var(--borda) no-repeat;
+}
 .passeio-filme video,
 .passeio-filme img {
   position: absolute;
@@ -261,9 +268,9 @@ html:not(.js) .passeio-p1 { object-fit: cover; }
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
 }
-button.seta { cursor: pointer; font: inherit; }
+.seta--botao { cursor: pointer; font: inherit; text-decoration: none; }
 @media (hover: hover) {
-  button.seta:hover .seta-ver { text-underline-offset: 7px; }
+  .seta--botao:hover .seta-ver { text-underline-offset: 7px; }
 }
 .passeio-palco.tem-escolha .seta:not(.is-escolhida) { opacity: 0; }
 .seta.is-realce .seta-ver { text-underline-offset: 7px; }
@@ -378,7 +385,8 @@ button.seta { cursor: pointer; font: inherit; }
   height: 3px;
   margin-top: -1.5px;
   border-radius: 2px;
-  background: rgb(251 248 242 / 0.32);
+  background: rgb(251 248 242 / 0.45);
+  box-shadow: 0 1px 6px rgb(7 24 16 / 0.45);
   transition: background-color 300ms var(--curva-saida);
 }
 .parada-botao[aria-current='step']::before { background: var(--espuma-50); }
@@ -411,26 +419,36 @@ button.seta { cursor: pointer; font: inherit; }
     align-items: flex-end;
     gap: var(--space-4);
   }
-  .passeio-paradas ol { flex-direction: column; align-items: flex-end; gap: 2px; }
-  .parada-botao { display: flex; align-items: center; justify-content: flex-end; gap: 12px; width: auto; height: 30px; padding-left: 12px; }
-  .parada-botao::before { position: static; width: 18px; height: 2px; margin: 0; order: 2; transition: width 300ms var(--curva-saida), background-color 300ms var(--curva-saida); }
-  .parada-botao[aria-current='step']::before { width: 40px; }
+  /* O índice numa placa escura, com os nomes sempre à vista (pedido do Samuel em 21/12: sobre o mapa claro, os
+     nomes que só apareciam ao passar o mouse ficavam apagados). A mesma placa das setinhas. */
+  .passeio-paradas ol {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    padding: 10px 12px 10px 18px;
+    border: 1px solid rgb(251 248 242 / 0.16);
+    border-radius: var(--radius-campo);
+    background: linear-gradient(160deg, rgb(9 34 22 / 0.74), rgb(5 22 14 / 0.64));
+    box-shadow: 0 10px 28px rgb(0 0 0 / 0.24);
+  }
+  .parada-botao { display: flex; align-items: center; justify-content: flex-end; gap: 12px; width: auto; height: 32px; padding-left: 8px; }
+  .parada-botao::before { position: static; width: 14px; height: 2px; margin: 0; order: 2; box-shadow: none; transition: width 300ms var(--curva-saida), background-color 300ms var(--curva-saida); }
+  .parada-botao[aria-current='step']::before { width: 32px; background: var(--acao); }
   .parada-nome {
     position: static;
     width: auto;
     height: auto;
     overflow: visible;
     clip: auto;
-    font: 500 14px/1 var(--font-text);
-    color: rgb(251 248 242 / 0.88);
-    text-shadow: 0 1px 10px rgb(7 24 16 / 0.6);
-    opacity: 0;
-    transform: translateX(6px);
-    transition: opacity 260ms var(--curva-saida), transform 260ms var(--curva-saida);
+    font: 500 15px/1 var(--font-text);
+    color: var(--espuma-50);
+    opacity: 0.7;
+    transition: opacity 260ms var(--curva-saida);
   }
-  .parada-botao[aria-current='step'] .parada-nome,
-  .passeio-paradas:hover .parada-nome,
-  .parada-botao:focus-visible .parada-nome { opacity: 1; transform: none; }
+  .parada-botao.is-vista .parada-nome { opacity: 0.82; }
+  .parada-botao[aria-current='step'] .parada-nome { opacity: 1; font-weight: 600; }
+  .parada-botao:focus-visible .parada-nome { opacity: 1; }
+  @media (hover: hover) { .parada-botao:hover .parada-nome { opacity: 1; } }
 }
 
 /* A dica da primeira parada e o aviso de imagem ilustrativa ou real. */

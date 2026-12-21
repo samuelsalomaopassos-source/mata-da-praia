@@ -28,6 +28,9 @@ export function iniciarMapa({ gsap, ScrollTrigger, lenis, reduzido }) {
   const cartaoNome = cartao.querySelector('h3');
   const cartaoTexto = cartao.querySelector('[data-mapa-cartao-texto]');
   const painel = voo.querySelector('.mapa-painel');
+  const botaoRuas = voo.querySelector('[data-mapa-ruas]');
+  const textoRuas = voo.querySelector('[data-mapa-ruas-texto]');
+  if (botaoRuas) botaoRuas.ativo = false;
   const barra = document.querySelector('[data-barra]');
   // Computador e celular deitado: painel ao lado do mapa. Celular em pé e tablet: painel embaixo.
   const grande = matchMedia('(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)');
@@ -119,6 +122,11 @@ export function iniciarMapa({ gsap, ScrollTrigger, lenis, reduzido }) {
     cena.classList.toggle('is-perto', modo === 'aberto' && k > 1.15);
     const mostra = modo === 'aberto' && k >= kRotulos();
     janela.classList.toggle('com-rotulos', mostra);
+    if (botaoRuas && botaoRuas.ativo !== mostra) {
+      botaoRuas.ativo = mostra;
+      botaoRuas.setAttribute('aria-pressed', String(mostra));
+      textoRuas.textContent = mostra ? 'Ver o mapa inteiro' : 'Ver o nome das ruas';
+    }
     rotulos.forEach((r) => { r.b.tabIndex = mostra ? 0 : -1; });
     if (mostra) posicionarRotulos(tx, ty, k);
   }
@@ -298,6 +306,12 @@ export function iniciarMapa({ gsap, ScrollTrigger, lenis, reduzido }) {
     });
   });
   voo.querySelector('[data-mapa-tudo]')?.addEventListener('click', () => irPara({ cx: 0.5, cy: 0.5, k: 1 }, 0.7));
+  // "Ver o nome das ruas" (pedido do Samuel em 21/12: os nomes só apareciam para quem aproximava o mapa): leva a
+  // vista ao meio do loteamento, já perto o bastante para os nomes aparecerem; com eles à vista, volta ao inteiro.
+  botaoRuas?.addEventListener('click', () => {
+    if (botaoRuas.ativo) irPara({ cx: 0.5, cy: 0.5, k: 1 }, 0.7);
+    else irPara({ cx: 0.52, cy: 0.55, k: kRotulos() * 1.08 }, 0.9);
+  });
 
   // ---- Cartão da rua ----
   function abrirCartao(i, origem) {
