@@ -20,7 +20,7 @@
 const pasta = `${import.meta.env.BASE_URL}video`;
 // Versão dos vídeos e dos quadros: os nomes não mudam e o servidor deixa o navegador guardar as mídias por 30 dias,
 // então, ao gerar de novo qualquer trecho, subir VERSAO (senão quem já abriu o site vê o vídeo velho com as marcas novas).
-const VERSAO = 3; // 2: GTC mais perto e a Villa Aloe fora; 3: a passagem do GTC ao mar gerada no Higgsfield (21/12/2026)
+const VERSAO = 5; // 2: GTC mais perto e a Villa Aloe fora; 3: a passagem do GTC ao mar gerada no Higgsfield (21/12/2026); 4: fusão do shopping ao GTC; 5: o caminho até o shopping com menos compressão
 const formato = (id, tipo, w, h) => ({
   src: `${pasta}/${id}-${tipo}.mp4?v=${VERSAO}`,
   w,
@@ -69,7 +69,7 @@ export const TRECHOS = [
       lado: { computador: 'direita', celular: 'direita' },
     },
   ]),
-  trecho('saida-2', 'VT 4:32,51 a 4:43,98 e 5:11,81 a 5:12,90: sobre o shopping, e o GTC com as quadras de saibro enchendo o quadro', 2.567, [
+  trecho('saida-2', 'VT 4:32,51 a 4:43,98 e, com fusão de 0,5 s, 5:11,81 a 5:12,90: sobre o shopping, e o GTC com as quadras de saibro enchendo o quadro', 2.5, [
     {
       id: 'gtc',
       nome: 'GTC',

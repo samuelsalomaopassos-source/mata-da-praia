@@ -82,9 +82,10 @@ if (!so || so === 'fotos') {
 // O satélite do "Onde fica" (Prévia 2) ampliado no Higgsfield em 21/12/2026 (3840×2160 e 2160×3840, mesmo
 // enquadramento, então os pontos de src/modulos/onde.js continuam valendo). Nome próprio, para o imagens.mjs
 // não sobrescrever. No máximo 2048 px no lado maior.
+// 2880 e 1620 (21/12/2026): o zoom do scroll no "Onde fica" amplia a foto até 1,4x; com a de 2048 ela ficava borrada.
 const SATELITE = [
-  { arquivo: 'onde-satelite-16x9-4k.png', nome: 'onde-satelite-16x9', larguras: [[2048, 58], [1536, 60], [1024, 62]] },
-  { arquivo: 'onde-satelite-9x16-4k.png', nome: 'onde-satelite-9x16', larguras: [[1152, 58], [1080, 60], [720, 62]] },
+  { arquivo: 'onde-satelite-16x9-4k.png', nome: 'onde-satelite-16x9', larguras: [[2880, 56], [2048, 58], [1536, 60], [1024, 62]] },
+  { arquivo: 'onde-satelite-9x16-4k.png', nome: 'onde-satelite-9x16', larguras: [[1620, 56], [1152, 58], [1080, 60], [720, 62]] },
 ];
 if (!so || so === 'satelite') {
   for (const s of SATELITE) {

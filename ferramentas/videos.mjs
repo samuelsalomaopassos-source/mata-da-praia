@@ -12,8 +12,8 @@
 //            a rotatória e as placas de venda.
 //   saida-1  3:54,00 a 4:32,51   1,5x → 8x → 1x. Da portaria pela estrada até o Shopping Guaratiba, com o
 //            pino da La Vera logo atrás. Uma tomada só, sem corte.
-//   saida-2  4:32,51 a 4:43,98   1,5x → 8x → 5x, passando sobre o shopping; corte para
-//            5:11,81 a 5:12,90   2,5x → 1x, o GTC parado logo no começo da tomada, quando as quadras de
+//   saida-2  4:32,51 a 4:43,98   1,5x → 8x → 3x, passando sobre o shopping; fusão de 0,5 s para
+//            5:11,81 a 5:12,90   1,3x → 1x, o GTC parado logo no começo da tomada, quando as quadras de
 //            saibro enchem o quadro (pedido do Samuel em 21/12; antes ia até 5:19,6, com metade de mata).
 //   saida-3  gtc-mar.mp4 (Higgsfield, 21/12/2026), 0 a 6,54 s, 1x → 2,2x → 1,4x: do último quadro do GTC, o drone sobe e
 //            voa sobre a restinga e as casas até a rua que termina na praia (o quadro final é o 6:21,85 do VT,
@@ -89,7 +89,7 @@ const s = (mmss) => { const [m, r] = mmss.split(':'); return Number(m) * 60 + Nu
 //   vel: [tempo do VT, velocidade]; entre dois pontos a velocidade muda em rampa.
 //   x: [tempo do VT, x do recorte do celular no 4K]; entre dois pontos o recorte desliza suave.
 //   fundir: segundos de fusão (dissolve) com a parte anterior, no lugar do corte seco; o trecho fica mais
-//           curto nesse tanto.
+//           curto nesse tanto. transicao: outro efeito do xfade do ffmpeg no lugar do dissolve (ex.: zoomin).
 //   arquivo, qps: a parte vem de outro vídeo (caminho a partir de site/) com essa taxa de quadros; de, ate,
 //           vel e x são no tempo dele. O quadro é ampliado para 3840×2160 antes do recorte, então x continua em
 //           pixels do 4K. Usado no saida-3, com a passagem do GTC ao mar gerada no Higgsfield.
@@ -117,10 +117,12 @@ export const TRECHOS = [
     partes: [
       {
         de: '4:32.506', ate: '4:43.984',
-        vel: [['4:32.506', 1.5], ['4:35.000', 8], ['4:41.500', 8], ['4:43.984', 5]],
+        vel: [['4:32.506', 1.5], ['4:35.000', 8], ['4:41.000', 8], ['4:43.984', 3]],
         x: [['4:32.506', 1990]],
       },
-      { de: '5:11.812', ate: '5:12.900', vel: [['5:11.812', 2.5], ['5:12.900', 1]], x: [['5:11.812', 1650]] },
+      // Do shopping para o GTC (pedido do Samuel em 21/12: era corte seco): o shopping se dissolve no GTC
+      // (fusão de 0,5 s; o zoomin do xfade pixelava no meio).
+      { de: '5:11.812', ate: '5:12.900', fundir: 0.5, vel: [['5:11.812', 1.3], ['5:12.900', 1]], x: [['5:11.812', 1650]] },
     ],
   },
   {
@@ -301,7 +303,7 @@ function gerarEm(temp, trecho, { destino, crf, porDobro, preset }) {
       const so = sobreposicao(trecho.partes[i], i);
       const saida = `[${pref}j${i}]`;
       fio += so
-        ? `${atual}[${pref}${i}]xfade=transition=fade:duration=${n6(so / FPS)}:offset=${n6((feitos - so) / FPS)}${saida};`
+        ? `${atual}[${pref}${i}]xfade=transition=${trecho.partes[i].transicao || 'fade'}:duration=${n6(so / FPS)}:offset=${n6((feitos - so) / FPS)}${saida};`
         : `${atual}[${pref}${i}]concat=n=2:v=1:a=0${saida};`;
       atual = saida;
       feitos += q - so;
