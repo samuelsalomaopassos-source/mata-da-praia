@@ -20,7 +20,7 @@
 const pasta = `${import.meta.env.BASE_URL}video`;
 // Versão dos vídeos e dos quadros: os nomes não mudam e o servidor deixa o navegador guardar as mídias por 30 dias,
 // então, ao gerar de novo qualquer trecho, subir VERSAO (senão quem já abriu o site vê o vídeo velho com as marcas novas).
-const VERSAO = 8; // 2: GTC mais perto e a Villa Aloe fora; 3: a passagem do GTC ao mar gerada no Higgsfield (21/12/2026); 4: fusão do shopping ao GTC; 5: o caminho até o shopping com menos compressão; 6: do shopping ao GTC, corte no movimento no lugar da fusão; 7: a fusão do VT na orla a 2x, sem o clarão; 8: do shopping ao GTC, a fusão de volta (0,6 s, com o pino do shopping já fora)
+const VERSAO = 9; // 9 (22/12): subida nova com a nuvem, o caminho ao shopping estabilizado e do GTC direto à orla; 2: GTC mais perto e a Villa Aloe fora; 3: a passagem do GTC ao mar gerada no Higgsfield (21/12/2026); 4: fusão do shopping ao GTC; 5: o caminho até o shopping com menos compressão; 6: do shopping ao GTC, corte no movimento no lugar da fusão; 7: a fusão do VT na orla a 2x, sem o clarão; 8: do shopping ao GTC, a fusão de volta (0,6 s, com o pino do shopping já fora)
 const formato = (id, tipo, w, h) => ({
   src: `${pasta}/${id}-${tipo}.mp4?v=${VERSAO}`,
   w,
@@ -49,7 +49,7 @@ export const TRECHOS = [
       lado: { computador: 'direita', celular: 'esquerda' },
     },
   ], { textoNoAlto: { computador: true, celular: true } }),
-  trecho('saida-1', 'VT 3:54,00 a 4:32,51 (1,5x, 8x, 1x): da portaria pela estrada até o Shopping Guaratiba', 6.367, [
+  trecho('saida-1', 'VT 3:54,00 a 4:32,51 (1,5x, 8x, 1x), com o balanço do drone corrigido (ferramentas/estabilizar.mjs): da portaria pela estrada até o Shopping Guaratiba', 6.367, [
     {
       id: 'shopping',
       nome: 'Shopping Guaratiba',
@@ -80,9 +80,9 @@ export const TRECHOS = [
       lado: { computador: 'acima', celular: 'direita' },
     },
   ], { textoNoAlto: { celular: true } }),
-  // A Villa Aloe saiu em 21/12/2026. Do GTC até a rua que termina na praia, a passagem foi gerada no Higgsfield
-  // (4,01 s, com fusão de 0,3 s no VT): até o meio da fusão o aviso é "Imagem ilustrativa".
-  trecho('saida-3', 'Higgsfield (do GTC à rua da praia) e, com fusão, VT 6:21,85 a 6:49,51: a rua que termina na praia, a orla e o mar', 10.267, [
+  // A Villa Aloe saiu em 21/12/2026. Do GTC até a orla, a passagem foi gerada no Higgsfield (4,28 s, com fusão de 0,3 s
+  // no VT): até o meio da fusão o aviso é "Imagem ilustrativa". Desde 22/12 ela não para mais na rua da praia.
+  trecho('saida-3', 'Higgsfield (do GTC à orla, num voo só) e, com fusão, VT 6:30,30 a 6:49,51: o drone sobe sobre a orla e o mar', 7.833, [
     {
       id: 'praia',
       nome: 'Praia de Guaratiba',
@@ -90,23 +90,22 @@ export const TRECHOS = [
       celular: [0.5, 0.4375],
       lado: { computador: 'acima', celular: 'acima' },
     },
-  ], { ilustrativoAte: 3.86 }),
+  ], { ilustrativoAte: 4.13 }),
 ];
 
-// A subida da portaria para a vista de cima (ferramentas/transicoes.mjs; Higgsfield, Minimax H3): do último quadro da
-// chegada, o drone sobe, avança e olha para baixo até ficar sobre a estrada. Voltou em 21/12 (noite), a pedido do
-// Samuel ("usa o Higgs... a movimentação de câmera de antes estava bem melhor, de abrir"). Não é filmagem: enquanto
-// toca, o aviso é "Imagem ilustrativa".
-// estrada: onde fica o asfalto no último quadro, na altura do meio dele: [u, v, largura], em fração do quadro (a largura
-// em fração da largura do quadro). O passeio põe a avenida do mapa embaixo desse ponto, em pé como a estrada, e o
-// drone continua subindo até a parada da avenida (passeio.js, subida).
+// A subida da portaria para a vista de cima (Higgsfield, Minimax H3, montada em ferramentas/subida-nuvem.mjs; 22/12/2026):
+// do último quadro da chegada, o drone sobe, atravessa uma nuvem e inclina sobre os lotes e a avenida, até olhar reto
+// para baixo. Não é filmagem: enquanto toca, o aviso é "Imagem ilustrativa".
+// mapa: o último quadro é o próprio mapa (a Prévia 1), visto de cima, sem inclinação. cx e cy: o ponto dele, em px, que
+// fica em [u, 0,5] do quadro; r: o rumo; s: px do quadro por px do mapa. O passeio põe o mapa vivo exatamente ali e o
+// vídeo some sem emenda (passeio.js, subida). No celular o quadro é um recorte, então u cai fora dele.
 export const SUBIDA = {
   id: 'subida',
-  origem: 'Higgsfield (Minimax H3), 0 a 3,83 s a 1,2x: da portaria ao alto da estrada',
-  duracao: 3.194,
+  origem: 'Higgsfield (Minimax H3), com a passagem pela nuvem: da portaria ao alto da avenida',
+  duracao: 3.633,
   ilustrativoAte: Infinity,
   computador: formato('subida', '1080', 1920, 1080),
   celular: formato('subida', '720x1280', 720, 1280),
   marcas: [],
-  estrada: { computador: [0.578, 0.5, 0.072], celular: [0.552, 0.5, 0.21] },
+  mapa: { cx: 819, cy: 2222, r: 16.8, computador: { u: 0.5, s: 1.5 }, celular: { u: -0.0531, s: 1.7778 } },
 };

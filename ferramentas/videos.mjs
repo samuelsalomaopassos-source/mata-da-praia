@@ -94,7 +94,8 @@ const s = (mmss) => { const [m, r] = mmss.split(':'); return Number(m) * 60 + Nu
 //   arquivo, qps: a parte vem de outro vídeo (caminho a partir de site/) com essa taxa de quadros; de, ate,
 //           vel e x são no tempo dele. O quadro é ampliado para 3840×2160 antes do recorte, então x continua em
 //           pixels do 4K. Usado no saida-3, com a passagem do GTC ao mar gerada no Higgsfield.
-const GTC_MAR = '../docs/renders-novos/transicoes/gtc-mar.mp4'; // Minimax H3, 2560×1440, 24 qps, 6,58 s
+const GTC_ORLA = '../docs/renders-novos/transicoes/gtc-orla.mp4'; // Minimax H3, 2560×1440, 24 qps, 6,58 s
+const ESTAVEL = '../docs/renders-novos/transicoes/saida-1-estavel.mp4'; // ferramentas/estabilizar.mjs, 3840×2160, 30 qps
 
 export const TRECHOS = [
   {
@@ -107,9 +108,11 @@ export const TRECHOS = [
     id: 'saida-1',
     partes: [
       {
-        de: '3:54.000', ate: '4:32.506',
-        vel: [['3:54.000', 1.5], ['3:56.500', 8], ['4:25.500', 8], ['4:32.506', 1]],
-        x: [['3:54.000', 560], ['4:32.506', 1990]],
+        // VT de 3:54,000 a 4:32,506, já na velocidade do site e com o balanço do drone corrigido (22/12). O primeiro e
+        // o último quadro são os do VT. Gerar com --crf=31,30: a zona de velocidade não enxerga os 8x deste arquivo.
+        arquivo: ESTAVEL, qps: 30, de: '0:00.000', ate: '0:06.333',
+        vel: [['0:00.000', 1]],
+        x: [['0:00.000', 560], ['0:06.333', 1990]],
       },
     ],
   },
@@ -137,17 +140,16 @@ export const TRECHOS = [
     id: 'saida-3',
     partes: [
       {
-        arquivo: GTC_MAR, qps: 24, de: '0:00.000', ate: '0:06.542',
-        // No último 0,6 s a IA voa rápido até o quadro do VT: mais devagar ali, senão parece um pulo.
-        vel: [['0:00.000', 1], ['0:01.000', 1.5], ['0:04.800', 2.2], ['0:05.600', 1.4], ['0:06.542', 1.4]],
-        x: [['0:00.000', 1650], ['0:06.542', 1300]],
+        // 22/12: o drone sobe das quadras, passa por cima das casas e já cai na orla (antes chegava à rua da praia e a
+        // fusão do VT levava à orla: o Samuel achou "muito seco"). O último quadro é o do VT em 6:30,3.
+        arquivo: GTC_ORLA, qps: 24, de: '0:00.000', ate: '0:06.542',
+        vel: [['0:00.000', 1], ['0:01.000', 1.4], ['0:04.000', 1.4], ['0:05.200', 2], ['0:06.542', 2.6]],
+        x: [['0:00.000', 1650], ['0:06.542', 1850]],
       },
       {
-        de: '6:21.850', ate: '6:49.509', fundir: 0.3,
-        // A fusão do próprio VT, da rua para a orla (6:29,4 a 6:30,1), passava a 5x e virava um clarão de 0,14 s; desde
-        // a noite de 21/12 ela passa a 2x (0,35 s), como uma fusão de verdade, e o drone acelera depois dela.
-        vel: [['6:21.850', 1.8], ['6:23.500', 3], ['6:28.800', 4], ['6:29.390', 2], ['6:30.100', 2], ['6:31.000', 5], ['6:34.000', 8], ['6:43.500', 8], ['6:49.509', 1]],
-        x: [['6:21.850', 1300], ['6:29.400', 1300], ['6:31.500', 1850]],
+        de: '6:30.300', ate: '6:49.509', fundir: 0.3,
+        vel: [['6:30.300', 2.5], ['6:32.500', 6], ['6:34.500', 8], ['6:43.500', 8], ['6:49.509', 1]],
+        x: [['6:30.300', 1850]],
       },
     ],
   },

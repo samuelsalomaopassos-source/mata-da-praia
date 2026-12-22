@@ -5,14 +5,14 @@
 //   abertura  abertura-satelite-nuvens.mp4, 0 a 6,54 s, 1,3x: a costa vista do satélite (o mesmo recorte que a
 //             imagem da abertura mostra no computador), a câmera desce no alfinete, atravessa as nuvens e chega
 //             na vista de cima do condomínio, igual à chegada do passeio no computador.
-//   subida    portaria-avenida.mp4, 0 a 3,83 s, 1,2x: do último quadro da chegada filmada, o drone sobe e olha
-//             para baixo, até ficar sobre a estrada, quase onde a avenida aparece no mapa. Em 3,92 s o vídeo da IA
-//             corta seco para o mapa: esse pedaço fica de fora, e o site dissolve no mapa ao vivo.
-// (O terceiro, gtc-mar.mp4, entra como parte do trecho saida-3, em ferramentas/videos.mjs.)
+//   subida    portaria-avenida-nuvem.mp4 (montado por ferramentas/subida-nuvem.mjs em 22/12/2026): da chegada filmada,
+//             o drone sobe, atravessa uma nuvem e inclina sobre os lotes e a avenida, até olhar reto para baixo. O
+//             último quadro é o próprio mapa do site, na posição que SUBIDA.mapa (src/dados/videos.js) descreve.
+// (O terceiro, gtc-orla.mp4, entra como parte do trecho saida-3, em ferramentas/videos.mjs.)
 //
 // Celular: recorte 9:16 do quadro (810×1440), reduzido para 720×1280. x é a esquerda do recorte, em pixels do
 // original (0 a 1750): a abertura fica no meio, no alfinete; a subida começa onde a chegada termina no celular
-// (560 de 3840 no VT = 373 aqui) e desliza até a estrada.
+// (560 de 3840 no VT = 373 aqui) e desliza até a avenida.
 //
 // Saída em public/video/: <id>-1080.mp4 (1920×1080), <id>-720x1280.mp4 e, na subida, os quadros -inicio e -fim
 // em WebP (o site usa como pôster e como fundo no fim; a abertura dissolve no mapa e não precisa deles).
@@ -34,7 +34,7 @@ const RECORTE_L = 810; // 1440 × 9/16
 
 const TRANSICOES = [
   { id: 'abertura', arquivo: 'abertura-satelite-nuvens.mp4', ate: 6.542, vel: 1.3, x: [875, 875], crf: [31, 31], quadros: false },
-  { id: 'subida', arquivo: 'portaria-avenida.mp4', ate: 3.833, vel: 1.2, x: [373, 1030], crf: [30, 30], quadros: true },
+  { id: 'subida', arquivo: 'portaria-avenida-nuvem.mp4', ate: 3.633, vel: 1, x: [373, 1323], crf: [30, 30], quadros: true },
 ];
 
 const kb = (f) => Math.round(statSync(f).size / 1024);

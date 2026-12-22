@@ -373,12 +373,16 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
   // O que as setinhas não podem cobrir: o texto da parada e os traços das paradas, na medida do palco. A medida é
   // guardada e refeita quando o texto muda ou a tela muda de tamanho (medir a cada quadro da câmera pesaria).
   let reservados = null;
+  let itensDaBarra = [];
   function medirReservados() {
     const pr = palco.getBoundingClientRect();
-    reservados = [texto, navegacao].map((el) => {
+    const medir = (el) => {
       const r = el.getBoundingClientRect();
       return { x: r.left - pr.left, y: r.top - pr.top, w: r.width, h: r.height };
-    }).filter((r) => r.w > 0 && r.h > 0);
+    };
+    const temArea = (r) => r.w > 0 && r.h > 0;
+    reservados = [texto, navegacao].map(medir).filter(temArea);
+    itensDaBarra = [...document.querySelectorAll('.barra > *')].map(medir).filter(temArea);
   }
   const encobre = (r, x, y, folga = 8) => x > r.x - folga && x < r.x + r.w + folga && y > r.y - folga && y < r.y + r.h + folga;
 
@@ -395,9 +399,12 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     setasAtuais.forEach((s) => {
       const p = pontoDaSeta(passo, s.dados);
       // Fora da tela ou atrás do texto, a setinha some. Para voltar, o ponto precisa entrar 12 px: assim a câmera
-      // flutuando não faz a setinha piscar na borda.
+      // flutuando não faz a setinha piscar na borda. A barra do alto é transparente, então o ponto pode ficar na altura
+      // dela, desde que não caia no logo, no menu ou no botão (só o rótulo fica abaixo dela). Antes a faixa inteira era
+      // proibida, e o lago comprido, que no PC fica bem ali, perdia a setinha depois de abrir uma ficha (22/12).
       const m = s.fora ? 12 : 0;
-      if (!p || p[0] < 8 + m || p[0] > l - 8 - m || p[1] < topo + m || p[1] > a - 8 - m || reservados.some((r) => encobre(r, p[0], p[1], 8 + m))) {
+      if (!p || p[0] < 8 + m || p[0] > l - 8 - m || p[1] < 12 + m || p[1] > a - 8 - m
+        || reservados.some((r) => encobre(r, p[0], p[1], 8 + m)) || itensDaBarra.some((r) => encobre(r, p[0], p[1], 4 + m))) {
         some(s);
         return;
       }
@@ -448,7 +455,7 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
   function mostrarSetas(sim) {
     setasAtuais.forEach((s, i) => {
       clearTimeout(s.espera);
-      if (sim && !s.fora) {
+      if (sim) { // a que está fora da tela também: se o ponto entrar depois, ela aparece
         s.espera = setTimeout(() => { s.el.classList.add('is-visivel'); s.g.classList.add('is-visivel'); }, reduzido ? 0 : 160 + i * 140);
       } else {
         s.el.classList.remove('is-visivel');
@@ -1106,23 +1113,16 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     }
   }
 
-  // Da portaria filmada para a vista de cima. Histórico: até as 15h46 de 21/12 tocava a subida gerada no Higgsfield e o
-  // mapa dissolvia por cima (3a79d5b; o Samuel elogiou: "ele vem bem"); depois o vídeo passou a encolher até a avenida
-  // (edbcbc5) e, na rodada das 17h06, saiu, e o último quadro real da portaria virou uma placa que encolhia (60c4cac).
-  // No vídeo das 21h57 ele pediu o vídeo da IA de volta e reprovou a "transição que fecha": "a movimentação de câmera
-  // de antes estava bem melhor, de abrir". Agora: o vídeo toca inteiro (o drone sobe, avança e olha para baixo até a
-  // estrada). Um quarto de segundo antes do fim, o mapa já fica embaixo dele no mesmo lugar: a avenida em pé como a
-  // estrada do último quadro (o rumo da avenida, 16,8°, é o que deixa o asfalto dela na vertical), um ponto do asfalto
-  // dela embaixo do asfalto do quadro, o drone inclinado e o mais perto que o teto de densidade deixa. O vídeo se
-  // dissolve em 0,75 s enquanto o drone continua o movimento: sobe, endireita e gira o pouco que falta (nada no PC;
-  // uns 17° no celular) até a parada da avenida, em 1,9 s. Nada encolhe nem vira placa, e o movimento não
-  // volta. O texto e as setinhas da avenida só entram 0,3 s depois de a câmera assentar (às 15h46 ele achou que o
-  // vídeo "corta direto com o nome").
+  // Da portaria filmada para a vista de cima. Histórico: a subida da IA (3a79d5b), o vídeo que encolhia (edbcbc5), a
+  // placa (60c4cac) e a subida da IA de volta com dissolução para o mapa inclinado, que o Samuel reprovou em 22/12 ("não
+  // está legal... tem que ter um negócio mais fluido"). Agora o vídeo termina no próprio mapa: o drone sobe, atravessa
+  // uma nuvem e inclina até olhar reto para baixo. No fim o mapa vivo já está embaixo dele, no mesmo lugar, no mesmo
+  // rumo e no mesmo tamanho; o vídeo some em 0,35 s sem emenda à vista e o voo segue até a parada da avenida.
+  // O texto e as setinhas só entram 0,3 s depois de a câmera assentar.
   async function subida(A, B, vivo) {
     atual = indiceDe(B.id);
     const fim = enquadramento(B.camera);
-    const estrada = SUBIDA.estrada?.[celular() ? 'celular' : 'computador'];
-    if (reduzido || !estrada || !AREAS.avenida?.ancora) {
+    if (reduzido) {
       // Movimento reduzido: sem o vídeo; o quadro do drone encolhe e esmaece, e o drone segue a avenida.
       const ponto = enquadramento('portaria');
       camera.aplicar({ ...ponto, s: ponto.s * 1.3 });
@@ -1134,29 +1134,19 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
       return;
     }
     const f = formatoDe(SUBIDA);
-    const ancora = [AREAS.avenida.ancora[0] * P1.largura, AREAS.avenida.ancora[1] * P1.altura];
     let abriu = null;
     const abrir = () => {
       if (abriu || !vivo()) return abriu;
-      const { l, a, dpr } = camera.tela;
-      const [u, v, largura] = estrada;
-      const [fx, fy] = pontoDoFilme([u, v], f);
-      // A escala em que o asfalto da avenida (27 px da Prévia 1) teria a largura do asfalto do quadro. Com o teto de
-      // densidade das paradas (camada maior estourava a memória do Safari do iPad no site do shopping) ela quase nunca
-      // chega lá: o mapa entra um pouco mais alto que o vídeo, e a dissolução cobre a diferença, no mesmo sentido do
-      // movimento (subindo). Sempre pelo menos 25% mais perto que a parada, para o drone ainda ter o que subir.
-      const asfaltoTela = largura * f.w * Math.max(l / f.w, a / f.h);
-      const teto = 2.4 / (dpr || 1);
-      const perto = Math.min(teto, Math.max(fim.s * 1.25, asfaltoTela / (AREAS.avenida.largura * P1.largura)));
-      const emPe = CAMERA.avenida.rumo;
-      const r = fim.r + ((((emPe - fim.r) % 360) + 540) % 360) - 180; // o mesmo rumo, pelo lado mais perto do da parada
-      camera.aplicar(camera.ajustar({ cx: ancora[0], cy: ancora[1], fx, fy, r, t: 28, s: Math.max(perto, fim.s) }));
-      // A subida começa macia, embaixo do vídeo, e a maior parte dela acontece já com o vídeo fora (com um começo
-      // rápido, ela acabava toda escondida na dissolução e o mapa parecia parado).
-      abriu = Promise.all([opacidade(filme, 0, 0.75, 'sine.inOut'), voar(fim, { duracao: 1.9, ease: 'sine.inOut', rho: 0.5 })]);
+      const { l, a } = camera.tela;
+      const m = SUBIDA.mapa;
+      const { u, s } = m[celular() ? 'celular' : 'computador'];
+      const [fx, fy] = pontoDoFilme([u, 0.5], f);
+      const r = fim.r + ((((m.r - fim.r) % 360) + 540) % 360) - 180; // o mesmo rumo, pelo lado mais perto do da parada
+      camera.aplicar({ cx: m.cx, cy: m.cy, fx, fy, r, t: 0, s: s * Math.max(l / f.w, a / f.h) });
+      abriu = Promise.all([opacidade(filme, 0, 0.35, 'sine.inOut'), voar(fim, { duracao: 1.9 + Math.abs(r - fim.r) / 130, /* mais giro (no PC), mais tempo */ ease: 'sine.inOut', rho: 0.5 })]);
       return abriu;
     };
-    await tocarFilme(SUBIDA, vivo, { antesDoFim: [0.25, abrir] });
+    await tocarFilme(SUBIDA, vivo, { antesDoFim: [0.4, abrir] });
     if (!vivo()) return;
     await abrir(); // se o vídeo não tocou (ou acabou antes de dar o aviso), o mapa entra agora, sob o último quadro
     if (!vivo()) return;
