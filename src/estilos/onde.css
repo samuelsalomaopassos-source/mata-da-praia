@@ -1,6 +1,6 @@
-/* Onde fica (refeito em 21/12/2026): a costa em tela cheia, sem cartão. A câmera chega perto do pino com a
-   rolagem (onde.js), um anel pulsa na ponta do pino e uma linha desenha o caminho até o mar, com "900 m".
-   O texto fica direto sobre a imagem, numa sombra do lado da terra: embaixo no celular, à esquerda no computador. */
+/* Onde fica (refeito em 21/12/2026): a praia ao anoitecer em tela cheia, sem cartão. A câmera chega perto da
+   barraca acesa com a rolagem (onde.js). Até a noite de 21/12 era o satélite com pino, anel e a linha dos 900 m.
+   O texto fica direto sobre a imagem, numa sombra: embaixo no celular, à esquerda no computador. */
 .onde { position: relative; background: var(--mare-900); color: var(--espuma-50); }
 .onde-palco { position: relative; height: 100svh; min-height: 620px; overflow: hidden; isolation: isolate; }
 .onde-foto { position: absolute; inset: 0; margin: 0; will-change: transform; }
@@ -15,68 +15,6 @@
   pointer-events: none;
   background: linear-gradient(to top, rgb(5 22 30 / 0.92) 0%, rgb(5 22 30 / 0.62) 34%, rgb(5 22 30 / 0) 62%);
 }
-
-/* O caminho até o mar e o anel no pino (posições pelo onde.js; sem JS, não aparecem). */
-.onde-rota { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.onde-rota-linha {
-  fill: none;
-  stroke: var(--espuma-50);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 8;
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6));
-}
-.onde-anel {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 2;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  border-radius: 50%;
-  background: var(--espuma-50);
-  box-shadow: 0 0 0 4px rgb(251 248 242 / 0.25), 0 2px 10px rgb(0 0 0 / 0.4);
-  opacity: 0;
-  transition: opacity 500ms var(--curva-saida);
-  pointer-events: none;
-}
-.onde-anel::after {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border: 2px solid var(--espuma-50);
-  border-radius: 50%;
-}
-.onde.is-pronta .onde-anel { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) {
-  .onde.is-pronta .onde-anel::after { animation: onde-pulso 2.4s var(--curva-saida) infinite; }
-}
-@keyframes onde-pulso { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.4); opacity: 0; } }
-
-.onde-mar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 2;
-  margin: 0;
-  display: grid;
-  gap: 2px;
-  font: 500 13px/1.1 var(--font-text);
-  letter-spacing: 0.02em;
-  color: var(--espuma-50);
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 2px 16px rgb(0 0 0 / 0.4);
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity 600ms var(--curva-saida);
-  pointer-events: none;
-}
-.onde-mar-num {
-  font: 400 34px/1 var(--font-display);
-  font-variation-settings: 'SOFT' 100, 'WONK' 1;
-  letter-spacing: -0.02em;
-}
-.onde.is-chegou .onde-mar { opacity: 1; }
 
 .onde-legenda { position: absolute; z-index: 3; left: var(--margem); bottom: var(--space-2); margin: 0; color: var(--areia-100); opacity: 0.75; }
 
@@ -118,8 +56,6 @@
   .onde-texto { right: auto; width: min(560px, 40vw); top: 50%; bottom: auto; transform: translateY(-42%); }
   .onde-titulo { font-size: min(6.6vw, 112px, 14svh); }
   .onde-frase { font-size: 19px; }
-  .onde-mar { font-size: 14px; }
-  .onde-mar-num { font-size: 44px; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   .onde-titulo { font-size: min(6vw, 56px); }
