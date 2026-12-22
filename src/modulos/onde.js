@@ -1,16 +1,17 @@
-// Onde fica: a praia ao anoitecer, tirada do drone do cliente (quadro de 1:24 do drone-bruto-praia-noite, tratado
-// em 21/12/2026). Com a rolagem, a câmera chega perto da barraca acesa (a foto cresce em volta dela). Até 21/12 a
-// imagem era o satélite da costa, com um pino, um anel e a linha dos 900 m até o mar; o Samuel pediu outra ideia,
-// porque o satélite se repetia na abertura e no mapa. O "900 m" ficou no texto. Ponto medido na própria imagem
-// (fração da imagem); se trocar a imagem, medir de novo.
+// Onde fica: a praia de dia, num quadro 4K do VT de drone (6:50,4; ferramentas/onde.mjs), desde 21/12/2026 (noite).
+// Com a rolagem, a câmera chega bem devagar perto da restinga, onde o coqueiro sozinho separa o rio da areia (a foto
+// cresce em volta dele). Antes foi o satélite da costa (repetia a abertura e o mapa) e depois um quadro noturno do
+// drone, que o Samuel achou de "qualidade péssima": além do ruído, a foto era ampliada até 1,3x. Ponto medido na
+// própria imagem (fração da imagem); se trocar a imagem, medir de novo.
 const FOCO = {
-  deitada: [0.711, 0.646], // onde-praia-noite-16x9 (recorte 2560×1440 a partir de 640, 300 do quadro 4K)
-  emPe: [0.502, 0.569], // onde-praia-noite-9x16 (recorte 1215×2160 a partir de 1850, 0)
+  deitada: [0.615, 0.546], // onde-praia-dia-16x9 (recorte 3148×1770 a partir de 0, 0 do quadro 4K)
+  emPe: [0.685, 0.448], // onde-praia-dia-9x16 (recorte 1216×2160 a partir de 1100, 0)
 };
-const ZOOM = { ao_lado: 0.3, embaixo: 0.2 }; // quanto a foto cresce até a seção encher a tela (em pé, pouco: mais que isso a
-// barraca toma a tela e some a praia)
-// Quando o texto fica embaixo (celular e tablet em pé), a câmera também sobe a barraca para o terço de cima, sem
-// descobrir a borda da imagem, para ela não ficar atrás do título.
+// Quanto a foto cresce até a seção encher a tela: pouco, para ela não perder nitidez (o sizes do index.html cobre
+// até 1,1x) e o movimento ficar só uma respiração.
+const ZOOM = { ao_lado: 0.1, embaixo: 0.06 };
+// Quando o texto fica embaixo (celular e tablet em pé), a câmera também sobe o foco para o terço de cima, sem
+// descobrir a borda da imagem, para ele não ficar atrás do título.
 const TEXTO_AO_LADO = '(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)';
 
 export function iniciarOnde({ gsap, ScrollTrigger, reduzido }) {
@@ -23,14 +24,15 @@ export function iniciarOnde({ gsap, ScrollTrigger, reduzido }) {
   const aoLado = matchMedia(TEXTO_AO_LADO);
   let zoom = 1;
 
-  // Onde uma fração da imagem cai no palco, com object-fit: cover (antes do zoom).
+  // Onde uma fração da imagem cai no palco, com object-fit: cover e o object-position do onde.css (antes do zoom).
   function naTela(fx, fy) {
     const l = palco.clientWidth;
     const a = palco.clientHeight;
     const w = img.naturalWidth;
     const h = img.naturalHeight;
     const k = Math.max(l / w, a / h);
-    return [(l - w * k) / 2 + fx * w * k, (a - h * k) / 2 + fy * h * k];
+    const [ox = 0.5, oy = 0.5] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+    return [(l - w * k) * ox + fx * w * k, (a - h * k) * oy + fy * h * k];
   }
 
   function desenhar() {

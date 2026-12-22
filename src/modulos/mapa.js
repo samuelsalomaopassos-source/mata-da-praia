@@ -125,7 +125,8 @@ export function iniciarMapa({ gsap, ScrollTrigger, lenis, reduzido }) {
     if (botaoRuas && botaoRuas.ativo !== mostra) {
       botaoRuas.ativo = mostra;
       botaoRuas.setAttribute('aria-pressed', String(mostra));
-      textoRuas.textContent = mostra ? 'Ver o mapa inteiro' : 'Ver o nome das ruas';
+      // Interruptor de texto desde a noite de 21/12 ("Nomes das ruas: ligado"); ligar aproxima o mapa até os nomes.
+      textoRuas.textContent = mostra ? 'ligado' : 'desligado';
     }
     rotulos.forEach((r) => { r.b.tabIndex = mostra ? 0 : -1; });
     if (mostra) posicionarRotulos(tx, ty, k);

@@ -1,11 +1,13 @@
-/* Onde fica (refeito em 21/12/2026): a praia ao anoitecer em tela cheia, sem cartão. A câmera chega perto da
-   barraca acesa com a rolagem (onde.js). Até a noite de 21/12 era o satélite com pino, anel e a linha dos 900 m.
+/* Onde fica (refeito em 21/12/2026): a praia em tela cheia, sem cartão (de dia desde a noite de 21/12). A câmera chega
+   devagar perto da restinga com a rolagem (onde.js). Até a noite de 21/12 era o satélite com pino, anel e a linha dos 900 m.
    O texto fica direto sobre a imagem, numa sombra: embaixo no celular, à esquerda no computador. */
 .onde { position: relative; background: var(--mare-900); color: var(--espuma-50); }
 .onde-palco { position: relative; height: 100svh; min-height: 620px; overflow: hidden; isolation: isolate; }
 .onde-foto { position: absolute; inset: 0; margin: 0; will-change: transform; }
 .onde-foto picture, .onde-foto img { display: block; width: 100%; height: 100%; }
-.onde-foto img { object-fit: cover; }
+/* O corte da tela tira mais de baixo que de cima: no tablet em pé e nas telas muito largas, o céu e o mar ficam e
+   sai um pedaço do rio e dos coqueiros. O onde.js lê esta posição para achar o foco do zoom. */
+.onde-foto img { object-fit: cover; object-position: 50% 15%; }
 /* A sombra que segura o texto: de baixo no celular, da esquerda no computador. */
 .onde-palco::after {
   content: '';
@@ -16,7 +18,9 @@
   background: linear-gradient(to top, rgb(5 22 30 / 0.92) 0%, rgb(5 22 30 / 0.62) 34%, rgb(5 22 30 / 0) 62%);
 }
 
-.onde-legenda { position: absolute; z-index: 3; left: var(--margem); bottom: var(--space-2); margin: 0; color: var(--areia-100); opacity: 0.75; }
+.onde-legenda { position: absolute; z-index: 3; left: var(--margem); bottom: var(--space-2); margin: 0; color: var(--espuma-50);
+  /* no computador ela cai sobre a areia clara: a sombra na cor do mar segura a leitura */
+  text-shadow: 0 0 2px rgb(11 47 69 / 0.9), 0 1px 10px rgb(11 47 69 / 0.85), 0 0 22px rgb(11 47 69 / 0.7); }
 
 .onde-texto {
   position: absolute;

@@ -127,7 +127,6 @@
         </div>
         <div class="passeio-filme" data-filme>
           <div class="passeio-filme-camada">
-            <img class="passeio-filme-placa" alt="" decoding="async">
             <img class="passeio-filme-quadro" alt="" decoding="async">
             <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>
           </div>
@@ -267,7 +266,7 @@
               <li><span class="mapa-cor mapa-cor--lotes"></span>Lotes de 600&nbsp;m²</li>
             </ul>
             <p class="nota mapa-dica">Aproxime e toque numa rua para saber de onde vem o nome.</p>
-            <button class="mapa-ruas-botao" type="button" data-mapa-ruas aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h10M4 17h13"/></svg><span data-mapa-ruas-texto>Ver o nome das ruas</span></button>
+            <button class="mapa-ruas-botao" type="button" data-mapa-ruas aria-pressed="false"><span class="mapa-ruas-texto">Nomes das ruas: <span class="mapa-ruas-estado" data-mapa-ruas-texto>desligado</span></span></button>
             <div class="mapa-controles">
               <button class="mapa-botao" type="button" data-mapa-zoom="1" aria-label="Aproximar">+</button>
               <button class="mapa-botao" type="button" data-mapa-zoom="-1" aria-label="Afastar">−</button>
@@ -297,17 +296,20 @@
       <div class="onde-palco">
         <figure class="onde-foto" data-onde-foto>
         <picture>
-          <!-- A praia ao anoitecer, do drone do cliente. sizes maior que a tela: o zoom da rolagem (onde.js) amplia a
-               foto até 1,3x no computador e 1,2x em pé. -->
-          <source media="(min-width: 1024px)" type="image/webp" sizes="130vw"
-            srcset="/img/fotos/onde-praia-noite-16x9-1024.webp?v=1 1024w, /img/fotos/onde-praia-noite-16x9-1440.webp?v=1 1440w, /img/fotos/onde-praia-noite-16x9-1920.webp?v=1 1920w, /img/fotos/onde-praia-noite-16x9-2560.webp?v=1 2560w">
-          <img src="/img/fotos/onde-praia-noite-9x16-720.webp?v=1" sizes="120vw"
-            srcset="/img/fotos/onde-praia-noite-9x16-720.webp?v=1 720w, /img/fotos/onde-praia-noite-9x16-1080.webp?v=1 1080w, /img/fotos/onde-praia-noite-9x16-1215.webp?v=1 1215w"
-            width="1080" height="1920" loading="lazy" decoding="async"
-            alt="Vista de drone da praia ao anoitecer: coqueiros e uma barraca acesa na areia">
+          <!-- A praia de dia, num quadro 4K do VT de drone (6:50,4), desde 21/12 (noite): o quadro noturno de antes era
+               ruidoso e o Samuel achou de "qualidade péssima". Recortes e receita em ferramentas/onde.mjs. sizes um
+               pouco maior que a tela: o zoom da rolagem (onde.js) amplia a foto só até 1,1x no computador e 1,06x em pé
+               (antes 1,3x e 1,2x, o que também deixava a foto mais mole). O celular deitado também pega a deitada (antes pegava a
+               em pé, cortada numa faixa). -->
+          <source media="(min-width: 1024px), (orientation: landscape)" type="image/webp" sizes="110vw"
+            srcset="/img/fotos/onde-praia-dia-16x9-1024.webp?v=1 1024w, /img/fotos/onde-praia-dia-16x9-1440.webp?v=1 1440w, /img/fotos/onde-praia-dia-16x9-1920.webp?v=1 1920w, /img/fotos/onde-praia-dia-16x9-2560.webp?v=1 2560w">
+          <img src="/img/fotos/onde-praia-dia-9x16-720.webp?v=1" sizes="106vw"
+            srcset="/img/fotos/onde-praia-dia-9x16-720.webp?v=1 720w, /img/fotos/onde-praia-dia-9x16-1080.webp?v=1 1080w, /img/fotos/onde-praia-dia-9x16-1216.webp?v=1 1216w"
+            width="1216" height="2160" loading="lazy" decoding="async"
+            alt="Vista de drone da praia de dia: um rio entre os coqueiros e a restinga, a areia larga e o mar">
         </picture>
         </figure>
-        <p class="nota onde-legenda" data-a-confirmar="confirmar se é a Praia de Guaratiba e se a barraca pode aparecer">A praia ao anoitecer · Imagem real</p>
+        <p class="nota onde-legenda" data-a-confirmar="confirmar se o trecho do VT (6:50) é a Praia de Guaratiba e se a barraca e as pessoas ao longe podem aparecer">A praia vista do drone · Imagem real</p>
         <div class="onde-texto">
           <h2 class="onde-kicker" id="onde-titulo" data-entra>Onde fica</h2>
           <p class="onde-titulo" data-entra>Guaratiba,<br>Prado, Bahia.</p>

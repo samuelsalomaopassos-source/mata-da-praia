@@ -32,27 +32,33 @@
 }
 .mapa-rotulo::before { content: ''; position: absolute; inset: -8px -4px; } /* alvo de toque maior */
 .com-rotulos .mapa-rotulo { visibility: visible; opacity: 1; }
-.mapa-rotulo.is-ativo, .mapa-rotulo:hover { background: var(--tronco-500); color: var(--mata-900); }
+/* A rua escolhida fica em areia (o laranja é só do "Agende sua visita", desde a noite de 21/12). */
+.mapa-rotulo.is-ativo, .mapa-rotulo:hover { background: var(--areia-100); color: var(--mare-900); }
 .mapa-rotulo:focus-visible { outline-offset: 2px; }
 
-/* Abertura do capítulo, por cima do mar no começo do voo. */
+/* Abertura do capítulo. Sem caixa desde a noite de 21/12: o texto fica direto sobre o fundo (a costa desfocada com o
+   véu escuro, interface.css), como o título de uma planta. */
 .mapa-intro {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   padding: var(--space-5) var(--margem) max(var(--space-6), env(safe-area-inset-bottom));
-  background: var(--mare-900);
 }
 .mapa-intro .titulo { margin-top: var(--space-3); max-width: 17ch; }
 .mapa-intro .corpo { margin-top: var(--space-3); color: var(--nevoa-200); }
 
-/* Com o mapa aberto: legenda e controles. */
+/* Com o mapa aberto: legenda, nomes das ruas e zoom. Desde a noite de 21/12, "planta de arquiteto": nada de cartão
+   nem de vidro, uma família de controle só (linha de 1 px na cor da areia, cantos quase retos) e o laranja guardado
+   para o "Agende sua visita". Antes eram 5 linguagens juntas: cartão de vidro, legenda em caixinha, botão laranja,
+   pílulas de vidro e nota. No celular e no tablet em pé, o painel fica embaixo do mapa, numa sombra que sobe da borda
+   (quando o mapa é aproximado, ele passa por baixo e o texto continua legível). */
 .mapa-painel {
   position: absolute;
   left: var(--margem);
   right: var(--margem);
   bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  isolation: isolate;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -62,91 +68,139 @@
   visibility: hidden;
   transition: opacity 500ms var(--curva-saida), visibility 500ms;
 }
+.mapa-painel::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -48px calc(-1 * var(--margem)) calc(-1 * max(var(--space-3), env(safe-area-inset-bottom)));
+  /* Firme atrás do texto e se desfazendo só nos 48 px de cima. */
+  background: linear-gradient(to top, rgb(6 24 36 / 0.94), rgb(6 24 36 / 0.9) calc(100% - 48px), rgb(6 24 36 / 0));
+  pointer-events: none;
+}
 .mapa-cena.is-aberto .mapa-painel { opacity: 1; visibility: visible; }
+/* Legenda: uma linha fina, marcador de 10 px e texto de 14 px. */
 .mapa-legenda {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
+  gap: 4px 18px;
   margin: 0;
-  padding: 8px 14px;
+  padding: 0;
   list-style: none;
-  background: var(--mare-900);
-  font: 500 14px/1.3 var(--font-text);
+  color: var(--areia-100);
+  font: 500 14px/1.4 var(--font-text);
 }
 .mapa-legenda li { display: inline-flex; align-items: center; gap: 8px; }
-.mapa-cor { width: 14px; height: 14px; flex: none; }
+.mapa-cor { width: 10px; height: 10px; flex: none; border-radius: 1px; box-shadow: 0 0 0 1px rgb(244 237 225 / 0.28); }
 /* Cores tiradas do próprio mapa humanizado. */
 .mapa-cor--mata { background: #21461c; }
 .mapa-cor--lagos { background: #268bb5; }
 .mapa-cor--lotes { background: #a3c976; }
-.mapa-nota { display: none; }
-.mapa-dica { flex-basis: 100%; order: -1; margin: 0; color: var(--areia-100); }
+.mapa-nota { display: none; margin: 0; font-size: 13px; line-height: 1.45; color: var(--nevoa-200); }
+.mapa-dica { flex-basis: 100%; order: -1; margin: 0; color: var(--nevoa-200); font-size: 13px; line-height: 1.45; }
 .mapa-so-aberto, .is-aberto .mapa-so-voo { display: none; }
 .is-aberto .mapa-so-aberto { display: inline; }
-.mapa-controles { display: flex; gap: 6px; }
-/* O botão que mostra os nomes das ruas: o botão de ação do site (chapado, canto de 6 px, caixa alta pequena). Desde
-   a noite de 21/12 ele chama o toque duas vezes quando o mapa abre e para (o pulso sem fim era "cara de IA"). */
+/* Nomes das ruas: um interruptor de texto (o quadradinho da legenda, vazio ou cheio, e o estado escrito), com
+   sublinhado de 1 px. Quando o mapa abre, o quadradinho pulsa duas vezes e para (o pulso sem fim era "cara de IA"). */
 .mapa-ruas-botao {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 48px;
-  padding: 0 20px 0 16px;
+  min-height: 44px;
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-botao, 6px);
-  background: var(--botao-fundo, var(--acao));
-  color: var(--botao-tinta, var(--mata-900));
-  font: 600 13px/1 var(--font-text);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  background: none;
+  color: var(--areia-100);
+  font: 500 14px/1 var(--font-text);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 200ms var(--curva-saida), transform 150ms var(--curva-saida);
 }
-.mapa-ruas-botao svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.mapa-ruas-botao[aria-pressed='true'] { background: var(--areia-100); }
+.mapa-ruas-botao::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px var(--areia-100);
+  transition: background-color 200ms var(--curva-saida);
+}
+.mapa-ruas-botao[aria-pressed='true']::before { background: var(--areia-100); }
+.mapa-ruas-texto {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  text-decoration-color: rgb(244 237 225 / 0.5);
+  transition: text-decoration-color 200ms var(--curva-saida);
+}
+.mapa-ruas-estado { font-weight: 600; }
+@media (hover: hover) { .mapa-ruas-botao:hover .mapa-ruas-texto { text-decoration-color: var(--areia-100); } }
 @media (prefers-reduced-motion: no-preference) {
-  .mapa-cena.is-aberto .mapa-ruas-botao[aria-pressed='false'] { animation: ruas-chama 1.8s ease-in-out 1.2s 2; }
+  .mapa-cena.is-aberto .mapa-ruas-botao[aria-pressed='false']::before { animation: ruas-chama 1.4s ease-in-out 1.2s 2; }
 }
 @keyframes ruas-chama {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(216 156 48 / 0.6); }
-  55% { box-shadow: 0 0 0 12px rgb(216 156 48 / 0); }
+  0%, 100% { transform: none; }
+  45% { transform: scale(1.7); }
 }
-@media (hover: hover) { .mapa-ruas-botao:hover { background: var(--botao-fundo-hover, #c9912d); } .mapa-ruas-botao[aria-pressed='true']:hover { background: #e6dccb; } }
-.mapa-ruas-botao:active { transform: scale(0.98); }
-.mapa-ruas-botao:focus-visible { outline-color: var(--tronco-500); }
+.mapa-ruas-botao:focus-visible { outline-color: var(--areia-100); outline-offset: 4px; }
+/* Zoom: quadrados de contorno fino, juntos como uma régua (sem fundo, sem desfoque). */
+.mapa-controles { display: flex; }
 .mapa-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 48px;
   min-height: 48px;
+  margin-left: -1px;
   padding: 0 14px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--areia-100);
-  color: var(--mare-900);
-  font: 500 24px/1 var(--font-text);
+  border: 1px solid rgb(244 237 225 / 0.5);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--areia-100);
+  font: 300 24px/1 var(--font-text);
   cursor: pointer;
-  transition: transform var(--duracao-toque) var(--curva-saida), background-color var(--duracao-toque) var(--curva-saida);
+  transition: background-color var(--duracao-toque) var(--curva-saida), border-color var(--duracao-toque) var(--curva-saida), transform var(--duracao-toque) var(--curva-saida);
 }
-.mapa-botao--texto { font-size: 16px; font-weight: 600; white-space: nowrap; }
-@media (hover: hover) { .mapa-botao:hover { background: #fff; } }
-.mapa-botao:active { transform: scale(0.95); }
-.mapa-botao:focus-visible { outline-color: var(--tronco-500); }
+.mapa-botao:first-child { margin-left: 0; }
+.mapa-botao--texto { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+@media (hover: hover) { .mapa-botao:hover { position: relative; border-color: var(--areia-100); background: rgb(244 237 225 / 0.08); } }
+.mapa-botao:active { transform: scale(0.97); }
+.mapa-botao:focus-visible { position: relative; outline-color: var(--areia-100); outline-offset: 2px; }
 
-/* Cartão da rua. */
+/* Cartão da rua: uma etiqueta sólida com linha de 1 px (sem vidro), do mesmo canto quase reto dos controles. */
 .mapa-cartao {
   position: absolute;
   left: var(--margem);
   right: var(--margem);
   bottom: calc(var(--space-9) - var(--space-3));
   padding: var(--space-4) var(--space-4) var(--space-3);
-  background: var(--areia-100);
-  color: var(--mare-800);
+  border: 1px solid rgb(244 237 225 / 0.32);
+  border-radius: 2px;
+  background: rgb(6 24 36 / 0.98);
+  color: var(--areia-100);
 }
 .mapa-cartao[hidden] { display: none; }
-.mapa-cartao .titulo { color: var(--mare-700); font-size: 26px; }
-.mapa-cartao .corpo { margin-top: var(--space-2); }
-.mapa-cartao-fechar { margin-top: var(--space-2); padding: 0; border: 0; background: none; color: var(--mare-700); cursor: pointer; }
-.mapa-cartao :focus-visible { outline-color: var(--mare-700); }
+/* No celular e no tablet em pé, o cartão aberto toma o lugar do painel, embaixo (antes ele ficava por cima da dica). */
+@media (max-width: 1023px) and (orientation: portrait), (max-width: 1023px) and (min-height: 561px), (max-width: 559px) {
+  .mapa-cartao { bottom: max(var(--space-3), env(safe-area-inset-bottom)); }
+  .mapa-cena.com-cartao .mapa-painel { opacity: 0; visibility: hidden; }
+}
+.mapa-cartao .titulo { color: var(--areia-100); font-size: 26px; }
+.mapa-cartao .corpo { margin-top: var(--space-2); color: var(--nevoa-200); }
+.mapa-cartao-fechar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--space-1, 4px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--areia-100);
+  font: 500 14px/1 var(--font-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  cursor: pointer;
+}
+.mapa-cartao :focus-visible { outline-color: var(--areia-100); }
 
 /* Lista das ruas, embaixo do mapa. */
 .mapa-ruas { padding: var(--space-5) var(--margem) var(--space-7); }
@@ -164,7 +218,7 @@
     right: auto;
     bottom: var(--space-6);
     width: min(400px, 26vw);
-    padding: var(--space-5) var(--space-5) var(--space-5);
+    padding: 0;
   }
   /* Com o mapa aberto, o título volta à esquerda do mapa inteiro (sai quando o cartão de uma rua abre). */
   .mapa-cena.is-aberto .mapa-intro { opacity: 1 !important; transform: none !important; transition: opacity 500ms var(--curva-saida); }
@@ -176,28 +230,33 @@
     top: 50%;
     bottom: auto;
     transform: translateY(-50%);
-    width: min(300px, 24vw);
+    width: min(260px, 22vw);
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-start;
     gap: var(--space-4);
-    padding: var(--space-4);
-    background: var(--mare-900);
+    padding-top: var(--space-4);
+    border-top: 1px solid rgb(244 237 225 / 0.28);
   }
-  .mapa-legenda { flex-direction: column; padding: 0; background: none; font-size: 16px; gap: 10px; }
+  /* Com o mapa aproximado ele passa por trás da coluna: uma sombra da borda da direita segura o texto. */
+  .mapa-painel::before {
+    inset: -40vh calc(-1 * var(--margem)) -40vh -80px;
+    background: linear-gradient(to left, rgb(6 24 36 / 0.86), rgb(6 24 36 / 0.66) 62%, rgb(6 24 36 / 0));
+  }
+  .mapa-legenda { flex-direction: column; gap: 10px; }
   .mapa-dica { display: none; }
-  .mapa-nota { display: block; color: var(--nevoa-200); }
+  .mapa-nota { display: block; }
   .mapa-cartao { right: auto; width: min(400px, 26vw); bottom: var(--space-6); padding: var(--space-5); }
   .mapa-ruas { padding: var(--space-6) var(--margem) var(--space-8); }
   .mapa-ruas-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-6); }
 }
 
 @media (orientation: landscape) and (max-height: 560px) {
-  .mapa-intro { bottom: var(--space-3); padding: var(--space-3); }
+  .mapa-intro { bottom: var(--space-3); padding: 0; }
   .mapa-intro .titulo { margin-top: var(--space-2); }
   .mapa-intro .corpo { font-size: 15px; }
-  .mapa-painel { top: calc(50% + 36px); width: auto; gap: var(--space-3); padding: var(--space-3); }
-  .mapa-legenda { gap: 6px; font-size: 14px; }
+  .mapa-painel { top: calc(50% + 36px); width: auto; gap: var(--space-3); padding-top: var(--space-3); }
+  .mapa-legenda { gap: 6px; }
   .mapa-nota { display: none; }
 }
 
