@@ -15,8 +15,8 @@ import { criarCamera, voo } from './passeio-camera.js';
 import { criarNuvens } from './passeio-nuvens.js';
 import { criarFicha } from './passeio-ficha.js';
 import { criarVida } from './passeio-vida.js';
-import { P1, AREAS, CAMERA, ROTA } from '../dados/geometria.js';
-import { TRECHOS } from '../dados/videos.js';
+import { P1, AREAS, CAMERA } from '../dados/geometria.js';
+import { TRECHOS, SUBIDA } from '../dados/videos.js';
 import { PARADAS, AREAS_INFO, FIM, AVISOS, fonteRender, fonteVivo } from '../dados/passeio.js';
 
 const DIVIDIDO = '(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)';
@@ -63,8 +63,7 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
   const filme = $('[data-filme]');
   const filmeCamada = filme.querySelector('.passeio-filme-camada');
   const quadro = filme.querySelector('.passeio-filme-quadro');
-  const placa = filme.querySelector('.passeio-filme-placa');
-  const onda = $('.passeio-onda'); // as linhas de onda da saída // a cópia de borda esfumada do último quadro (a subida)
+  const onda = $('.passeio-onda'); // as linhas de onda da saída
   const video = filme.querySelector('video');
   const nuvensCanvas = $('.passeio-nuvens');
   const veu = $('.passeio-veu');
@@ -727,88 +726,12 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     });
   }
 
-  // ---------- o voo pela rota do drone (ROTA, geometria.js) ----------
-  // Pedido do Samuel em 21/12: da avenida para os lotes o mapa só deslizava, e dos lagos para a mata girava quase meia
-  // volta parado (173° em 1,4 s). Nesses dois trechos o drone voa baixo e inclinado pelo caminho de verdade: sobe a
-  // avenida e abre para as quadras; contorna o lago do alto pelo norte e desce o córrego até a mata. O giro acontece
-  // onde o caminho faz a curva (não no tempo), então ele vira junto com a água; numa tela em que as duas paradas têm o
-  // mesmo rumo, não gira nada. Um pouco de altura e de inclinação no meio do voo (o arco), e assenta na parada.
-  // indices: o trecho da ROTA entre as duas paradas; inclinacao: a do meio do voo; subida: quanto ele sobe no meio.
-  const CAMINHOS = {
-    'avenida>lotes': { indices: [3, 4], duracao: 2, inclinacao: 30, subida: 0.16 },
-    'lagos>mata': { indices: [12, 34], duracao: 2.6, inclinacao: 40, subida: 0.24 },
-  };
-  function voarPelaRota(para, { indices, duracao, inclinacao, subida }) {
-    const de = { ...camera.estado };
-    // Os pontos da rota que ficam para trás da largada ou depois da chegada (cada tela enquadra a parada num lugar)
-    // saem: o drone nunca volta para pegar o caminho.
-    const [vx, vy] = [para.cx - de.cx, para.cy - de.cy];
-    const vv = vx * vx + vy * vy || 1;
-    const rota = ROTA.slice(indices[0], indices[1] + 1).map(([x, y]) => [x * P1.largura, y * P1.altura]);
-    const pts = [[de.cx, de.cy], ...rota.filter(([x, y], i) => {
-      if (rota.length > 6) return i > 0 || ((x - de.cx) * vx + (y - de.cy) * vy) / vv > 0; // a volta do lago: só a largada
-      const k = ((x - de.cx) * vx + (y - de.cy) * vy) / vv;
-      return k > 0.1 && k < 0.9;
-    }), [para.cx, para.cy]];
-    // A curva (Catmull-Rom) pelos pontos, em 240 amostras: o comprimento até cada uma e quanto a direção já virou.
-    const cr = (a, b, c, d, u) => [0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u * u * u));
-    const N = 240;
-    const am = [];
-    for (let i = 0; i <= N; i += 1) {
-      const u = (i / N) * (pts.length - 1);
-      const k = Math.min(Math.floor(u), pts.length - 2);
-      am.push(cr(pts[Math.max(0, k - 1)], pts[k], pts[k + 1], pts[Math.min(pts.length - 1, k + 2)], u - k));
-    }
-    const comp = [0];
-    const giro = [0];
-    let antes = null;
-    for (let i = 1; i <= N; i += 1) {
-      const [dx, dy] = [am[i][0] - am[i - 1][0], am[i][1] - am[i - 1][1]];
-      comp.push(comp[i - 1] + Math.hypot(dx, dy));
-      const ang = Math.atan2(dy, dx);
-      let d = antes === null ? 0 : ang - antes;
-      d = ((d + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
-      giro.push(giro[i - 1] + Math.abs(d));
-      antes = ang;
-    }
-    const total = comp[N] || 1;
-    const curva = giro[N];
-    const noCaminho = (q) => {
-      const alvoL = q * total;
-      let i = 1;
-      while (i < N && comp[i] < alvoL) i += 1;
-      const f = (alvoL - comp[i - 1]) / ((comp[i] - comp[i - 1]) || 1);
-      return { x: am[i - 1][0] + (am[i][0] - am[i - 1][0]) * f, y: am[i - 1][1] + (am[i][1] - am[i - 1][1]) * f, g: curva ? (giro[i - 1] + (giro[i] - giro[i - 1]) * f) / curva : q };
-    };
-    const dr = ((((para.r - de.r) % 360) + 540) % 360) - 180;
-    const meio = (de.t + para.t) / 2;
-    const p = { t: 0 };
-    return new Promise((ok) => {
-      animacoes.push(gsap.to(p, {
-        t: 1,
-        duration: duracao,
-        ease: 'sine.inOut',
-        onUpdate: () => {
-          const q = p.t;
-          const c = noCaminho(q);
-          const arco = Math.sin(Math.PI * q);
-          // O giro segue a curva, com um quarto pelo tempo (num trecho reto não fica parado até a curva chegar).
-          const g = curva > 0.35 ? 0.75 * c.g + 0.25 * q : q;
-          camera.aplicar({
-            cx: c.x,
-            cy: c.y,
-            s: Math.exp(Math.log(de.s) + (Math.log(para.s) - Math.log(de.s)) * q) * (1 - subida * arco),
-            r: de.r + dr * g,
-            t: de.t + (para.t - de.t) * q + Math.max(0, inclinacao - meio) * arco,
-            fx: de.fx + (para.fx - de.fx) * q,
-            fy: de.fy + (para.fy - de.fy) * q,
-          });
-        },
-        onComplete: ok,
-        onInterrupt: ok,
-      }));
-    });
-  }
+  // Os voos entre as paradas do mapa são todos o voar() simples (sobe um pouco, anda e desce), com um pouco de
+  // arfagem. Em 21/12 a avenida → lotes e os lagos → mata passaram a seguir a ROTA (geometria.js), inclinados e curvando
+  // com a rua e o canal; no vídeo das 21h57 o Samuel reprovou os dois ("vai e volta sem sentido nenhum"; "já estava
+  // ótimo, não pedi para mudar"): na tela larga a inclinação de 40° empurrava o centro para o lado contrário do destino
+  // e depois voltava, e na avenida a câmera girava 73°, inclinava e desinclinava. Voltou o voo direto, o mesmo de
+  // lotes → lagos, que ele elogiou. A ROTA continua em geometria.js, sem uso.
 
   // ---------- o filme ----------
   function zoomFilme(z, origem = null) {
@@ -871,8 +794,8 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     });
   }
   // Toca um trecho do começo ao fim. Se não começar em 3 s ou travar, pula para o quadro final.
-  // antesDoFim: [segundos, função] chama a função uma vez, quando faltar esse tanto para o vídeo acabar (a subida
-  // começa a encolher no mapa com o drone ainda subindo, sem parar no último quadro).
+  // antesDoFim: [segundos, função] chama a função uma vez, quando faltar esse tanto para o vídeo acabar (na subida, o
+  // mapa entra por baixo e o vídeo começa a se dissolver com o drone ainda andando, sem parar no último quadro).
   function tocarFilme(t, vivo, { antesDoFim = null } = {}) {
     prepararFilme(t);
     if (reduzido) return mostrarQuadroFinal(t);
@@ -1081,7 +1004,8 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     vida.entrar(passo.tipo === 'mapa' ? passo.id : null);
     palco.classList.add('is-parada');
     baixarFotos(passo);
-    const proximo = PASSOS.slice(i + 1).find((p) => p.trecho)?.trecho;
+    // Da parada filmada (a portaria) para o mapa, o próximo vídeo é a subida.
+    const proximo = !reduzido && passo.tipo === 'filme' && PASSOS[i + 1]?.tipo === 'mapa' ? SUBIDA : PASSOS.slice(i + 1).find((p) => p.trecho)?.trecho;
     if (proximo && !filme.classList.contains('is-tocando')) prepararFilme(proximo);
   }
 
@@ -1147,8 +1071,6 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     if (A.tipo === 'filme' && B.tipo === 'mapa') return subida(A, B, vivo);
     if (A.tipo === 'mapa' && B.tipo === 'mapa') {
       atual = para;
-      const caminho = CAMINHOS[`${A.id}>${B.id}`];
-      if (caminho && !reduzido) return voarPelaRota(enquadramento(B.camera), caminho);
       return voar(enquadramento(B.camera), { arfagem: 5 });
     }
     if (A.tipo === 'mapa' && B.tipo === 'filme') return saida(B, vivo);
@@ -1184,24 +1106,24 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     }
   }
 
-  // Da portaria filmada para a vista de cima (pedido do Samuel em 21/12). Antes tocava uma subida gerada no
-  // Higgsfield, que terminava numa estrada de terra com uma lagoa que não existe ali. Agora não há vídeo: o último
-  // quadro de verdade da portaria vira uma placa, e o mapa entra por baixo já no mesmo lugar: o prédio da portaria
-  // embaixo do pino do vídeo, o drone inclinado como no quadro e um pouco virado. As bordas da placa se desfazem (uma
-  // cópia de borda esfumada, por baixo do quadro, aparece quando ele esmaece) e o drone sobe, endireita e gira só um
-  // pouco até o rumo da avenida (casar a entrada do quadro com a avenida pedia meia volta na tela deitada, e a placa
-  // girando tanto parecia uma foto rodando). A placa vai presa no chão (no prédio da portaria), encolhe até a escala do
-  // mapa e some entre 30% e 80% do voo. Só transform e opacidade, nada de máscara animada.
-  // ASFALTO_NO_PINO: a largura do asfalto na altura do pino, no -fim.webp da chegada, em fração da largura do quadro.
-  const ASFALTO_NO_PINO = { computador: 90 / 1920, celular: 105 / 720 };
-  const entre = (a, b, x) => suave(limitar((x - a) / (b - a), 0, 1)); // de 0 a 1, suave, enquanto x vai de a a b
+  // Da portaria filmada para a vista de cima. Histórico: até as 15h46 de 21/12 tocava a subida gerada no Higgsfield e o
+  // mapa dissolvia por cima (3a79d5b; o Samuel elogiou: "ele vem bem"); depois o vídeo passou a encolher até a avenida
+  // (edbcbc5) e, na rodada das 17h06, saiu, e o último quadro real da portaria virou uma placa que encolhia (60c4cac).
+  // No vídeo das 21h57 ele pediu o vídeo da IA de volta e reprovou a "transição que fecha": "a movimentação de câmera
+  // de antes estava bem melhor, de abrir". Agora: o vídeo toca inteiro (o drone sobe, avança e olha para baixo até a
+  // estrada). Um quarto de segundo antes do fim, o mapa já fica embaixo dele no mesmo lugar: a avenida em pé como a
+  // estrada do último quadro (o rumo da avenida, 16,8°, é o que deixa o asfalto dela na vertical), um ponto do asfalto
+  // dela embaixo do asfalto do quadro, o drone inclinado e o mais perto que o teto de densidade deixa. O vídeo se
+  // dissolve em 0,75 s enquanto o drone continua o movimento: sobe, endireita e gira o pouco que falta (nada no PC;
+  // uns 17° no celular) até a parada da avenida, em 1,9 s. Nada encolhe nem vira placa, e o movimento não
+  // volta. O texto e as setinhas da avenida só entram 0,3 s depois de a câmera assentar (às 15h46 ele achou que o
+  // vídeo "corta direto com o nome").
   async function subida(A, B, vivo) {
     atual = indiceDe(B.id);
     const fim = enquadramento(B.camera);
-    const t = A.trecho;
-    const marca = t?.marcas?.find((m) => m.id === 'portaria');
-    if (reduzido || !marca || !AREAS.portaria?.ancora) {
-      // Movimento reduzido: o quadro do drone encolhe e esmaece, e o drone segue a avenida.
+    const estrada = SUBIDA.estrada?.[celular() ? 'celular' : 'computador'];
+    if (reduzido || !estrada || !AREAS.avenida?.ancora) {
+      // Movimento reduzido: sem o vídeo; o quadro do drone encolhe e esmaece, e o drone segue a avenida.
       const ponto = enquadramento('portaria');
       camera.aplicar({ ...ponto, s: ponto.s * 1.3 });
       await Promise.all([opacidade(filme, 0, 1.1), zoomFilmeAte(0.88, null, 1.1, 'power1.out')]);
@@ -1211,55 +1133,46 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
       await voar(fim, { arfagem: 6, rho: 1.2 });
       return;
     }
-    const f = formatoDe(t);
-    const { l, a, dpr } = camera.tela;
-    const pino = pontoDoFilme(celular() ? marca.celular : marca.computador, f);
-    const ancora = [AREAS.portaria.ancora[0] * P1.largura, AREAS.portaria.ancora[1] * P1.altura];
-    // A escala em que o asfalto do mapa (27 px da Prévia 1) fica da largura do asfalto do quadro, com o mesmo teto
-    // de densidade das paradas (camada maior estourava a memória do Safari do iPad no site do shopping).
-    const cobre = Math.max(l / f.w, a / f.h);
-    const asfaltoTela = (celular() ? ASFALTO_NO_PINO.celular : ASFALTO_NO_PINO.computador) * f.w * cobre;
-    const asfaltoMundo = AREAS.avenida.largura * P1.largura;
-    const inicio = camera.ajustar({
-      cx: ancora[0], cy: ancora[1], fx: pino[0], fy: pino[1], r: fim.r - 22, t: 34,
-      s: Math.min(asfaltoTela / asfaltoMundo, 2.4 / (dpr || 1)),
-    });
-    camera.aplicar(inicio);
-    // Quanto 1 px do mundo vale na tela, em volta da âncora (com a inclinação, cada ponto da tela tem a sua escala).
-    const local = (e) => {
-      const p = camera.paraTela(ancora[0], ancora[1], e);
-      const q = camera.paraTela(ancora[0] + 40, ancora[1], e);
-      const w = camera.paraTela(ancora[0], ancora[1] + 40, e);
-      return { p, escala: (Math.hypot(q[0] - p[0], q[1] - p[1]) + Math.hypot(w[0] - p[0], w[1] - p[1])) / 80, giro: Math.atan2(q[1] - p[1], q[0] - p[0]) * (180 / Math.PI) };
+    const f = formatoDe(SUBIDA);
+    const ancora = [AREAS.avenida.ancora[0] * P1.largura, AREAS.avenida.ancora[1] * P1.altura];
+    let abriu = null;
+    const abrir = () => {
+      if (abriu || !vivo()) return abriu;
+      const { l, a, dpr } = camera.tela;
+      const [u, v, largura] = estrada;
+      const [fx, fy] = pontoDoFilme([u, v], f);
+      // A escala em que o asfalto da avenida (27 px da Prévia 1) teria a largura do asfalto do quadro. Com o teto de
+      // densidade das paradas (camada maior estourava a memória do Safari do iPad no site do shopping) ela quase nunca
+      // chega lá: o mapa entra um pouco mais alto que o vídeo, e a dissolução cobre a diferença, no mesmo sentido do
+      // movimento (subindo). Sempre pelo menos 25% mais perto que a parada, para o drone ainda ter o que subir.
+      const asfaltoTela = largura * f.w * Math.max(l / f.w, a / f.h);
+      const teto = 2.4 / (dpr || 1);
+      const perto = Math.min(teto, Math.max(fim.s * 1.25, asfaltoTela / (AREAS.avenida.largura * P1.largura)));
+      const emPe = CAMERA.avenida.rumo;
+      const r = fim.r + ((((emPe - fim.r) % 360) + 540) % 360) - 180; // o mesmo rumo, pelo lado mais perto do da parada
+      camera.aplicar(camera.ajustar({ cx: ancora[0], cy: ancora[1], fx, fy, r, t: 28, s: Math.max(perto, fim.s) }));
+      // A subida começa macia, embaixo do vídeo, e a maior parte dela acontece já com o vídeo fora (com um começo
+      // rápido, ela acabava toda escondida na dissolução e o mapa parecia parado).
+      abriu = Promise.all([opacidade(filme, 0, 0.75, 'sine.inOut'), voar(fim, { duracao: 1.9, ease: 'sine.inOut', rho: 0.5 })]);
+      return abriu;
     };
-    const de = local(camera.estado);
-    const sobra = asfaltoTela / (asfaltoMundo * de.escala); // quanto o quadro está mais perto que o mapa
-    placa.src = quadro.currentSrc || quadro.src;
-    gsap.set(placa, { opacity: 1 });
-    const origem = `${pino[0].toFixed(1)}px ${pino[1].toFixed(1)}px`;
-    const borda = opacidade(quadro, 0, 0.45, 'power1.out');
-    await voar(fim, {
-      duracao: 1.8,
-      ease: 'power2.inOut',
-      rho: 0.45,
-      aCada: (e, p) => {
-        const agora = local(e);
-        const encolhe = (agora.escala / de.escala) / (1 + (sobra - 1) * entre(0.05, 0.85, p));
-        gsap.set(filmeCamada, {
-          x: agora.p[0] - de.p[0], y: agora.p[1] - de.p[1], rotation: agora.giro - de.giro, scale: encolhe, transformOrigin: origem,
-        });
-        filme.style.opacity = (1 - entre(0.3, 0.8, p)).toFixed(3);
-        // O aviso troca quando a placa (filmagem) começa a sumir e o mapa (ilustrativo) passa a ocupar a tela.
-        if (p >= 0.3 && aviso.textContent !== AVISOS.render) aviso.textContent = AVISOS.render;
-      },
-    });
-    await borda;
-    gsap.set(filmeCamada, { clearProps: 'x,y,rotation' });
-    gsap.set([quadro, placa], { clearProps: 'opacity' });
-    placa.removeAttribute('src');
-    zoomFilme(1);
+    await tocarFilme(SUBIDA, vivo, { antesDoFim: [0.25, abrir] });
+    if (!vivo()) return;
+    await abrir(); // se o vídeo não tocou (ou acabou antes de dar o aviso), o mapa entra agora, sob o último quadro
     if (!vivo()) return;
     mostrarFilme(false);
+    await espera(300);
+  }
+
+  // O rumo do drone na portaria quando ele sai para a estrada: o da estrada (o do filme, meia volta do rumo da
+  // portaria), a não ser que isso peça mais de 120° de giro a partir de onde ele está. Com a mata no rumo 8,3 (desde
+  // 21/12, noite), no celular e no tablet em pé a saída giraria quase meia volta (o mesmo giro que o Samuel reprovou
+  // entre os lagos e a mata); aí ele chega à portaria sem virar, e as ondas cobrem a troca para a filmagem. Na tela
+  // larga (a mata no rumo 90) continua o giro de 107° que ele aprovou na gravação das 21h57 ("ficou legal essa onda").
+  function rumoDaSaida(ponto, deR) {
+    const r = CAMERA.portaria?.rumoSaida ?? ponto.r + 180;
+    const dr = ((((r - deR) % 360) + 540) % 360) - 180;
+    return Math.abs(dr) > 120 ? r - 180 : r;
   }
 
   // A saída: o drone volta à rotatória, vira para a estrada e entra na filmagem de verdade. A filmagem começa a
@@ -1281,7 +1194,7 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
       }
       entrou = ondasSeAbrem().then(() => tocando);
     };
-    await voar({ ...ponto, r: CAMERA.portaria?.rumoSaida ?? ponto.r + 180, s: ponto.s * 1.2 }, { arfagem: 6, rho: 1.3, quando: [0.7, entrar] });
+    await voar({ ...ponto, r: rumoDaSaida(ponto, camera.estado.r), s: ponto.s * 1.2 }, { arfagem: 6, rho: 1.3, quando: [0.7, entrar] });
     if (!vivo()) return;
     entrar();
     await entrou;
@@ -1343,7 +1256,7 @@ export function iniciarPasseio({ gsap, ScrollTrigger, lenis, reduzido }) {
     }
     if (A.tipo === 'filme' && B.tipo === 'mapa') {
       const ponto = enquadramento('portaria');
-      camera.aplicar({ ...ponto, r: CAMERA.portaria?.rumoSaida ?? ponto.r + 180, s: ponto.s * 1.4 });
+      camera.aplicar({ ...ponto, r: rumoDaSaida(ponto, enquadramento(B.camera).r), s: ponto.s * 1.4 });
       await opacidade(filme, 0, 0.6);
       if (!vivo()) return;
       mostrarFilme(false);

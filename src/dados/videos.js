@@ -20,7 +20,7 @@
 const pasta = `${import.meta.env.BASE_URL}video`;
 // Versão dos vídeos e dos quadros: os nomes não mudam e o servidor deixa o navegador guardar as mídias por 30 dias,
 // então, ao gerar de novo qualquer trecho, subir VERSAO (senão quem já abriu o site vê o vídeo velho com as marcas novas).
-const VERSAO = 7; // 2: GTC mais perto e a Villa Aloe fora; 3: a passagem do GTC ao mar gerada no Higgsfield (21/12/2026); 4: fusão do shopping ao GTC; 5: o caminho até o shopping com menos compressão; 6: do shopping ao GTC, corte no movimento no lugar da fusão; 7: a fusão do VT na orla a 2x, sem o clarão
+const VERSAO = 8; // 2: GTC mais perto e a Villa Aloe fora; 3: a passagem do GTC ao mar gerada no Higgsfield (21/12/2026); 4: fusão do shopping ao GTC; 5: o caminho até o shopping com menos compressão; 6: do shopping ao GTC, corte no movimento no lugar da fusão; 7: a fusão do VT na orla a 2x, sem o clarão; 8: do shopping ao GTC, a fusão de volta (0,6 s, com o pino do shopping já fora)
 const formato = (id, tipo, w, h) => ({
   src: `${pasta}/${id}-${tipo}.mp4?v=${VERSAO}`,
   w,
@@ -69,7 +69,7 @@ export const TRECHOS = [
       lado: { computador: 'direita', celular: 'direita' },
     },
   ]),
-  trecho('saida-2', 'VT 4:32,51 a 4:43,98 (até 8x) e, num corte no movimento, 5:11,40 a 5:12,90 (3x a 1x): sobre o shopping, e o GTC com as quadras de saibro enchendo o quadro', 2.667, [
+  trecho('saida-2', 'VT 4:32,51 a 4:46,50 (até 8x) e, com fusão de 0,6 s, 5:11,40 a 5:12,90 (1,6x a 1x): sobre o shopping, e o GTC com as quadras de saibro enchendo o quadro', 3.167, [
     {
       id: 'gtc',
       nome: 'GTC',
@@ -92,3 +92,21 @@ export const TRECHOS = [
     },
   ], { ilustrativoAte: 3.86 }),
 ];
+
+// A subida da portaria para a vista de cima (ferramentas/transicoes.mjs; Higgsfield, Minimax H3): do último quadro da
+// chegada, o drone sobe, avança e olha para baixo até ficar sobre a estrada. Voltou em 21/12 (noite), a pedido do
+// Samuel ("usa o Higgs... a movimentação de câmera de antes estava bem melhor, de abrir"). Não é filmagem: enquanto
+// toca, o aviso é "Imagem ilustrativa".
+// estrada: onde fica o asfalto no último quadro, na altura do meio dele: [u, v, largura], em fração do quadro (a largura
+// em fração da largura do quadro). O passeio põe a avenida do mapa embaixo desse ponto, em pé como a estrada, e o
+// drone continua subindo até a parada da avenida (passeio.js, subida).
+export const SUBIDA = {
+  id: 'subida',
+  origem: 'Higgsfield (Minimax H3), 0 a 3,83 s a 1,2x: da portaria ao alto da estrada',
+  duracao: 3.194,
+  ilustrativoAte: Infinity,
+  computador: formato('subida', '1080', 1920, 1080),
+  celular: formato('subida', '720x1280', 720, 1280),
+  marcas: [],
+  estrada: { computador: [0.578, 0.5, 0.072], celular: [0.552, 0.5, 0.21] },
+};

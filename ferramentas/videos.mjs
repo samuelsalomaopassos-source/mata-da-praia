@@ -12,8 +12,9 @@
 //            a rotatória e as placas de venda.
 //   saida-1  3:54,00 a 4:32,51   1,5x → 8x → 1x. Da portaria pela estrada até o Shopping Guaratiba, com o
 //            pino da La Vera logo atrás. Uma tomada só, sem corte.
-//   saida-2  4:32,51 a 4:43,98   1,5x → 8x, passando sobre o shopping; corte no movimento para
-//            5:11,40 a 5:12,90   3x → 1x, o GTC parado logo no começo da tomada, quando as quadras de
+//   saida-2  4:32,51 a 4:46,50   1,5x → 8x → 2,5x, passando sobre o shopping até o pino dele sair por baixo;
+//            fusão de 0,6 s para
+//            5:11,40 a 5:12,90   1,6x → 1x, o GTC parado logo no começo da tomada, quando as quadras de
 //            saibro enchem o quadro (pedido do Samuel em 21/12; antes ia até 5:19,6, com metade de mata).
 //   saida-3  gtc-mar.mp4 (Higgsfield, 21/12/2026), 0 a 6,54 s, 1x → 2,2x → 1,4x: do último quadro do GTC, o drone sobe e
 //            voa sobre a restinga e as casas até a rua que termina na praia (o quadro final é o 6:21,85 do VT,
@@ -116,17 +117,20 @@ export const TRECHOS = [
     id: 'saida-2',
     partes: [
       {
-        de: '4:32.506', ate: '4:43.984',
-        vel: [['4:32.506', 1.5], ['4:35.000', 8], ['4:43.984', 8]],
+        // O pino SHOPPING sai pela borda de baixo em 4:44,6. A fusão ocupa o último 0,6 s do shopping, então ele vai
+        // até 4:46,50 e passa de 4:44,70 em diante a 3,5x → 2,5x: a fusão começa com o pino já fora, e sobra só o pino
+        // da La Vera, quase no lugar do pino do GTC (um vira o outro).
+        de: '4:32.506', ate: '4:46.500',
+        vel: [['4:32.506', 1.5], ['4:35.000', 8], ['4:43.500', 8], ['4:44.700', 3.5], ['4:46.500', 2.5]],
         x: [['4:32.506', 1990]],
       },
-      // Do shopping para o GTC: corte no movimento (pedido do Samuel em 21/12, "mais natural"). Antes era um corte
-      // seco e depois uma fusão de 0,5 s, que deixava os pinos SHOPPING, LA VERA e GTC duplicados por meio segundo.
-      // O shopping termina no pico (8x, o drone avançando) e o GTC entra já andando no mesmo sentido (no VT ele
-      // empurra devagar para a frente: o chão desce na tela), a 3x, e desacelera até 1x no quadro em que a parada
-      // fica. Começa em 5:11,40, com o letreiro do GTC já escrito (ele se escreve até 5:11,3). O fim (5:12,90) não
-      // muda: é o quadro em que começa a passagem do GTC ao mar (saida-3) e o das marcas do GTC.
-      { de: '5:11.400', ate: '5:12.900', vel: [['5:11.400', 3], ['5:12.900', 1]], x: [['5:11.400', 1650]] },
+      // Do shopping para o GTC, fusão de 0,6 s. Histórico: corte seco; fusão de 0,5 s (f49ef58), que deixava os pinos
+      // SHOPPING, LA VERA e GTC juntos na tela; corte no movimento (f0df713), que o Samuel reprovou no vídeo das 21h57
+      // ("transição seca... antes tinha uma transição, não sei por que tirou"). Voltou a fusão, a mesma linguagem do
+      // GTC → mar, que ele aprovou: os dois planos andando para a frente (o shopping desacelera até 2,5x, o GTC entra
+      // a 1,6x e assenta a 1x). Começa em 5:11,40, com o letreiro do GTC já escrito (ele se escreve até 5:11,3). O fim
+      // (5:12,90) não muda: é o quadro em que começa a passagem do GTC ao mar (saida-3) e o das marcas do GTC.
+      { de: '5:11.400', ate: '5:12.900', fundir: 0.6, vel: [['5:11.400', 1.6], ['5:12.900', 1]], x: [['5:11.400', 1650]] },
     ],
   },
   {

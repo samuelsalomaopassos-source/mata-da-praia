@@ -107,14 +107,6 @@ html:not(.js) .passeio-p1 { object-fit: cover; }
 }
 .passeio-filme.is-visivel { visibility: visible; }
 .passeio-filme-camada { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
-/* A placa da subida (passeio.js, subida): uma cópia do último quadro da portaria com a borda esfumada (30% do raio),
-   por baixo do quadro. Quando o quadro esmaece, só as bordas mudam: a máscara é fixa, nada repinta a cada quadro. */
-.passeio-filme .passeio-filme-placa {
-  opacity: 0;
-  -webkit-mask: radial-gradient(closest-side, #000 70%, transparent 100%) center / 100% 100% no-repeat;
-  mask: radial-gradient(closest-side, #000 70%, transparent 100%) center / 100% 100% no-repeat;
-}
-.passeio-filme-placa:not([src]) { display: none; }
 .passeio-filme video,
 .passeio-filme img {
   position: absolute;

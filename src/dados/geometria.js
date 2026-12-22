@@ -109,12 +109,16 @@ export const CAMERA = {
   // Os lagos: o lago do alto e o canal até a âncora (a ponta leste do canal e o lago de baixo ficam fora). A caixa justa e a
   // câmera menos inclinada fazem o lago do alto caber também no tablet deitado (1024x768 e 1133x744).
   lagos: { caixa: [0.0800, 0.0900, 0.6400, 0.3900], rumo: 15.5, inclinacao: 6 },
-  mata: { caixa: [0.2200, 0.3600, 0.5300, 0.7200], rumo: 188.3 }, // a faixa de mata do meio, com o córrego
+  // A faixa de mata do meio, com o córrego. Rumo 8,3 (era 188,3, com o sul em cima): a mesma caixa vista do outro lado,
+  // perto do rumo dos lagos (15,5). Com 188,3, nas telas em que os lagos e a mata não caem os dois no rumo de 90° (o
+  // celular, o tablet em pé, o notebook), o voo dos lagos para a mata girava quase meia volta (pedido do Samuel, 21/12).
+  mata: { caixa: [0.2200, 0.3600, 0.5300, 0.7200], rumo: 8.3 },
 }
 
 // O caminho do drone: sai da rotatória, sobe a avenida, segue pelo canal (passa pela ponte), vira à esquerda pelo norte,
 // contorna o lago do alto e desce pelo córrego, atravessando a mata até a rua de baixo dela. Depois disso a câmera sobe
 // (CAMERA.alto) e sai pela portaria, como no plano do passeio.
+// Sem uso desde 21/12 (noite): os voos pela rota foram reprovados pelo Samuel e voltou o voo direto (passeio.js).
 export const ROTA = [[0.7428, 0.8805], [0.7145, 0.8620], [0.6797, 0.8000], [0.6257, 0.7000], [0.5716, 0.6000], [0.5176, 0.5000], [0.4744, 0.4200], [0.4463, 0.3680], [0.4630, 0.3100], [0.4550, 0.2620], [0.4370, 0.2300], [0.4170, 0.1900], [0.3970, 0.1500], [0.3830, 0.1220], [0.3300, 0.1080], [0.2700, 0.1020], [0.2100, 0.1060], [0.1600, 0.1120], [0.1250, 0.1200], [0.1080, 0.1350], [0.1160, 0.1530], [0.1400, 0.1630], [0.1650, 0.1750], [0.1820, 0.1980], [0.1920, 0.2280], [0.2120, 0.2480], [0.2290, 0.2700], [0.2360, 0.3050], [0.2550, 0.3350], [0.2710, 0.3670], [0.2920, 0.3950], [0.3100, 0.4250], [0.3280, 0.4580], [0.3430, 0.4900], [0.3390, 0.5300], [0.3480, 0.5700], [0.3490, 0.6100], [0.3620, 0.6450], [0.3720, 0.6900]]
 
 // O mapa humanizado (6000 × 10666) é o mesmo projeto, mas não bate com a P1: o enquadramento é outro e o desenho
