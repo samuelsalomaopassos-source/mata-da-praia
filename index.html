@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2lsaV6MgK8kHQb2/aknM+nw141tgrD/gfS7yN4jTD5Q=' https://www.googletagmanager.com https://connect.facebook.net; style-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com; font-src 'self'; media-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com https://connect.facebook.net; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mata da Praia | Condomínio em Guaratiba, Prado (BA)</title>
+  <meta name="description" content="Lotes de 600 m² entre 300 mil m² de mata nativa e a Praia de Guaratiba, a 900 m. Condomínio do Grupo Guaratiba em Prado, Bahia. Agende sua visita.">
+  <meta name="theme-color" content="#0f3b25">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Mata da Praia, onde a mata encontra o mar">
+  <meta property="og:description" content="Condomínio em Guaratiba, Prado (BA). Lotes de 600 m² a 900 m da praia.">
+  <meta property="og:site_name" content="Mata da Praia">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A costa de Guaratiba vista do alto, com a avenida de ipês, os lotes e o mar, e o logo do Mata da Praia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/Fraunces-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/InstrumentSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- As imagens de public/ levam ?v=: o navegador guarda por 30 dias. Ao trocar uma, subir o número em todas as
+       referências a ela (o preload e o img precisam ficar iguais; os renders também em fonteRender, src/dados/passeio.js). -->
+  <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="/img/passeio/satelite-costa-1536.webp?v=1">
+  <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="/img/passeio/satelite-loteamento-1536.webp?v=1">
+  <script>
+    // Antes da primeira pintura: marca que há JS e decide a abertura (só na primeira visita da sessão).
+    (function (d) {
+      var h = d.documentElement;
+      h.classList.add('js');
+      try {
+        if (!sessionStorage.getItem('mp-abertura')) {
+          h.classList.add(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'com-abertura-curta' : 'com-abertura');
+          sessionStorage.setItem('mp-abertura', '1');
+        }
+      } catch (e) {}
+      d.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('.abertura-pular')) h.classList.add('com-abertura-fim');
+      });
+    })(document);
+  </script>
+  <script type="module" crossorigin src="/assets/main-Hi2Nr6Fl.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/cookies-DKpMvsm6.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-Bcsw6UYL.css">
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- Abertura: o logo em cores se forma sobre a areia; a cortina sobe e mostra a costa vista do satélite, onde começa o passeio. -->
+  <div class="abertura">
+    <!-- O logo se forma como o lugar: o mar chega, os troncos nascem da água, a copa cresce e o nome se escreve. -->
+    <svg class="abertura-logo" xmlns="http://www.w3.org/2000/svg" width="679" height="357" aria-hidden="true" focusable="false" viewBox="81.6 119.22 678.68 356.84"><path class="al-texto" d="M244.53 452.74C250.03 452.74 252.86 455.82 252.86 455.82L250.89 458.87C250.89 458.87 248.31 456.49 244.72 456.49C239.96 456.49 237.16 460.04 237.16 464.24C237.16 468.53 240.05 472.31 244.76 472.31C248.66 472.31 251.3 469.45 251.3 469.45L253.46 472.4C253.46 472.4 250.35 476.06 244.6 476.06C237.7 476.06 232.94 470.94 232.94 464.3C232.94 457.76 237.9 452.74 244.53 452.74M283.11 472.31C287.24 472.31 290.54 468.88 290.54 464.24C290.54 459.79 287.24 456.49 283.11 456.49C278.98 456.49 275.68 459.79 275.68 464.24C275.68 468.88 278.98 472.31 283.11 472.31M283.11 452.74C289.75 452.74 294.77 457.79 294.77 464.24C294.77 470.88 289.75 476.06 283.11 476.06C276.47 476.06 271.45 470.88 271.45 464.24C271.45 457.79 276.47 452.74 283.11 452.74M314.83 453.12L318.92 453.12L327.47 466.14C328.33 467.45 329.34 469.64 329.34 469.64L329.41 469.64C329.41 469.64 329.18 467.48 329.18 466.14L329.18 453.12L333.25 453.12L333.25 475.67L329.18 475.67L320.64 462.68C319.78 461.38 318.77 459.19 318.77 459.19L318.7 459.19C318.7 459.19 318.92 461.35 318.92 462.68L318.92 475.67L314.83 475.67ZM362.33 472.15C366.91 472.15 369.83 469.45 369.83 464.36C369.83 459.35 366.84 456.65 362.33 456.65L358.96 456.65L358.96 472.15ZM354.87 453.12L362.55 453.12C369.51 453.12 374.05 457.25 374.05 464.36C374.05 471.48 369.51 475.67 362.55 475.67L354.87 475.67ZM404.34 472.31C408.47 472.31 411.77 468.88 411.77 464.24C411.77 459.79 408.47 456.49 404.34 456.49C400.21 456.49 396.9 459.79 396.9 464.24C396.9 468.88 400.21 472.31 404.34 472.31M404.34 452.74C410.98 452.74 416 457.79 416 464.24C416 470.88 410.98 476.06 404.34 476.06C397.7 476.06 392.68 470.88 392.68 464.24C392.68 457.79 397.7 452.74 404.34 452.74M437.2 453.12L441.58 453.12L446 464.27C446.51 465.6 447.14 467.57 447.14 467.57L447.2 467.57C447.2 467.57 447.81 465.6 448.32 464.27L452.73 453.12L457.12 453.12L458.93 475.67L454.86 475.67L453.91 463.06C453.81 461.57 453.88 459.57 453.88 459.57L453.81 459.57C453.81 459.57 453.15 461.76 452.61 463.06L448.95 471.8L445.36 471.8L441.74 463.06C441.2 461.76 440.5 459.54 440.5 459.54L440.44 459.54C440.44 459.54 440.5 461.57 440.41 463.06L439.45 475.67L435.36 475.67ZM482.57 447.31L486.74 447.31L483.4 451.63L480.16 451.63ZM479.84 453.12L483.94 453.12L483.94 475.67L479.84 475.67ZM505.55 453.12L509.65 453.12L518.19 466.14C519.05 467.45 520.07 469.64 520.07 469.64L520.13 469.64C520.13 469.64 519.91 467.48 519.91 466.14L519.91 453.12L523.97 453.12L523.97 475.67L519.91 475.67L511.36 462.68C510.51 461.38 509.49 459.19 509.49 459.19L509.42 459.19C509.42 459.19 509.65 461.35 509.65 462.68L509.65 475.67L505.55 475.67ZM545.59 453.12L549.68 453.12L549.68 475.67L545.59 475.67ZM581.4 472.31C585.53 472.31 588.83 468.88 588.83 464.24C588.83 459.79 585.53 456.49 581.4 456.49C577.27 456.49 573.96 459.79 573.96 464.24C573.96 468.88 577.27 472.31 581.4 472.31M581.4 452.74C588.04 452.74 593.06 457.79 593.06 464.24C593.06 470.88 588.04 476.06 581.4 476.06C574.76 476.06 569.74 470.88 569.74 464.24C569.74 457.79 574.76 452.74 581.4 452.74M553.02 397.31C549.44 400.78 545.27 402.46 540.26 402.46L529.57 402.46L529.57 367.28L540.26 367.28C545.27 367.28 549.44 368.95 553.02 372.41C556.59 375.85 558.33 379.91 558.33 384.82C558.33 389.76 556.59 393.85 553.02 397.31M542.93 359.52L521.67 359.52L521.67 435.17L529.57 435.17L529.57 410.21L540.26 410.21C547.4 410.21 553.58 407.71 558.63 402.78C563.67 397.85 566.23 391.81 566.23 384.82C566.23 377.9 563.67 371.88 558.62 366.93C554.41 362.83 549.22 360.34 542.93 359.52M592.35 402.46L581.66 402.46L581.66 367.28L592.35 367.28C597.36 367.28 601.54 368.95 605.11 372.41C608.68 375.85 610.42 379.91 610.42 384.82C610.42 389.76 608.68 393.85 605.11 397.31C601.53 400.78 597.36 402.46 592.35 402.46M610.72 402.76C615.76 397.84 618.32 391.8 618.32 384.82C618.32 377.9 615.77 371.89 610.72 366.93C606.5 362.83 601.31 360.34 595.02 359.52L573.76 359.52L573.76 435.17L581.66 435.17L581.66 410.21L592.59 410.21L609.07 435.17L618.63 435.17L601.07 408.79C604.62 407.56 607.86 405.54 610.72 402.76M210.17 367.23L228.89 367.23L228.89 435.17L236.75 435.17L236.75 367.23L255.47 367.23L255.47 359.53L210.17 359.53ZM393.35 419.22C387.61 424.63 379.58 427.37 369.49 427.37L361.89 427.37L361.89 367.38L369.49 367.38C379.58 367.38 387.61 370.1 393.33 375.45C399.58 381.57 402.62 388.74 402.62 397.35C402.62 405.99 399.58 413.15 393.35 419.22M369.56 359.53L353.98 359.53L353.98 435.17L355.84 435.17L369.56 435.17C382.18 435.1 392.14 431.59 399.15 424.76C406.87 417.24 410.79 408.02 410.79 397.35C410.79 386.74 406.87 377.54 399.16 369.99C392.14 363.12 382.18 359.6 369.56 359.53M689.86 435.17L697.76 435.17L697.76 359.53L689.86 359.53ZM196.88 402.93L160.7 402.93L160.7 384.51C160.7 379.63 162.43 375.57 165.99 372.09C169.55 368.61 173.73 366.92 178.77 366.92C183.81 366.92 188 368.61 191.57 372.09C195.15 375.58 196.88 379.64 196.88 384.51ZM178.77 359.22C171.63 359.22 165.45 361.71 160.4 366.63C156.19 370.73 153.63 375.79 152.8 381.91L152.8 435.48L160.7 435.48L160.7 410.63L196.88 410.63L196.88 435.48L204.79 435.48L204.79 384.51C204.79 377.56 202.23 371.54 197.18 366.63C192.13 361.71 185.94 359.22 178.77 359.22M302.18 402.93L266 402.93L266 384.51C266 379.63 267.73 375.57 271.29 372.09C274.85 368.61 279.03 366.92 284.06 366.92C289.1 366.92 293.29 368.61 296.87 372.09C300.44 375.58 302.18 379.64 302.18 384.51ZM284.06 359.22C276.93 359.22 270.75 361.71 265.7 366.63C261.49 370.73 258.93 375.79 258.1 381.91L258.1 435.48L266 435.48L266 410.63L302.18 410.63L302.18 435.48L310.09 435.48L310.09 384.51C310.09 377.56 307.53 371.54 302.48 366.63C297.43 361.71 291.24 359.22 284.06 359.22M463.16 402.93L426.98 402.93L426.98 384.51C426.98 379.63 428.71 375.57 432.27 372.09C435.83 368.61 440 366.92 445.04 366.92C450.08 366.92 454.27 368.61 457.85 372.09C461.42 375.58 463.16 379.64 463.16 384.51ZM445.04 359.22C437.91 359.22 431.73 361.71 426.68 366.63C422.46 370.73 419.91 375.79 419.08 381.91L419.08 435.48L426.98 435.48L426.98 410.63L463.16 410.63L463.16 435.48L471.06 435.48L471.06 384.51C471.06 377.56 468.5 371.54 463.46 366.63C458.41 361.71 452.22 359.22 445.04 359.22M670.31 402.93L634.13 402.93L634.13 384.51C634.13 379.63 635.86 375.57 639.42 372.09C642.97 368.61 647.16 366.92 652.19 366.92C657.23 366.92 661.42 368.61 665 372.09C668.57 375.58 670.31 379.64 670.31 384.51ZM652.19 359.22C645.05 359.22 638.88 361.71 633.83 366.63C629.61 370.73 627.06 375.79 626.22 381.91L626.22 435.48L634.13 435.48L634.13 410.63L670.31 410.63L670.31 435.48L678.21 435.48L678.21 384.51C678.21 377.56 675.66 371.54 670.61 366.63C665.56 361.71 659.36 359.22 652.19 359.22M752.38 402.93L716.2 402.93L716.2 384.51C716.2 379.63 717.93 375.57 721.49 372.09C725.05 368.61 729.23 366.92 734.27 366.92C739.31 366.92 743.49 368.61 747.07 372.09C750.65 375.58 752.38 379.64 752.38 384.51ZM752.68 366.63C747.63 361.71 741.44 359.22 734.27 359.22C727.13 359.22 720.95 361.71 715.9 366.63C711.69 370.73 709.13 375.79 708.3 381.91L708.3 435.48L716.2 435.48L716.2 410.63L752.38 410.63L752.38 435.48L760.29 435.48L760.29 384.51C760.29 377.56 757.73 371.54 752.68 366.63M112.34 390.42L89.71 359.53L81.6 359.53L81.6 435.17L89.51 435.17L89.51 373.51L110.68 402.36L112.06 405.06L135.18 373.52L135.18 435.17L143.09 435.17L143.09 359.53L134.99 359.53Z" fill="#237295"/><path class="al-tronco" d="M374.07 234.63L386.48 234.63L386.48 257.24L374.07 257.24ZM455.41 234.63L467.82 234.63L467.82 257.24L455.41 257.24Z" fill="#e3a23a"/><path class="al-onda al-onda-1" d="M527.35 257.77C524.32 258.99 521.8 260.48 519.58 261.79C514.66 264.68 510.77 266.97 502.15 266.97C494.98 266.97 490.79 265.19 487.28 263.25C486.72 262.96 486.17 262.63 485.59 262.3L484.72 261.79C483.97 261.34 483.21 260.91 482.44 260.47C477.81 257.84 471.99 255.03 461.54 255.03C449.84 255.03 443.75 258.62 438.37 261.79C433.45 264.68 429.57 266.97 420.94 266.97C412.33 266.97 408.44 264.68 403.5 261.79C398.13 258.62 392.04 255.03 380.34 255.03C369.9 255.03 364.1 257.83 359.5 260.45C358.71 260.88 357.93 261.34 357.19 261.77L356.56 262.14C355.9 262.53 355.24 262.91 354.54 263.29C350.56 265.5 346.52 266.97 339.74 266.97C331.1 266.97 327.22 264.68 322.31 261.78C320.08 260.47 317.56 258.98 314.54 257.77L312.32 256.88L312.32 269.88L313.18 270.33C314.32 270.93 315.44 271.58 316.58 272.25C321.95 275.42 328.03 279.01 339.74 279.01C349.17 279.01 354.82 276.68 359.11 274.41C360.49 273.67 361.75 272.94 362.88 272.26L364.09 271.57C368.46 269.02 372.43 267.06 380.34 267.06C388.94 267.06 392.84 269.35 397.78 272.25C403.15 275.42 409.24 279.01 420.94 279.01C432.64 279.01 438.75 275.41 444.14 272.23C449.05 269.35 452.94 267.06 461.54 267.06C469.42 267.06 473.41 269.02 477.81 271.57L478.97 272.25C480.15 272.95 481.42 273.69 482.79 274.41C487.07 276.69 492.72 279.01 502.15 279.01C513.84 279.01 519.94 275.41 525.33 272.24C526.47 271.57 527.57 270.93 528.71 270.33L529.57 269.88L529.57 256.88Z" fill="#237295"/><path class="al-onda al-onda-2" d="M519.54 287.51C514.63 290.4 510.75 292.68 502.15 292.68C493.54 292.68 489.64 290.39 484.68 287.47C483.24 286.62 481.6 285.65 479.81 284.78C477.86 283.8 476 283.04 474.14 282.48C470.38 281.31 466.26 280.74 461.54 280.74C449.87 280.74 444.02 284.17 438.35 287.5C433.43 290.4 429.54 292.68 420.94 292.68C412.34 292.68 408.44 290.39 403.49 287.48C398.11 284.32 392.02 280.74 380.34 280.74C375.62 280.74 371.51 281.31 367.77 282.47C365.87 283.05 364.01 283.8 362.1 284.75C360.35 285.62 358.73 286.57 357.15 287.5C352.23 290.4 348.35 292.68 339.74 292.68C331.14 292.68 327.25 290.39 322.31 287.48C320.11 286.19 317.61 284.72 314.54 283.49L312.32 282.59L312.32 295.59L313.18 296.04C314.31 296.64 315.43 297.29 316.59 297.97C321.98 301.13 328.08 304.71 339.74 304.71C351.42 304.71 357.52 301.12 362.9 297.96L363.08 297.86C364.6 296.96 366.18 296.04 367.82 295.27C369.49 294.51 371.08 293.95 372.68 293.57C375.01 293.03 377.52 292.76 380.34 292.76C388.95 292.76 392.85 295.06 397.8 297.97C403.18 301.13 409.28 304.71 420.94 304.71C432.61 304.71 438.72 301.12 444.12 297.95C449.04 295.05 452.93 292.76 461.54 292.76C464.4 292.76 466.9 293.03 469.18 293.58C470.86 293.98 472.46 294.53 474.03 295.26C475.78 296.08 477.41 297.04 478.98 297.97C484.37 301.13 490.47 304.71 502.15 304.71C513.81 304.71 519.93 301.11 525.34 297.94C526.48 297.27 527.58 296.63 528.71 296.03L529.57 295.58L529.57 282.58L527.35 283.48C524.32 284.7 521.78 286.19 519.54 287.51" fill="#2d94a5"/><path class="al-onda al-onda-3" d="M519.54 313.21C514.63 316.1 510.75 318.39 502.15 318.39C493.54 318.39 489.64 316.09 484.71 313.19C479.45 310.1 473.5 306.59 462.38 306.45C462.11 306.44 461.84 306.44 461.54 306.44C457.25 306.44 453.47 306.9 449.93 307.88L449.69 307.95C444.99 309.3 441.62 311.28 438.37 313.19L437.52 313.69C436.65 314.21 435.49 314.88 434.29 315.47L433.57 315.81C432.77 316.19 431.97 316.52 431.15 316.82L430.72 316.96C430.54 317.03 430.35 317.09 430.05 317.18C429.78 317.26 429.54 317.33 429.03 317.46C428.96 317.49 428.89 317.5 428.68 317.55C428.29 317.65 427.88 317.73 427.6 317.79L427.05 317.89C426 318.07 425.11 318.19 424.25 318.25L423.94 318.27C423.81 318.28 423.66 318.29 423.42 318.3C422.26 318.39 420.98 318.4 419.21 318.35C419.04 318.35 418.87 318.34 418.67 318.32L417.85 318.26C417.71 318.26 417.55 318.25 417.26 318.21C417.09 318.2 416.93 318.19 416.63 318.14C415.98 318.08 415.4 318 414.81 317.89C414.16 317.78 413.46 317.63 412.65 317.41C411.54 317.11 410.47 316.75 409.37 316.28C409.08 316.16 408.79 316.04 408.37 315.84C408.11 315.73 407.87 315.61 407.61 315.48C406.5 314.93 405.43 314.31 404.36 313.69L403.5 313.19C400.32 311.32 397.04 309.39 392.47 308.03L391.92 307.87C388.43 306.91 384.63 306.44 380.33 306.44C380.06 306.44 379.78 306.44 379.59 306.44C368.39 306.59 362.42 310.1 357.15 313.21C352.22 316.1 348.34 318.39 339.74 318.39C331.13 318.39 327.23 316.09 322.29 313.17C319.85 311.74 317.43 310.36 314.54 309.2L312.32 308.3L312.32 321.29L313.18 321.74C314.29 322.33 315.35 322.95 316.6 323.68C321.98 326.84 328.08 330.41 339.74 330.41C351.41 330.41 357.26 326.98 362.93 323.65C367.85 320.75 371.74 318.47 380.34 318.47C383.42 318.47 386.06 318.77 388.52 319.41C392.15 320.35 394.88 321.96 397.81 323.68L399.31 324.55C404.44 327.52 410.34 330.41 420.94 330.41C431.62 330.41 437.4 327.56 442.84 324.39L444.14 323.64C447.14 321.88 449.73 320.35 453.47 319.38C455.83 318.77 458.47 318.47 461.54 318.47C470.15 318.47 474.04 320.76 478.98 323.67C484.36 326.83 490.47 330.41 502.15 330.41C513.81 330.41 520 326.78 525.47 323.57C526.51 322.96 527.59 322.34 528.71 321.75L529.57 321.3L529.57 308.3L527.35 309.2C524.45 310.37 522 311.76 519.54 313.21" fill="#42b3bd"/><path class="al-copa al-copa-1" d="M461.25 191.53L420.95 230.85L380.64 191.53L331.28 239.69L340.35 248.53L380.64 209.22L420.93 248.53L420.95 248.52L420.96 248.53L461.25 209.22L501.54 248.53L510.61 239.69Z" fill="#3fac5a"/><path class="al-copa al-copa-2" d="M380.64 173.07L420.94 212.38L420.95 212.37L420.96 212.38L461.25 173.07L501.54 212.38L510.61 203.53L461.25 155.38L420.95 194.7L380.64 155.38L331.28 203.53L340.35 212.38Z" fill="#19904a"/><path class="al-copa al-copa-3" d="M380.64 136.91L420.94 176.22L420.95 176.21L420.96 176.22L461.25 136.91L501.54 176.22L510.61 167.38L461.25 119.22L420.95 158.54L380.64 119.22L331.28 167.38L340.35 176.22Z" fill="#1c753d"/></svg>
+    <button class="abertura-pular" type="button">Pular</button>
+  </div>
+
+  <header class="barra" data-barra>
+    <a class="barra-marca" href="#passeio" aria-label="Mata da Praia, voltar ao início"><span class="marca-clara" aria-hidden="true"></span></a>
+    <nav class="barra-nav" aria-label="Capítulos">
+      <ul>
+        <li><a href="#passeio">O passeio</a></li>
+        <li><a href="#mapa">O mapa</a></li>
+        <li><a href="#onde">Onde fica</a></li>
+        <li><a href="#quem">Quem faz</a></li>
+      </ul>
+    </nav>
+    <button class="barra-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <a class="botao botao--barra" href="#visita">Agende sua visita</a>
+  </header>
+
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" data-lenis-prevent hidden>
+    <div class="menu-topo">
+      <a class="barra-marca" href="#passeio" aria-label="Mata da Praia, voltar ao início"><span class="marca-clara" aria-hidden="true"></span></a>
+      <button class="menu-fechar" type="button">Fechar</button>
+    </div>
+    <nav aria-label="Capítulos">
+      <ul class="menu-lista">
+        <li><a href="#passeio">O passeio</a></li>
+        <li><a href="#mapa">O mapa</a></li>
+        <li><a href="#onde">Onde fica</a></li>
+        <li><a href="#quem">Quem faz</a></li>
+      </ul>
+    </nav>
+    <a class="botao" href="#visita">Agende sua visita</a>
+  </div>
+
+  <main id="conteudo">
+    <!-- O passeio de drone (src/modulos/passeio.js): a tela fica presa e cada rolada leva à próxima parada.
+         A costa vista do satélite mergulha no condomínio visto de cima; as nuvens se abrem na portaria
+         filmada; o drone voa pela avenida, os lotes, os lagos e a mata e sai pela portaria até o mar.
+         A lista no fim da seção é o mesmo passeio em texto (leitores de tela e quem está sem JS); os textos
+         vêm de src/dados/passeio.js e precisam ser mantidos iguais. -->
+    <section class="passeio" id="passeio" aria-labelledby="passeio-nome" data-passeio>
+      <!-- Para quem usa o teclado: aparece com o foco e leva direto ao mapa, sem passar pelas paradas. -->
+      <a class="pular-conteudo" href="#mapa">Pular o passeio</a>
+      <h1 class="so-leitor" id="passeio-nome">Mata da Praia, condomínio de lotes em Guaratiba, Prado (BA)</h1>
+      <div class="passeio-palco" data-parada="chegada" data-lenis-prevent-touch>
+        <div class="passeio-cena">
+          <div class="passeio-chao">
+            <div class="passeio-mundo">
+              <img class="passeio-p1" src="/img/passeio/satelite-loteamento-1536.webp?v=1" width="1536" height="2752"
+                decoding="async" fetchpriority="high" draggable="false"
+                alt="O condomínio visto de cima: lotes marcados na grama, a avenida asfaltada com ipês rosa e brancos saindo da rotatória da portaria, um canal sinuoso, dois lagos e uma faixa de mata no meio, cercados de mata e pasto">
+            </div>
+          </div>
+        </div>
+        <div class="passeio-satelite" data-satelite hidden>
+          <img src="/img/passeio/satelite-costa-1536.webp?v=1" width="1536" height="2752" decoding="async" fetchpriority="high" draggable="false"
+            alt="Vista de satélite do litoral, com o mar azul de um lado e um marcador vermelho sobre Guaratiba">
+        </div>
+        <div class="passeio-filme" data-filme>
+          <div class="passeio-filme-camada">
+            <img class="passeio-filme-quadro" alt="" decoding="async">
+            <video muted playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>
+          </div>
+        </div>
+        <div class="passeio-onda" aria-hidden="true"><i></i><i></i><i></i></div>
+        <canvas class="passeio-nuvens" aria-hidden="true"></canvas>
+        <div class="passeio-veu" aria-hidden="true"></div>
+        <div class="passeio-veu-forte" aria-hidden="true"></div>
+        <div class="passeio-marcas">
+          <svg class="passeio-tracos" aria-hidden="true" focusable="false">
+            <path class="traco-escolha" fill-rule="evenodd" d=""></path>
+            <g data-tracos-areas></g>
+            <g data-tracos-setas></g>
+          </svg>
+          <div class="passeio-setas" data-setas></div>
+        </div>
+        <div class="passeio-texto" data-texto data-parada="chegada" aria-live="polite">
+          <p class="passeio-numero"><span data-numero>00</span><span class="passeio-menu" data-menu>Mata da Praia</span></p>
+          <p class="passeio-titulo" data-titulo>O paraíso é acessível</p>
+          <p class="passeio-fala" data-fala>Este é o Mata da Praia, entre a Mata Atlântica e o mar. Um condomínio do Grupo Guaratiba, que já entregou outros três.</p>
+          <div class="passeio-acoes" data-acoes></div>
+        </div>
+        <p class="passeio-dica" aria-hidden="true"><span class="so-mouse">Role para descer</span><span class="so-toque">Deslize para descer</span></p>
+        <p class="passeio-aviso" data-aviso>Imagem ilustrativa</p>
+        <nav class="passeio-paradas" aria-label="Paradas do passeio">
+          <ol data-paradas></ol>
+          <a class="passeio-pular" href="#mapa"><span>Pular<span class="pular-resto"> o passeio</span></span></a>
+        </nav>
+      </div>
+
+      <ol class="passeio-lista">
+        <li>
+          <h2>O paraíso é acessível</h2>
+          <p>Este é o Mata da Praia, entre a Mata Atlântica e o mar. Um condomínio do Grupo Guaratiba, que já entregou outros três.</p>
+        </li>
+        <li>
+          <h2>A portaria está pronta.</h2>
+          <p>Segurança e monitoramento 24 horas. É daqui que sai a avenida principal.</p>
+        </li>
+        <li>
+          <h2>A avenida dos ipês.</h2>
+          <p>Avenida asfaltada, ladeada por ipês rosa e brancos, e ciclovia. Nenhum outro condomínio da Praia de Guaratiba tem.</p>
+        </li>
+        <li>
+          <h2>Mais de 1.300 lotes.</h2>
+          <p>De 600&nbsp;m², com 20 por 30 metros. Espaço para a casa da família ou para flats que gerem renda.</p>
+        </li>
+        <li>
+          <h2>Lagos no meio do verde.</h2>
+          <p>Para remar no fim da tarde. E para reunir a família à beira d’água.</p>
+        </li>
+        <li>
+          <h2>300 mil m² de mata nativa.</h2>
+          <p>Tem trilha ecológica. E vizinhos como o tucano e o bicho-preguiça.</p>
+        </li>
+        <li>
+          <h2>O mar fica a 900&nbsp;metros.</h2>
+          <p>Mar morno o ano todo, numa praia tranquila e segura. No caminho, o Shopping Guaratiba, a La Vera e o GTC.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- A ficha de uma área (src/modulos/passeio-ficha.js): abre de dentro da área tocada no passeio. -->
+    <dialog class="ficha" data-ficha aria-labelledby="ficha-titulo" data-lenis-prevent>
+      <div class="ficha-veu" aria-hidden="true"></div>
+      <div class="ficha-imagem">
+        <div class="ficha-quadros" data-ficha-quadros></div>
+        <button class="ficha-fechar" type="button" data-ficha-fechar><svg class="ficha-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>Voltar ao passeio</span></button>
+        <p class="ficha-legenda" data-ficha-legenda></p>
+        <figure class="ficha-onde">
+          <div class="ficha-onde-mapa">
+            <img src="/img/passeio/satelite-loteamento-480.webp?v=1" width="480" height="860" alt="" decoding="async">
+            <svg viewBox="0 0 1536 2752" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path data-ficha-onde d=""></path></svg>
+          </div>
+          <figcaption class="nota">Onde fica</figcaption>
+        </figure>
+      </div>
+      <div class="ficha-fundo" aria-hidden="true"></div>
+      <div class="ficha-painel">
+        <p class="ficha-kicker ficha-entra" data-ficha-kicker></p>
+        <h2 class="ficha-titulo ficha-entra" id="ficha-titulo" data-ficha-titulo></h2>
+        <p class="ficha-texto ficha-entra" data-ficha-texto></p>
+        <ul class="ficha-fatos ficha-entra" data-ficha-fatos></ul>
+        <div class="ficha-galeria-bloco ficha-entra" data-ficha-galeria-bloco>
+          <div class="ficha-galeria-topo">
+            <p class="ficha-rotulo">Imagens</p>
+            <p class="ficha-contador" data-ficha-contador></p>
+          </div>
+          <div class="ficha-galeria" role="group" aria-label="Imagens da área" data-ficha-galeria></div>
+        </div>
+        <div class="ficha-convite ficha-entra">
+          <p class="ficha-convite-titulo">Venha ver de perto.</p>
+          <p class="ficha-convite-texto">A visita é marcada pelo WhatsApp, no dia e no período que você escolher.</p>
+          <a class="botao ficha-botao" href="#visita" data-ficha-visita><span>Agende sua visita</span><svg class="ficha-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        </div>
+        <nav class="ficha-nav ficha-entra" aria-label="Outras áreas do condomínio">
+          <button class="ficha-nav-botao" type="button" data-ficha-anterior>
+            <span class="ficha-nav-rotulo"><svg class="ficha-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m6-6-6 6 6 6"/></svg>Anterior</span>
+            <span class="ficha-nav-nome" data-nome></span>
+          </button>
+          <button class="ficha-nav-botao ficha-nav-botao--proxima" type="button" data-ficha-proxima>
+            <span class="ficha-nav-rotulo">Próxima<svg class="ficha-icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+            <span class="ficha-nav-nome" data-nome></span>
+          </button>
+        </nav>
+        <p class="so-leitor" aria-live="polite" data-ficha-anuncio></p>
+      </div>
+    </dialog>
+
+    <!-- O mapa: a rolagem sobrevoa o mapa humanizado do mar até a vista de cima; no fim ele fica aberto
+         para arrastar, aproximar e tocar nas ruas. -->
+    <section class="mapa" id="mapa" aria-labelledby="mapa-titulo" data-barra-cor="var(--mare-900)">
+      <div class="mapa-voo" data-mapa>
+        <div class="mapa-cena">
+          <div class="mapa-janela" tabindex="0" role="region" aria-roledescription="mapa"
+            aria-label="Mapa ilustrativo do condomínio. Setas movem o mapa; mais e menos aproximam e afastam." aria-describedby="mapa-nota">
+            <div class="mapa-plano">
+              <picture>
+                <source media="(min-width: 1024px)" srcset="/img/mapa-4800.webp?v=1">
+                <img class="mapa-img" src="/img/mapa-3200.webp?v=1" width="1800" height="3200" loading="lazy" decoding="async" draggable="false"
+                  alt="Mapa ilustrativo do condomínio Mata da Praia, com os lotes, as ruas, a mata nativa, os lagos e o mar">
+              </picture>
+            </div>
+            <div class="mapa-rotulos" data-mapa-rotulos></div>
+          </div>
+
+          <div class="mapa-intro">
+            <h2 class="capitulo" id="mapa-titulo">Mapa</h2>
+            <h3 class="titulo">Do mar até a portaria.</h3>
+            <p class="corpo"><span class="mapa-so-voo">Role para sobrevoar o condomínio. No fim, o mapa fica aberto para você explorar.</span><span class="mapa-so-aberto">Arraste, aproxime e toque numa rua para saber de onde vem o nome.</span></p>
+          </div>
+
+          <div class="mapa-painel">
+            <ul class="mapa-legenda">
+              <li><span class="mapa-cor mapa-cor--mata"></span>Mata nativa</li>
+              <li><span class="mapa-cor mapa-cor--lagos"></span>Lagos</li>
+              <li><span class="mapa-cor mapa-cor--lotes"></span>Lotes de 600&nbsp;m²</li>
+            </ul>
+            <p class="nota mapa-dica">Aproxime e toque numa rua para saber de onde vem o nome.</p>
+            <button class="mapa-ruas-botao" type="button" data-mapa-ruas aria-pressed="false"><span class="mapa-ruas-texto">Nomes das ruas: <span class="mapa-ruas-estado" data-mapa-ruas-texto>desligado</span></span></button>
+            <div class="mapa-controles">
+              <button class="mapa-botao" type="button" data-mapa-zoom="1" aria-label="Aproximar">+</button>
+              <button class="mapa-botao" type="button" data-mapa-zoom="-1" aria-label="Afastar">−</button>
+              <button class="mapa-botao mapa-botao--texto" type="button" data-mapa-tudo>Ver tudo</button>
+            </div>
+            <p class="nota mapa-nota" id="mapa-nota" data-a-confirmar="redação com a cliente">Mapa ilustrativo. A divisão oficial dos lotes está no projeto aprovado.</p>
+          </div>
+
+          <div class="mapa-cartao" data-mapa-cartao role="dialog" aria-labelledby="mapa-cartao-nome" hidden>
+            <h3 class="titulo" id="mapa-cartao-nome"></h3>
+            <p class="corpo" data-mapa-cartao-texto></p>
+            <button class="link mapa-cartao-fechar" type="button" data-mapa-fechar>Fechar</button>
+          </div>
+        </div>
+      </div>
+
+      <details class="mapa-ruas">
+        <summary class="link">As ruas e a origem dos nomes</summary>
+        <dl class="mapa-ruas-lista" data-mapa-lista></dl>
+      </details>
+    </section>
+
+    <!-- Onde fica (refeito em 21/12/2026, pedido do Samuel: menos "cartão de site", mais lugar): a costa em tela
+         cheia, a câmera chega perto do pino com a rolagem e uma linha desenha o caminho até o mar. O onde.js põe a
+         linha e o anel em cima do pino da imagem. -->
+    <section class="onde" id="onde" aria-labelledby="onde-titulo" data-onde>
+      <div class="onde-palco">
+        <figure class="onde-foto" data-onde-foto>
+        <picture>
+          <!-- A praia de dia, num quadro 4K do VT de drone (6:50,4), desde 21/12 (noite): o quadro noturno de antes era
+               ruidoso e o Samuel achou de "qualidade péssima". Recortes e receita em ferramentas/onde.mjs. sizes um
+               pouco maior que a tela: o zoom da rolagem (onde.js) amplia a foto só até 1,1x no computador e 1,06x em pé
+               (antes 1,3x e 1,2x, o que também deixava a foto mais mole). O celular deitado também pega a deitada (antes pegava a
+               em pé, cortada numa faixa). -->
+          <source media="(min-width: 1024px), (orientation: landscape)" type="image/webp" sizes="110vw"
+            srcset="/img/fotos/onde-praia-dia-16x9-1024.webp?v=1 1024w, /img/fotos/onde-praia-dia-16x9-1440.webp?v=1 1440w, /img/fotos/onde-praia-dia-16x9-1920.webp?v=1 1920w, /img/fotos/onde-praia-dia-16x9-2560.webp?v=1 2560w">
+          <img src="/img/fotos/onde-praia-dia-9x16-720.webp?v=1" sizes="106vw"
+            srcset="/img/fotos/onde-praia-dia-9x16-720.webp?v=1 720w, /img/fotos/onde-praia-dia-9x16-1080.webp?v=1 1080w, /img/fotos/onde-praia-dia-9x16-1216.webp?v=1 1216w"
+            width="1216" height="2160" loading="lazy" decoding="async"
+            alt="Vista de drone da praia de dia: um rio entre os coqueiros e a restinga, a areia larga e o mar">
+        </picture>
+        </figure>
+        <p class="nota onde-legenda" data-a-confirmar="confirmar com a cliente se a barraca e as pessoas ao longe podem aparecer">Praia de Guaratiba · Imagem real</p>
+        <div class="onde-texto">
+          <h2 class="onde-kicker" id="onde-titulo" data-entra>Onde fica</h2>
+          <p class="onde-titulo" data-entra>Guaratiba,<br>Prado, Bahia.</p>
+          <p class="onde-frase" data-entra>Na Costa das Baleias, com o mar a 900&nbsp;m e o Shopping Guaratiba no caminho.</p>
+          <div class="onde-acoes" data-entra>
+            <a class="botao onde-ir" href="https://www.google.com/maps/search/?api=1&amp;query=Guaratiba%2C%20Prado%20-%20BA" target="_blank" rel="noopener" data-a-confirmar="trocar pela coordenada da portaria">Como chegar</a>
+            <a class="link-seta onde-waze" href="https://waze.com/ul?q=Guaratiba%2C%20Prado%20-%20BA" target="_blank" rel="noopener" data-a-confirmar="trocar pela coordenada da portaria"><span class="link-seta-texto">Abrir no Waze</span></a>
+          </div>
+          <a class="link-seta onde-shopping" href="https://shoppingguaratiba.com/" target="_blank" rel="noopener" data-entra><span class="link-seta-texto">Conheça o Shopping Guaratiba</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quem faz (refeito em 21/12/2026): menos texto, a frase do catálogo do grupo e a casa do projeto que a Arianna
+         mandou (ENRICO_CAPRI-Model), em vídeo, passeando por fora. -->
+    <section class="quem" id="quem" aria-labelledby="quem-titulo" data-quem>
+      <div class="quem-carta">
+        <p class="quem-kicker" data-entra>Quem faz</p>
+        <h2 class="quem-titulo" id="quem-titulo" data-entra>Há mais de <span class="quem-30">30</span> anos em&nbsp;Guaratiba.</h2>
+        <blockquote class="quem-frase" data-entra data-a-confirmar="frase do catálogo do grupo; a Arianna vai escrever a carta do grupo">
+          <p>“Mais do que projetos, o Grupo Guaratiba gera oportunidades e impulsiona o crescimento local.”</p>
+        </blockquote>
+        <ul class="quem-frentes" aria-label="As empresas do grupo" data-entra>
+          <li>Incorporação imobiliária</li>
+          <li>Construção civil</li>
+          <li>Assessoria jurídica imobiliária</li>
+          <li>Rede Aloe de Serviços</li>
+        </ul>
+        <p class="quem-passo" data-entra>O Mata da Praia é o próximo passo.</p>
+        <img class="quem-assinatura" src="/img/logo-grupo-guaratiba-empilhado.svg?v=1" width="915" height="352" alt="Grupo Guaratiba" loading="lazy" data-entra>
+      </div>
+      <figure class="quem-casa" data-entra>
+        <div class="quem-casa-quadro">
+          <img src="/img/renders/lote-casa-4x5-800.webp?v=1" sizes="(min-width: 1024px) 44vw, 100vw"
+            srcset="/img/renders/lote-casa-4x5-800.webp?v=1 800w, /img/renders/lote-casa-4x5-1200.webp?v=1 1200w"
+            width="1200" height="1500" loading="lazy" decoding="async"
+            alt="Casa de telhado de barro com empena de vidro e pergolado de madeira num lote gramado, com piscina no jardim da frente">
+          <video class="quem-casa-video" data-quem-video muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
+          <button class="quem-casa-botao" type="button" data-quem-botao aria-pressed="false">Ver a casa por fora</button>
+        </div>
+        <figcaption class="nota">A casa do projeto num lote de 600&nbsp;m² · Imagem ilustrativa</figcaption>
+      </figure>
+    </section>
+
+    <section class="visita" id="visita" aria-labelledby="visita-titulo">
+      <figure class="visita-foto">
+        <picture>
+          <source media="(min-width: 1024px), (orientation: landscape) and (min-width: 560px) and (max-height: 560px)" type="image/webp" sizes="50vw"
+            srcset="/img/renders/flores-ipe-4x5-720.webp?v=1 720w, /img/renders/flores-ipe-4x5-1000.webp?v=1 1000w">
+          <img src="/img/renders/flores-ipe-4x3-720.webp?v=1" sizes="100vw"
+            srcset="/img/renders/flores-ipe-4x3-720.webp?v=1 720w, /img/renders/flores-ipe-4x3-1080.webp?v=1 1080w"
+            width="1080" height="810" loading="lazy" decoding="async"
+            alt="Ipês cor-de-rosa e brancos floridos ao longo da avenida principal, contra o céu azul">
+        </picture>
+        <figcaption class="nota cena-legenda">Ipês da avenida principal · Imagem ilustrativa</figcaption>
+      </figure>
+      <div class="visita-conteudo">
+        <h2 class="capitulo" id="visita-titulo" data-entra>Conheça de perto.</h2>
+        <p class="corpo visita-frase" data-entra>Venha caminhar pela avenida dos ipês e escolher o seu lote pessoalmente.</p>
+
+        <form class="formulario" data-visita novalidate data-entra>
+          <div class="campo">
+            <label class="campo-rotulo" for="v-nome">Seu nome</label>
+            <input class="campo-entrada" id="v-nome" name="nome" type="text" maxlength="80" autocomplete="name" autocapitalize="words" enterkeyhint="send" required aria-describedby="v-nome-erro">
+            <p class="campo-erro" id="v-nome-erro" hidden>Escreva seu nome para a equipe saber com quem vai falar.</p>
+          </div>
+
+          <fieldset class="campo">
+            <legend class="campo-rotulo">Que dia?</legend>
+            <div class="opcoes">
+              <label class="opcao"><input type="radio" name="dia" value="sexta"><span>Sexta</span></label>
+              <label class="opcao"><input type="radio" name="dia" value="sabado" checked><span>Sábado</span></label>
+              <label class="opcao"><input type="radio" name="dia" value="domingo"><span>Domingo</span></label>
+              <label class="opcao"><input type="radio" name="dia" value="outro"><span>Outro dia</span></label>
+            </div>
+            <div class="campo campo-data" data-campo-data hidden>
+              <label class="campo-rotulo" for="v-data">Escolha a data</label>
+              <input class="campo-entrada" id="v-data" name="data" type="date" aria-describedby="v-data-erro">
+              <p class="campo-erro" id="v-data-erro" hidden>Escolha a data da visita.</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="campo">
+            <legend class="campo-rotulo">Que período?</legend>
+            <div class="opcoes">
+              <label class="opcao"><input type="radio" name="periodo" value="manha" checked><span>Manhã</span></label>
+              <label class="opcao"><input type="radio" name="periodo" value="tarde"><span>Tarde</span></label>
+            </div>
+          </fieldset>
+
+          <div class="previa">
+            <p class="nota previa-rotulo">A mensagem que vai pronta:</p>
+            <p class="previa-texto" data-previa aria-live="polite">Olá, meu nome é … e quero agendar uma visita ao Mata da Praia no sábado, de manhã. Vim pelo site.</p>
+          </div>
+
+          <button class="botao formulario-enviar" type="submit">Agendar pelo WhatsApp</button>
+        </form>
+
+        <p class="corpo visita-direto" data-entra>Prefere falar direto? <a class="link" href="https://wa.me/5573998209084" target="_blank" rel="noopener">(73) 99820-9084 no WhatsApp</a> ou <a class="link" href="https://www.instagram.com/grupoguaratiba/" target="_blank" rel="noopener">@grupoguaratiba no Instagram</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- O rodapé (refeito em 21/12/2026, pedido do Samuel: algo diferente e o logo da OFFSET, não só o nome). O passeio
+       termina no mar, e o site também: as três ondas do logo correm no alto do rodapé e a maré sobe dentro do nome. -->
+  <footer class="rodape">
+    <div class="rodape-ondas" aria-hidden="true">
+      <svg viewBox="0 0 3840 56" width="3840" height="56" focusable="false">
+        <path class="rodape-onda rodape-onda--1" d="M0 16c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12"/>
+        <path class="rodape-onda rodape-onda--2" d="M0 30c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12"/>
+        <path class="rodape-onda rodape-onda--3" d="M0 44c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12c60 0 60-12 120-12s60 12 120 12"/>
+      </svg>
+    </div>
+    <div class="rodape-topo">
+      <a class="barra-marca rodape-marca" href="#passeio" aria-label="Mata da Praia, voltar ao início"><span class="marca-clara" aria-hidden="true"></span></a>
+      <p class="rodape-slogan">O paraíso é acessível.</p>
+      <p class="assinatura">
+        <span class="nota">Um empreendimento</span>
+        <img src="/img/logo-grupo-guaratiba-empilhado-escuro.svg?v=1" width="915" height="352" alt="Grupo Guaratiba" loading="lazy">
+      </p>
+    </div>
+    <nav class="rodape-nav" aria-label="Rodapé">
+      <ul>
+        <li><a href="#passeio">O passeio</a></li>
+        <li><a href="#mapa">O mapa</a></li>
+        <li><a href="#onde">Onde fica</a></li>
+        <li><a href="#quem">Quem faz</a></li>
+        <li><a href="#visita">Agende sua visita</a></li>
+      </ul>
+    </nav>
+    <p class="rodape-gigante" aria-hidden="true">Mata da Praia</p>
+    <div class="rodape-legal">
+      <p class="nota rodape-aviso" data-a-confirmar="aviso legal com a cliente (por exemplo, o registro do loteamento)">Os renders, o mapa e as passagens entre as filmagens são ilustrativos; as filmagens de drone são reais. Informações sujeitas a alteração.</p>
+      <ul class="nota rodape-links">
+        <li><a href="/privacidade/">Política de privacidade</a></li>
+        <li><button class="botao-link" type="button" data-cookies-abrir hidden>Preferências de cookies</button></li>
+      </ul>
+      <a class="rodape-offset" href="https://offsetstudio.com.br" target="_blank" rel="noopener noreferrer">
+        <span class="nota">Site por</span>
+        <img src="/img/marcas/offset-studio-claro.webp?v=1" width="209" height="34" alt="OFFSET studio" loading="lazy" decoding="async">
+        <span class="so-leitor">(abre em outra aba)</span>
+      </a>
+    </div>
+  </footer>
+</body>
+</html>
