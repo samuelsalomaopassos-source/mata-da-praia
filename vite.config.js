@@ -3,9 +3,9 @@ import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 
 // Endereço do site, sem barra no fim: link canônico, imagem de compartilhamento, sitemap e robots.
-// [A CONFIRMAR] o domínio: o matadapraia.com.br não é do grupo (a Arianna, em 16/12). Livres em 16/12, por exemplo:
-// matadapraiaguaratiba.com.br e matadapraiaprado.com.br. Vazio, o build deixa essas linhas de fora e avisa.
-const SITE_URL = '';
+// Domínio escolhido pelo Samuel em 30/12/2026 (o matadapraia.com.br não é do grupo). A prévia do Pages usa o endereço
+// dela, passado pelo workflow. Vazio, o build deixa essas linhas de fora e avisa.
+const SITE_URL = 'https://matadapraiaguaratiba.com.br';
 
 // Ligado ao endereço do site e à segurança. No build:
 // - troca %SITE% pelo endereço; sem endereço, tira as linhas que dependem dele e avisa;
