@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://matadapraiaguaratiba.com.br/sitemap.xml
